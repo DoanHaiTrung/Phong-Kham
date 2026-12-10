@@ -10,7 +10,7 @@ BEGIN
     SET NOCOUNT ON;
     SET @Trang = IIF(@Trang < 1, 1, @Trang);
     SET @KichThuocTrang = IIF(@KichThuocTrang BETWEEN 1 AND 100, @KichThuocTrang, 20);
-    SELECT MaBenhNhan, MaBenhNhanCode, HoTen, NgaySinh, GioiTinh, SoDienThoai, Email, DiaChi, TienSu, DiUng, NgayTao
+    SELECT MaBenhNhan, HoTen, NgaySinh, GioiTinh, SoDienThoai, Email, DiaChi, TienSu, DiUng, NgayTao
     FROM dbo.BenhNhan
     WHERE DaXoa = 0 AND (@TuKhoa IS NULL OR HoTen LIKE N'%' + @TuKhoa + N'%' OR SoDienThoai LIKE '%' + @TuKhoa + '%')
     ORDER BY MaBenhNhan DESC
@@ -27,7 +27,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     INSERT dbo.ThongBao (MaTaiKhoan, Kenh, DiaChiNhan, TieuDe, NoiDung, TrangThai)
-    VALUES (@MaTaiKhoan, @Kenh, @DiaChiNhan, N'Cấp lại mật khẩu', N'Mật khẩu mới đã được tạo và đang chờ gửi.', N'Chờ gửi');
+    VALUES (@MaTaiKhoan, @Kenh, @DiaChiNhan, N'Cáº¥p láº¡i máº­t kháº©u', N'Máº­t kháº©u má»›i Ä‘Ã£ Ä‘Æ°á»£c táº¡o vÃ  Ä‘ang chá» gá»­i.', N'Chá» gá»­i');
     SELECT CAST(SCOPE_IDENTITY() AS BIGINT) AS MaThongBao;
 END;
 GO
@@ -46,16 +46,37 @@ BEGIN
 END;
 GO
 
+CREATE OR ALTER PROCEDURE dbo.sp_BaoCaoDoanhThuTheoBacSi
+    @TuNgay DATE,
+    @DenNgay DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT ISNULL(k.BacSi, N'Chưa xác định') AS BacSi,
+           COUNT_BIG(h.MaHoaDon) AS SoHoaDon,
+           SUM(h.TienKham) AS TienKham,
+           SUM(h.TienThuoc) AS TienThuoc,
+           SUM(h.TienDichVu) AS TienDichVu,
+           SUM(h.TongTien) AS TongTien
+    FROM dbo.HoaDon h
+    LEFT JOIN dbo.LanKham k ON k.MaLanKham = h.MaLanKham
+    WHERE h.DaXoa = 0
+      AND CAST(h.NgayLap AS DATE) BETWEEN @TuNgay AND @DenNgay
+    GROUP BY ISNULL(k.BacSi, N'Chưa xác định')
+    ORDER BY TongTien DESC, BacSi;
+END;
+GO
+
 CREATE OR ALTER PROCEDURE dbo.sp_LichHen_DanhSach
-    @MaBenhNhan INT = NULL
+    @MaBenhNhan NVARCHAR(30) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT h.MaLichHen AS Id,
-           h.MaLichHenCode AS Code,
+           h.MaLichHen AS Code,
            b.HoTen AS PatientName,
            h.ThoiGianHen AS StartAt,
-           ISNULL(h.ChuyenKhoa, N'Chưa phân loại') AS Specialty,
+           ISNULL(h.ChuyenKhoa, N'ChÆ°a phÃ¢n loáº¡i') AS Specialty,
            h.BacSi AS Doctor,
            h.TrangThai AS Status
     FROM dbo.LichHen h
@@ -63,6 +84,29 @@ BEGIN
     WHERE h.DaXoa = 0 AND b.DaXoa = 0
       AND (@MaBenhNhan IS NULL OR h.MaBenhNhan = @MaBenhNhan)
     ORDER BY h.ThoiGianHen ASC;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_LichHen_ChiTiet
+    @MaLichHen NVARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT h.MaLichHen AS Id,
+           h.MaLichHen AS Code,
+           h.MaBenhNhan AS PatientId,
+           b.MaBenhNhan AS PatientCode,
+           b.HoTen AS PatientName,
+           b.SoDienThoai AS PatientPhone,
+           b.Email AS PatientEmail,
+           h.ThoiGianHen AS StartAt,
+           ISNULL(h.ChuyenKhoa, N'') AS Specialty,
+           h.BacSi AS Doctor,
+           ISNULL(h.LyDoKham, N'') AS Reason,
+           h.TrangThai AS Status
+    FROM dbo.LichHen h
+    INNER JOIN dbo.BenhNhan b ON b.MaBenhNhan = h.MaBenhNhan
+    WHERE h.MaLichHen = @MaLichHen AND h.DaXoa = 0 AND b.DaXoa = 0;
 END;
 GO
 
@@ -76,15 +120,15 @@ BEGIN
     SET @KichThuocTrang = IIF(@KichThuocTrang BETWEEN 1 AND 1000, @KichThuocTrang, 100);
 
     SELECT MaBenhNhan AS Id,
-           MaBenhNhanCode AS Code,
+           MaBenhNhan AS Code,
            HoTen AS Name,
            NgaySinh AS DateOfBirth,
            GioiTinh AS Gender,
            SoDienThoai AS Phone,
            ISNULL(Email, N'') AS Email,
            ISNULL(DiaChi, N'') AS Address,
-           ISNULL(TienSu, N'Không có') AS History,
-           ISNULL(DiUng, N'Không có') AS Allergy,
+           ISNULL(TienSu, N'KhÃ´ng cÃ³') AS History,
+           ISNULL(DiUng, N'KhÃ´ng cÃ³') AS Allergy,
            COUNT_BIG(*) OVER() AS TotalItems
     FROM dbo.BenhNhan
     WHERE DaXoa = 0
@@ -93,12 +137,32 @@ BEGIN
 END;
 GO
 
+CREATE OR ALTER PROCEDURE dbo.sp_BenhNhan_ChiTiet
+    @MaBenhNhan NVARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT MaBenhNhan AS Id,
+           MaBenhNhan AS Code,
+           HoTen AS Name,
+           NgaySinh AS DateOfBirth,
+           GioiTinh AS Gender,
+           SoDienThoai AS Phone,
+           ISNULL(Email, N'') AS Email,
+           ISNULL(DiaChi, N'') AS Address,
+           ISNULL(TienSu, N'') AS History,
+           ISNULL(DiUng, N'') AS Allergy
+    FROM dbo.BenhNhan
+    WHERE MaBenhNhan = @MaBenhNhan AND DaXoa = 0;
+END;
+GO
+
 CREATE OR ALTER PROCEDURE dbo.sp_Thuoc_DanhSach
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT MaThuoc AS Id,
-           MaThuocCode AS Code,
+           MaThuoc AS Code,
            TenThuoc AS Name,
            ISNULL(HamLuong, N'') AS Strength,
            DonViTinh AS Unit,
@@ -111,12 +175,32 @@ BEGIN
 END;
 GO
 
+CREATE OR ALTER PROCEDURE dbo.sp_Thuoc_ChiTiet
+    @MaThuoc NVARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT MaThuoc AS Id,
+           MaThuoc AS Code,
+           TenThuoc AS Name,
+           ISNULL(HoatChat, N'') AS ActiveIngredient,
+           ISNULL(HamLuong, N'') AS Strength,
+           DonViTinh AS Unit,
+           SoLuongTon AS Stock,
+           HanSuDung AS ExpiryDate,
+           DonGia AS Price,
+           DangHoatDong AS IsActive
+    FROM dbo.Thuoc
+    WHERE MaThuoc = @MaThuoc;
+END;
+GO
+
 CREATE OR ALTER PROCEDURE dbo.sp_DonThuoc_DanhSach
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT d.MaDonThuoc AS Id,
-           d.MaDonThuocCode AS Code,
+           d.MaDonThuoc AS Code,
            b.HoTen AS PatientName,
            d.NgayKe AS PrescribedAt,
            d.BacSi AS Doctor,
@@ -124,6 +208,7 @@ BEGIN
            ISNULL(d.LoiDan, N'') AS Instructions,
            d.TrangThai AS Status,
            d.MaBenhNhan AS PatientId,
+           b.MaBenhNhan AS PatientCode,
            b.NgaySinh AS PatientDateOfBirth,
            b.GioiTinh AS PatientGender,
            b.SoDienThoai AS PatientPhone
@@ -135,12 +220,12 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_DonThuoc_ChiTiet
-    @MaDonThuoc INT
+    @MaDonThuoc NVARCHAR(30)
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT d.MaDonThuoc AS Id,
-           d.MaDonThuocCode AS Code,
+           d.MaDonThuoc AS Code,
            b.HoTen AS PatientName,
            d.NgayKe AS PrescribedAt,
            d.BacSi AS Doctor,
@@ -148,6 +233,7 @@ BEGIN
            ISNULL(d.LoiDan, N'') AS Instructions,
            d.TrangThai AS Status,
            d.MaBenhNhan AS PatientId,
+           b.MaBenhNhan AS PatientCode,
            b.NgaySinh AS PatientDateOfBirth,
            b.GioiTinh AS PatientGender,
            b.SoDienThoai AS PatientPhone
@@ -156,7 +242,9 @@ BEGIN
     WHERE d.MaDonThuoc = @MaDonThuoc AND d.DaXoa = 0;
 
     SELECT c.MaChiTiet AS Id,
+           c.MaChiTiet AS Code,
            c.MaThuoc AS DrugId,
+           t.MaThuoc AS DrugCode,
            t.TenThuoc AS DrugName,
            ISNULL(t.HamLuong, N'') AS Strength,
            t.DonViTinh AS Unit,
@@ -171,8 +259,8 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_DonThuoc_Tao
-    @MaLanKham INT,
-    @MaBenhNhan INT,
+    @MaLanKham NVARCHAR(30),
+    @MaBenhNhan NVARCHAR(30),
     @BacSi NVARCHAR(150),
     @ChanDoan NVARCHAR(500) = NULL,
     @LoiDan NVARCHAR(MAX) = NULL,
@@ -183,15 +271,19 @@ BEGIN
     SET XACT_ABORT ON;
     BEGIN TRANSACTION;
     INSERT dbo.DonThuoc (MaLanKham, MaBenhNhan, BacSi, ChanDoan, LoiDan, TrangThai)
-    VALUES (@MaLanKham, @MaBenhNhan, @BacSi, @ChanDoan, @LoiDan, N'Chờ cấp phát');
+    VALUES (@MaLanKham, @MaBenhNhan, @BacSi, @ChanDoan, @LoiDan, N'Chá» cáº¥p phÃ¡t');
 
-    DECLARE @MaDonThuoc INT = CONVERT(INT, SCOPE_IDENTITY());
+    DECLARE @MaDonThuoc NVARCHAR(30);
+    SELECT TOP (1) @MaDonThuoc = MaDonThuoc
+    FROM dbo.DonThuoc
+    WHERE MaLanKham = @MaLanKham AND MaBenhNhan = @MaBenhNhan
+    ORDER BY NgayKe DESC;
     INSERT dbo.ChiTietDonThuoc (MaDonThuoc, MaThuoc, SoLuong, LieuDung, DuongDung, SoNgayDung)
     SELECT @MaDonThuoc, MaThuoc, SoLuong, LieuDung, DuongDung, SoNgayDung
     FROM OPENJSON(@DanhSachThuocJson)
     WITH
     (
-        MaThuoc INT '$.drugId',
+        MaThuoc NVARCHAR(30) '$.drugId',
         SoLuong INT '$.quantity',
         LieuDung NVARCHAR(300) '$.dosage',
         DuongDung NVARCHAR(100) '$.route',
@@ -207,17 +299,19 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT h.MaHoaDon AS Id,
-           h.MaHoaDonCode AS Code,
+           h.MaHoaDon AS Code,
            b.HoTen AS PatientName,
            h.NgayLap AS CreatedAt,
            h.TongTien AS Total,
            h.TrangThai AS Status,
            h.MaBenhNhan AS PatientId,
+           b.MaBenhNhan AS PatientCode,
            h.MaLanKham AS EncounterId,
+           k.MaLanKham AS EncounterCode,
            h.TienKham AS ExaminationFee,
            h.TienThuoc AS MedicineFee,
            h.TienDichVu AS ServiceFee,
-           ISNULL(h.PhuongThucThanhToan, N'Chưa xác định') AS PaymentMethod,
+           ISNULL(h.PhuongThucThanhToan, N'ChÆ°a xÃ¡c Ä‘á»‹nh') AS PaymentMethod,
            ISNULL(k.ChanDoan, N'') AS Diagnosis
     FROM dbo.HoaDon h
     JOIN dbo.BenhNhan b ON b.MaBenhNhan = h.MaBenhNhan
@@ -228,22 +322,24 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_HoaDon_ChiTiet
-    @MaHoaDon INT
+    @MaHoaDon NVARCHAR(30)
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT h.MaHoaDon AS Id,
-           h.MaHoaDonCode AS Code,
+           h.MaHoaDon AS Code,
            b.HoTen AS PatientName,
            h.NgayLap AS CreatedAt,
            h.TongTien AS Total,
            h.TrangThai AS Status,
            h.MaBenhNhan AS PatientId,
+           b.MaBenhNhan AS PatientCode,
            h.MaLanKham AS EncounterId,
+           k.MaLanKham AS EncounterCode,
            h.TienKham AS ExaminationFee,
            h.TienThuoc AS MedicineFee,
            h.TienDichVu AS ServiceFee,
-           ISNULL(h.PhuongThucThanhToan, N'Chưa xác định') AS PaymentMethod,
+           ISNULL(h.PhuongThucThanhToan, N'ChÆ°a xÃ¡c Ä‘á»‹nh') AS PaymentMethod,
            ISNULL(k.ChanDoan, N'') AS Diagnosis
     FROM dbo.HoaDon h
     JOIN dbo.BenhNhan b ON b.MaBenhNhan = h.MaBenhNhan
@@ -269,16 +365,14 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT t.MaTaiKhoan AS Id,
-           t.MaTaiKhoanCode AS Code,
+           t.MaTaiKhoan AS Code,
            t.HoTen AS Name,
            ISNULL(t.Email, N'') AS Email,
            ISNULL(t.SoDienThoai, N'') AS Phone,
            t.DangHoatDong AS IsActive,
-           ISNULL(STRING_AGG(v.TenVaiTro, N', '), N'Chưa gán vai trò') AS Roles
+           ISNULL(v.TenVaiTro, N'ChÆ°a gÃ¡n vai trÃ²') AS Role
     FROM dbo.TaiKhoan t
-    LEFT JOIN dbo.TaiKhoanVaiTro tv ON tv.MaTaiKhoan = t.MaTaiKhoan
-    LEFT JOIN dbo.VaiTro v ON v.MaVaiTro = tv.MaVaiTro
-    GROUP BY t.MaTaiKhoan, t.MaTaiKhoanCode, t.HoTen, t.Email, t.SoDienThoai, t.DangHoatDong
+    LEFT JOIN dbo.VaiTro v ON v.MaVaiTro = t.MaVaiTro
     ORDER BY t.MaTaiKhoan;
 END;
 GO
@@ -291,9 +385,9 @@ BEGIN
     WITH ChucNang AS
     (
         SELECT MaChucNang FROM (VALUES
-            (N'Tổng quan'), (N'Lịch hẹn'), (N'Bệnh nhân'), (N'Khám bệnh'),
-            (N'Đơn thuốc'), (N'Kho thuốc'), (N'Hóa đơn'), (N'Báo cáo'),
-            (N'Tài khoản & phân quyền'), (N'Nhật ký hệ thống')
+            (N'Tá»•ng quan'), (N'Lá»‹ch háº¹n'), (N'Bá»‡nh nhÃ¢n'), (N'KhÃ¡m bá»‡nh'),
+            (N'ÄÆ¡n thuá»‘c'), (N'Kho thuá»‘c'), (N'HÃ³a Ä‘Æ¡n'), (N'BÃ¡o cÃ¡o'),
+            (N'TÃ i khoáº£n & phÃ¢n quyá»n'), (N'Nháº­t kÃ½ há»‡ thá»‘ng')
         ) AS DanhSach(MaChucNang)
     )
     SELECT c.MaChucNang AS Feature,
@@ -318,7 +412,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE MaTaiKhoan = @MaTaiKhoan)
-        THROW 51001, N'Tài khoản không tồn tại.', 1;
+        THROW 51001, N'TÃ i khoáº£n khÃ´ng tá»“n táº¡i.', 1;
 
     UPDATE dbo.TaiKhoanQuyen
     SET DuocXem = @DuocXem, DuocThem = @DuocThem, DuocSua = @DuocSua,
@@ -338,28 +432,54 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT k.MaLanKham AS Id,
-           b.MaBenhNhanCode AS PatientCode,
+           k.MaLanKham AS Code,
+           b.MaBenhNhan AS PatientCode,
            b.HoTen AS PatientName,
            k.NgayKham AS ExaminedAt,
            k.BacSi AS Doctor,
            ISNULL(k.TrieuChung, N'') AS Symptoms,
            ISNULL(k.ChanDoan, N'') AS Diagnosis,
            ISNULL(k.HuyetAp, N'') AS BloodPressure,
-           ISNULL(k.TrangThai, N'Đang khám') AS Status
+           ISNULL(k.TrangThai, N'Äang khÃ¡m') AS Status
     FROM dbo.LanKham k
     INNER JOIN dbo.BenhNhan b ON b.MaBenhNhan = k.MaBenhNhan
     WHERE k.DaXoa = 0
       AND (@TrangThai IS NULL OR @TrangThai = N'' OR k.TrangThai = @TrangThai)
       AND (@TuKhoa IS NULL OR @TuKhoa = N'' OR b.HoTen LIKE N'%' + @TuKhoa + N'%'
-           OR b.MaBenhNhanCode LIKE N'%' + @TuKhoa + N'%'
+           OR b.MaBenhNhan LIKE N'%' + @TuKhoa + N'%'
            OR k.BacSi LIKE N'%' + @TuKhoa + N'%'
            OR k.ChanDoan LIKE N'%' + @TuKhoa + N'%')
     ORDER BY k.NgayKham DESC, k.MaLanKham DESC;
 END;
 GO
 
+CREATE OR ALTER PROCEDURE dbo.sp_LanKham_ChiTiet
+    @MaLanKham NVARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT k.MaLanKham AS Id,
+           k.MaLanKham AS Code,
+           k.MaBenhNhan AS PatientCode,
+           b.HoTen AS PatientName,
+           k.MaLichHen AS AppointmentId,
+           k.NgayKham AS ExaminedAt,
+           k.BacSi AS Doctor,
+           ISNULL(k.TrieuChung, N'') AS Symptoms,
+           ISNULL(k.ChanDoan, N'') AS Diagnosis,
+           k.Mach AS Pulse,
+           ISNULL(k.HuyetAp, N'') AS BloodPressure,
+           k.NhietDo AS Temperature,
+           ISNULL(k.LoiDan, N'') AS Advice,
+           ISNULL(k.TrangThai, N'') AS Status
+    FROM dbo.LanKham k
+    INNER JOIN dbo.BenhNhan b ON b.MaBenhNhan = k.MaBenhNhan
+    WHERE k.MaLanKham = @MaLanKham AND k.DaXoa = 0;
+END;
+GO
+
 CREATE OR ALTER PROCEDURE dbo.sp_BenhNhan_LichSu
-    @MaBenhNhan INT
+    @MaBenhNhan NVARCHAR(30)
 AS
 BEGIN
     SET NOCOUNT ON;
