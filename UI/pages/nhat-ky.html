@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MedCare | Nhật ký hệ thống (Audit log)</title>
+    <link rel="stylesheet" href="../shared/common.css">
+    <link rel="stylesheet" href="../css/nhat-ky.css">
+</head>
+<body class="audit-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../index.html"><span class="brand-mark">✚</span><span><strong>MEDCARE</strong><small>CLINIC MANAGEMENT</small></span></a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="users" href="tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            </nav>
+            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../index.html">↪ Đăng xuất</a></div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div><p class="crumb" id="pageCrumb">MEDCARE · NGHIỆP VỤ</p><h1 id="pageTitle">Nhật ký hệ thống (Audit log)</h1></div>
+                <div class="user-chip"><span>Xin chào, <b>Admin</b></span><span class="avatar">AD</span></div>
+            </header>
+            <div id="apiError" class="panel api-error" hidden>
+                <h2>Không tải được dữ liệu</h2>
+                <p>API chưa chạy hoặc chưa kết nối được database PhongKhamm.</p>
+                <code></code>
+            </div>
+            <div id="pageContent">
+                <div class="notice">Theo dõi người thao tác, hành động và bản ghi bị tác động trong bảng <b>AuditLog</b>.</div>
+                <section class="panel">
+                    <div class="toolbar">
+                        <input class="search" id="auditSearch" type="search" placeholder="Tìm người thao tác, đối tượng, mã bản ghi...">
+                        <select id="auditAction" aria-label="Lọc hành động">
+                            <option value="">Tất cả hành động</option>
+                            <option>Tạo mới</option><option>Cập nhật</option><option>Nhập kho</option><option>Cấp quyền</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap"><table id="auditTable"><thead></thead><tbody></tbody></table></div>
+                    <dialog id="auditDetailDialog" class="audit-detail-dialog">
+                        <button class="dialog-close" type="button" aria-label="Đóng">×</button>
+                        <p class="detail-eyebrow">CHI TIẾT THAO TÁC</p>
+                        <h2 id="auditDetailTitle">Chi tiết nhật ký</h2>
+                        <div id="auditDetailContent" class="audit-detail-content"></div>
+                    </dialog>
+                </section>
+            </div>
+        </main>
+    </div>
+    <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
+    <script src="../shared/common.js"></script>
+    <script src="../js/nhat-ky.js"></script>
+</body>
+</html>
+

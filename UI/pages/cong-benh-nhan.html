@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MedCare | Cổng bệnh nhân</title>
+    <link rel="stylesheet" href="../shared/common.css">
+    <link rel="stylesheet" href="../css/cong-benh-nhan.css">
+</head>
+<body class="patient-portal-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../index.html">
+                <span class="brand-mark">✚</span>
+                <span><strong>MEDCARE</strong><small>PATIENT PORTAL</small></span>
+            </a>
+            <div class="nav-label">CÁ NHÂN</div>
+            <nav class="side-nav">
+                <a class="active" data-page="patient-portal" href="cong-benh-nhan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="lich-hen.html?view=mine&amp;patientId=1"><span class="nav-icon">◷</span>Lịch hẹn của tôi</a>
+                <a data-page="prescriptions" href="don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="invoices" href="thu-phi.html"><span class="nav-icon">₫</span>Hóa đơn</a>
+            </nav>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <p class="crumb">MEDCARE · CỔNG BỆNH NHÂN</p>
+                    <h1>Xin chào, Nguyễn Văn An</h1>
+                </div>
+                <span class="avatar">NA</span>
+            </header>
+            <section class="notice">Bạn có lịch khám vào <b>08:30 · 10/12/2026</b> với BS. Nguyễn Minh.</section>
+            <section class="cards">
+                <div class="card metric"><span class="label">Lịch hẹn sắp tới</span><strong>01</strong><span class="trend">Đã xác nhận</span></div>
+                <div class="card metric"><span class="label">Lần khám</span><strong>08</strong><span class="trend">Từ trước đến nay</span></div>
+                <div class="card metric"><span class="label">Đơn thuốc</span><strong>03</strong><span class="trend">1 đơn đang dùng</span></div>
+                <div class="card metric"><span class="label">Công nợ</span><strong>0 đ</strong><span class="trend">Đã thanh toán đủ</span></div>
+            </section>
+            <div class="grid-2">
+                <section class="panel">
+                    <div class="panel-head"><h2>Lịch sử khám gần đây</h2></div>
+                    <div class="timeline">
+                        <article class="timeline-item" data-encounter="1">
+                            <time class="timeline-time">09/12/26</time>
+                            <div class="timeline-content">
+                                <b>Viêm họng cấp</b>
+                                <span class="muted">BS. Nguyễn Minh · Đã hoàn thành</span>
+                                <button class="btn light timeline-detail" type="button">Xem chi tiết</button>
+                            </div>
+                        </article>
+                        <article class="timeline-item" data-encounter="2">
+                            <time class="timeline-time">22/11/26</time>
+                            <div class="timeline-content">
+                                <b>Khám sức khỏe định kỳ</b>
+                                <span class="muted">BS. Trần Thu · Đã hoàn thành</span>
+                                <button class="btn light timeline-detail" type="button">Xem chi tiết</button>
+                            </div>
+                        </article>
+                        <article class="timeline-item" data-encounter="3">
+                            <time class="timeline-time">05/10/26</time>
+                            <div class="timeline-content">
+                                <b>Tái khám huyết áp</b>
+                                <span class="muted">BS. Nguyễn Minh · Đã hoàn thành</span>
+                                <button class="btn light timeline-detail" type="button">Xem chi tiết</button>
+                            </div>
+                        </article>
+                        <article class="timeline-item" data-encounter="4">
+                            <time class="timeline-time">18/08/26</time>
+                            <div class="timeline-content">
+                                <b>Khám tổng quát</b>
+                                <span class="muted">BS. Trần Thu · Đã hoàn thành</span>
+                                <button class="btn light timeline-detail" type="button">Xem chi tiết</button>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel-head"><h2>Thông tin cá nhân</h2><button class="btn secondary">Chỉnh sửa</button></div>
+                    <p><b>Mã bệnh nhân:</b> BN001</p>
+                    <p><b>Ngày sinh:</b> 12/03/1990</p>
+                    <p><b>Số điện thoại:</b> 0900 000 001</p>
+                    <p><b>Tiền sử:</b> Tăng huyết áp nhẹ</p>
+                </section>
+            </div>
+            <div class="modal-backdrop" id="encounterModal" hidden>
+                <section class="modal encounter-modal" role="dialog" aria-modal="true" aria-labelledby="encounterModalTitle">
+                    <div class="panel-head">
+                        <h2 id="encounterModalTitle">Chi tiết lần khám</h2>
+                        <button class="btn light" id="closeEncounterModal" type="button">Đóng</button>
+                    </div>
+                    <dl class="encounter-details">
+                        <div><dt>Ngày khám</dt><dd data-detail="date"></dd></div>
+                        <div><dt>Bác sĩ</dt><dd data-detail="doctor"></dd></div>
+                        <div><dt>Chẩn đoán</dt><dd data-detail="diagnosis"></dd></div>
+                        <div><dt>Triệu chứng</dt><dd data-detail="symptoms"></dd></div>
+                        <div><dt>Kết luận</dt><dd data-detail="conclusion"></dd></div>
+                        <div><dt>Dặn dò</dt><dd data-detail="advice"></dd></div>
+                    </dl>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="../js/cong-benh-nhan.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,17 @@
+.prescriptions-page td:nth-child(5) { min-width: 240px; }
+.prescription-modal { max-width: 900px; max-height: 90vh; overflow: auto; }
+.prescription-row { display: grid; grid-template-columns: 1.5fr .7fr 1.5fr 1fr .7fr auto; gap: 8px; margin-bottom: 10px; }
+.prescription-row input, .prescription-row select { min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 6px; }
+.prescription-row .danger { color: var(--red); background: #fff0f0; }
+.print-document { padding: 35px; color: #111; font-family: Arial, sans-serif; }
+.print-document h1, .print-document h2 { text-align: center; }
+.print-document h1 { font-size: 22px; }
+.print-document h2 { font-size: 18px; }
+.print-document table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+.print-document th, .print-document td { border: 1px solid #111; padding: 8px; font-size: 12px; }
+.print-document th { background: #eee; }
+.print-header { text-align: center; line-height: 1.5; }
+.print-document .meta { margin-top: 18px; line-height: 1.7; }
+.print-document .sign { display: flex; justify-content: space-between; margin-top: 80px; text-align: center; }
+@media (max-width: 800px) { .prescription-row { grid-template-columns: 1fr 1fr; } }
+

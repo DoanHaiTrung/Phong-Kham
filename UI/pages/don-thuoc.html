@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MedCare | Đơn thuốc</title>
+    <link rel="stylesheet" href="../shared/common.css">
+    <link rel="stylesheet" href="../css/don-thuoc.css">
+</head>
+<body class="prescriptions-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../index.html"><span class="brand-mark">✚</span><span><strong>MEDCARE</strong><small>CLINIC MANAGEMENT</small></span></a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="users" href="tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            </nav>
+            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../index.html">↪ Đăng xuất</a></div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div><p class="crumb" id="pageCrumb">MEDCARE · NGHIỆP VỤ</p><h1 id="pageTitle">Đơn thuốc điện tử</h1></div>
+                <div class="user-chip"><span>Xin chào, <b>Admin</b></span><span class="avatar">AD</span></div>
+            </header>
+            <div id="apiError" class="panel api-error" hidden><h2>Không tải được dữ liệu</h2><p>API chưa chạy hoặc chưa kết nối được database PhongKhamm.</p><code></code></div>
+            <div id="pageContent">
+                <div class="toolbar">
+                    <input class="search" placeholder="⌕  Tìm đơn thuốc">
+                    <button class="btn" id="newPrescription">＋ Kê đơn mới</button>
+                </div>
+                <div class="notice">Dữ liệu được đọc trực tiếp từ SQL Server <b>PhongKhamm</b> thông qua API.</div>
+                <section class="panel">
+                    <div class="table-wrap">
+                        <table id="prescriptionsTable"><thead></thead><tbody></tbody></table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <template id="prescriptionModalTemplate">
+        <div class="modal-backdrop" id="prescriptionModal">
+            <section class="modal prescription-modal">
+                <div class="panel-head"><h2>Kê đơn thuốc mới</h2><button class="btn light" data-close>Đóng</button></div>
+                <form id="prescriptionForm">
+                    <div class="form-grid">
+                        <label class="field"><span>Bệnh nhân</span><select name="patientId" required></select></label>
+                        <label class="field"><span>Mã lần khám</span><input name="encounterId" type="number" value="1" min="1" required></label>
+                        <label class="field"><span>Bác sĩ kê đơn</span><input name="doctor" value="BS. Nguyễn Minh" required></label>
+                        <label class="field"><span>Chẩn đoán</span><input name="diagnosis" placeholder="Nhập chẩn đoán"></label>
+                        <label class="field"><span>Lời dặn</span><textarea name="instructions" rows="3"></textarea></label>
+                    </div>
+                    <h3>Danh sách thuốc</h3>
+                    <div id="prescriptionItems"></div>
+                    <button type="button" class="btn secondary" id="addDrug">＋ Thêm thuốc</button>
+                    <div class="actions"><button type="button" class="btn light" data-close>Hủy</button><button class="btn" type="submit">Lưu đơn thuốc</button></div>
+                </form>
+            </section>
+        </div>
+    </template>
+    <template id="prescriptionRowTemplate">
+        <div class="prescription-row">
+            <select name="drugId" required></select>
+            <input name="quantity" type="number" min="1" value="1" required>
+            <input name="dosage" placeholder="1 viên x 2 lần/ngày" required>
+            <input name="route" value="Uống sau ăn" required>
+            <input name="days" type="number" min="1" value="5" required>
+            <button type="button" class="btn danger remove-drug">Xóa</button>
+        </div>
+    </template>
+    <template id="detailModalTemplate">
+        <div class="modal-backdrop" id="detailModal">
+            <section class="modal prescription-modal">
+                <div class="panel-head"><h2 data-detail-title></h2><button class="btn light" data-close>Đóng</button></div>
+                <div class="notice">
+                    <b data-patient></b> · <span data-birth></span> · <span data-gender></span><br>
+                    Chẩn đoán: <span data-diagnosis></span><br>
+                    Bác sĩ: <span data-doctor></span>
+                </div>
+                <div class="table-wrap"><table data-detail-table><thead></thead><tbody></tbody></table></div>
+                <p><b>Lời dặn:</b> <span data-instructions></span></p>
+                <div class="actions"><button class="btn" id="printPrescription">In biểu mẫu BM-03</button></div>
+            </section>
+        </div>
+    </template>
+    <template id="printTemplate">
+        <div class="print-document">
+            <div class="print-header">
+                <b>TÊN CƠ SỞ KHÁM BỆNH, CHỮA BỆNH</b><br>
+                Địa chỉ: ....................................................<br>
+                Điện thoại: ................................................
+            </div>
+            <h1>ĐƠN THUỐC</h1>
+            <h2>Mẫu BM-03 - Đơn thuốc ngoại trú hóa dược, sinh phẩm</h2>
+            <div class="meta">
+                <b>Họ tên người bệnh:</b> <span data-print-patient></span><br>
+                <b>Ngày sinh:</b> <span data-print-birth></span> &nbsp; <b>Giới tính:</b> <span data-print-gender></span><br>
+                <b>Số điện thoại:</b> <span data-print-phone></span><br>
+                <b>Chẩn đoán:</b> <span data-print-diagnosis></span>
+            </div>
+            <div class="table-wrap"><table data-print-table><thead></thead><tbody></tbody></table></div>
+            <p><b>Lời dặn:</b> <span data-print-instructions></span></p>
+            <div class="sign">
+                <div>Người bệnh/đại diện<br><br><br>(Ký, ghi rõ họ tên)</div>
+                <div>Bác sĩ/Y sĩ khám bệnh<br><br><br>(Ký, ghi rõ họ tên)<br><span data-print-doctor></span></div>
+            </div>
+        </div>
+    </template>
+    <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
+    <script src="../shared/common.js"></script>
+    <script src="../js/don-thuoc.js"></script>
+</body>
+</html>
+

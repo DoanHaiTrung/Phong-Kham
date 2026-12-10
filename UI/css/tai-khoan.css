@@ -1,0 +1,9 @@
+.users-page .status { white-space: nowrap; }
+.users-page .permission-toolbar { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; align-items: end; gap: 22px; margin-bottom: 20px; }
+.users-page .permission-toolbar .field { margin: 0; }
+.users-page .selected-account { min-height: 42px; padding: 11px 13px; border-radius: 7px; color: #286a9f; background: #eff8ff; font-size: 13px; }
+.users-page .permission-check { width: 80px; text-align: center; }
+.users-page .permission-check input { width: 18px; height: 18px; accent-color: var(--blue); cursor: pointer; }
+.users-page .permission-state { white-space: nowrap; }
+@media (max-width: 700px) { .users-page .permission-toolbar { grid-template-columns: 1fr; } .users-page table { min-width: 680px; } }
+
