@@ -2,33 +2,32 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
-IF DB_ID(N'PhongKhamm') IS NOT NULL
-BEGIN
-    ALTER DATABASE PhongKhamm SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-    DROP DATABASE PhongKhamm;
-END;
-CREATE DATABASE PhongKhamm;
+/* Khởi tạo an toàn: tuyệt đối không xóa CSDL đã có dữ liệu. */
+IF DB_ID(N'PhongKhamm') IS NULL CREATE DATABASE PhongKhamm;
+GO
+ALTER DATABASE PhongKhamm SET AUTO_CLOSE OFF;
 GO
 USE PhongKhamm;
 GO
-CREATE SEQUENCE dbo.Seq_BenhNhan AS INT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_LichHen AS INT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_LanKham AS INT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_Thuoc AS INT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_DonThuoc AS INT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_ChiTietDonThuoc AS INT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_CanLamSang AS INT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_DichVu AS INT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_HoaDonChiTiet AS INT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_KhoGiaoDich AS BIGINT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_LichHenNhac AS BIGINT START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE dbo.Seq_HoaDon AS INT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_BenhNhan', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_BenhNhan AS INT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_LichHen', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_LichHen AS INT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_LanKham', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_LanKham AS INT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_Thuoc', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_Thuoc AS INT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_DonThuoc', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_DonThuoc AS INT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_ChiTietDonThuoc', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_ChiTietDonThuoc AS INT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_CanLamSang', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_CanLamSang AS INT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_DichVu', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_DichVu AS INT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_HoaDonChiTiet', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_HoaDonChiTiet AS INT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_KhoGiaoDich', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_KhoGiaoDich AS BIGINT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_LichHenNhac', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_LichHenNhac AS BIGINT START WITH 1 INCREMENT BY 1;
+IF OBJECT_ID(N'dbo.Seq_HoaDon', N'SO') IS NULL CREATE SEQUENCE dbo.Seq_HoaDon AS INT START WITH 1 INCREMENT BY 1;
 GO
 
 IF OBJECT_ID(N'dbo.BenhNhan', N'U') IS NULL
 CREATE TABLE dbo.BenhNhan
 (
     MaBenhNhan NVARCHAR(30) NOT NULL PRIMARY KEY DEFAULT (CONCAT(N'BN', RIGHT(CONCAT(N'000000', NEXT VALUE FOR dbo.Seq_BenhNhan), 6))),
+    MaTaiKhoan NVARCHAR(20) NULL,
     HoTen NVARCHAR(150) NOT NULL,
     NgaySinh DATE NULL,
     GioiTinh NVARCHAR(20) NULL,
@@ -67,9 +66,16 @@ BEGIN
     SET NOCOUNT ON;
     INSERT dbo.BenhNhanLichSu
         (MaBenhNhan, HanhDong, HoTen, NgaySinh, GioiTinh, SoDienThoai, Email, DiaChi, TienSu, DiUng, NguoiThayDoi)
-    SELECT d.MaBenhNhan, N'Cáº­p nháº­t', d.HoTen, d.NgaySinh, d.GioiTinh, d.SoDienThoai, d.Email,
+    SELECT d.MaBenhNhan, N'Cập nhật', d.HoTen, d.NgaySinh, d.GioiTinh, d.SoDienThoai, d.Email,
            d.DiaChi, d.TienSu, d.DiUng, SUSER_SNAME()
-    FROM deleted d;
+    FROM deleted d
+    INNER JOIN inserted i ON i.MaBenhNhan = d.MaBenhNhan
+    WHERE EXISTS
+    (
+        SELECT i.HoTen, i.NgaySinh, i.GioiTinh, i.SoDienThoai, i.Email, i.DiaChi, i.TienSu, i.DiUng
+        EXCEPT
+        SELECT d.HoTen, d.NgaySinh, d.GioiTinh, d.SoDienThoai, d.Email, d.DiaChi, d.TienSu, d.DiUng
+    );
 END;
 GO
 IF OBJECT_ID(N'dbo.LichHen', N'U') IS NULL
@@ -81,7 +87,7 @@ CREATE TABLE dbo.LichHen
     ChuyenKhoa NVARCHAR(150) NULL,
     ThoiGianHen DATETIME2 NOT NULL,
     LyDoKham NVARCHAR(500) NULL,
-    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Chá» xÃ¡c nháº­n',
+    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Chờ xác nhận',
     DaXoa BIT NOT NULL DEFAULT 0
 );
 GO
@@ -99,9 +105,22 @@ CREATE TABLE dbo.LanKham
     HuyetAp NVARCHAR(30) NULL,
     NhietDo DECIMAL(4, 1) NULL,
     LoiDan NVARCHAR(MAX) NULL,
-    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Äang khÃ¡m',
+    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Đang khám',
     DaXoa BIT NOT NULL DEFAULT 0
 );
+GO
+/* Một lịch hẹn chỉ sinh tối đa một lượt khám đang hoạt động. */
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.LanKham') AND name = N'UX_LanKham_MaLichHen_DangHoatDong')
+AND NOT EXISTS (SELECT 1 FROM dbo.LanKham WHERE MaLichHen IS NOT NULL AND DaXoa=0 GROUP BY MaLichHen HAVING COUNT_BIG(*)>1)
+    CREATE UNIQUE INDEX UX_LanKham_MaLichHen_DangHoatDong
+        ON dbo.LanKham(MaLichHen)
+        WHERE MaLichHen IS NOT NULL AND DaXoa = 0;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.LanKham') AND name = N'IX_LanKham_BenhNhan_NgayKham')
+    CREATE INDEX IX_LanKham_BenhNhan_NgayKham
+        ON dbo.LanKham(MaBenhNhan, NgayKham DESC)
+        INCLUDE (BacSi, ChanDoan, TrangThai)
+        WHERE DaXoa = 0;
 GO
 IF OBJECT_ID(N'dbo.Thuoc', N'U') IS NULL
 CREATE TABLE dbo.Thuoc
@@ -127,7 +146,7 @@ CREATE TABLE dbo.DonThuoc
     ChanDoan NVARCHAR(500) NULL,
     LoiDan NVARCHAR(MAX) NULL,
     NgayKe DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
-    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Chá» cáº¥p phÃ¡t',
+    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Chờ cấp phát',
     DaXoa BIT NOT NULL DEFAULT 0
 );
 GO
@@ -154,7 +173,7 @@ CREATE TABLE dbo.CanLamSang
     KetQua NVARCHAR(MAX) NULL,
     DonVi NVARCHAR(50) NULL,
     Gia DECIMAL(18, 2) NOT NULL DEFAULT 0,
-    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Đã chỉ định',
+    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Chờ thực hiện',
     NgayChiDinh DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     NgayThucHien DATETIME2 NULL,
     NguoiThucHien NVARCHAR(150) NULL,
@@ -183,7 +202,7 @@ CREATE TABLE dbo.HoaDon
     TienDichVu DECIMAL(18, 2) NOT NULL DEFAULT 0,
     TongTien AS (TienKham + TienThuoc + TienDichVu) PERSISTED,
     PhuongThucThanhToan NVARCHAR(50) NULL,
-    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'ChÆ°a thanh toÃ¡n',
+    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Chưa thanh toán',
     NgayLap DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     DaXoa BIT NOT NULL DEFAULT 0
 );
@@ -251,7 +270,7 @@ GO
 IF OBJECT_ID(N'dbo.VaiTro', N'U') IS NULL
 CREATE TABLE dbo.VaiTro
 (
-    MaVaiTro INT IDENTITY(1, 1) PRIMARY KEY,
+    MaVaiTro NVARCHAR(20) NOT NULL PRIMARY KEY,
     TenVaiTro NVARCHAR(50) NOT NULL UNIQUE,
     MoTa NVARCHAR(250) NULL
 );
@@ -259,45 +278,89 @@ GO
 IF OBJECT_ID(N'dbo.TaiKhoan', N'U') IS NULL
 CREATE TABLE dbo.TaiKhoan
 (
-    MaTaiKhoan INT IDENTITY(1, 1) PRIMARY KEY,
-    MaBenhNhan NVARCHAR(30) NULL REFERENCES dbo.BenhNhan(MaBenhNhan),
-    MaVaiTro INT NULL,
+    MaTaiKhoan NVARCHAR(20) NOT NULL PRIMARY KEY,
+    TenDangNhap VARCHAR(50) NULL,
+    MatKhau VARCHAR(255) NOT NULL,
+    MaVaiTro NVARCHAR(20) NOT NULL REFERENCES dbo.VaiTro(MaVaiTro),
     HoTen NVARCHAR(150) NOT NULL,
-    Email VARCHAR(150) NULL UNIQUE,
-    SoDienThoai VARCHAR(20) NULL UNIQUE,
-    MatKhauBam VARCHAR(255) NOT NULL,
+    Email VARCHAR(150) NULL,
+    SoDienThoai VARCHAR(20) NULL,
     MaDatLaiMatKhau VARCHAR(120) NULL,
     HanDatLaiMatKhau DATETIME2 NULL,
     DangHoatDong BIT NOT NULL DEFAULT 1,
     NgayTao DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
 GO
-/* Mỗi tài khoản thuộc đúng một vai trò; migrate mô hình cũ nếu cần. */
-IF COL_LENGTH(N'dbo.TaiKhoan', N'MaVaiTro') IS NULL
-    ALTER TABLE dbo.TaiKhoan ADD MaVaiTro INT NULL;
-IF OBJECT_ID(N'dbo.TaiKhoanVaiTro', N'U') IS NOT NULL
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_TaiKhoan_TenDangNhap' AND object_id = OBJECT_ID(N'dbo.TaiKhoan')) CREATE UNIQUE INDEX UX_TaiKhoan_TenDangNhap ON dbo.TaiKhoan(TenDangNhap) WHERE TenDangNhap IS NOT NULL;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_TaiKhoan_Email' AND object_id = OBJECT_ID(N'dbo.TaiKhoan')) CREATE UNIQUE INDEX UX_TaiKhoan_Email ON dbo.TaiKhoan(Email) WHERE Email IS NOT NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_TaiKhoan_SoDienThoai' AND object_id = OBJECT_ID(N'dbo.TaiKhoan')) CREATE UNIQUE INDEX UX_TaiKhoan_SoDienThoai ON dbo.TaiKhoan(SoDienThoai) WHERE SoDienThoai IS NOT NULL;
+GO
+/* Hồ sơ bệnh nhân là hồ sơ mở rộng của tài khoản; liên kết 1-1, không để mã BN trên tài khoản. */
+IF COL_LENGTH(N'dbo.BenhNhan', N'MaTaiKhoan') IS NULL
+    ALTER TABLE dbo.BenhNhan ADD MaTaiKhoan NVARCHAR(20) NULL;
+GO
+
+/* Nâng cấp CSDL cũ: chuyển liên kết trước khi xóa FK nullable khỏi bảng tài khoản. */
+IF COL_LENGTH(N'dbo.TaiKhoan', N'MaBenhNhan') IS NOT NULL
 BEGIN
-    UPDATE t
-    SET MaVaiTro = tv.MaVaiTro
-    FROM dbo.TaiKhoan t
-    INNER JOIN
+    EXEC sys.sp_executesql N'
+        UPDATE b SET MaTaiKhoan = t.MaTaiKhoan
+        FROM dbo.BenhNhan b
+        JOIN dbo.TaiKhoan t ON t.MaBenhNhan = b.MaBenhNhan
+        WHERE b.MaTaiKhoan IS NULL;';
+
+    IF EXISTS
     (
-        SELECT MaTaiKhoan, MIN(MaVaiTro) AS MaVaiTro
-        FROM dbo.TaiKhoanVaiTro
-        GROUP BY MaTaiKhoan
-    ) tv ON tv.MaTaiKhoan = t.MaTaiKhoan
-    WHERE t.MaVaiTro IS NULL;
-    DROP TABLE dbo.TaiKhoanVaiTro;
+        SELECT MaTaiKhoan FROM dbo.BenhNhan
+        WHERE MaTaiKhoan IS NOT NULL
+        GROUP BY MaTaiKhoan HAVING COUNT_BIG(*) > 1
+    )
+        THROW 51020, N'Một tài khoản đang liên kết với nhiều hồ sơ bệnh nhân; cần xử lý trùng trước khi nâng cấp.', 1;
+
+    DECLARE @DropTaiKhoanPatientForeignKeys NVARCHAR(MAX) = N'';
+    SELECT @DropTaiKhoanPatientForeignKeys += N'ALTER TABLE dbo.TaiKhoan DROP CONSTRAINT ' + QUOTENAME(fk.name) + N';'
+    FROM sys.foreign_keys fk
+    JOIN sys.foreign_key_columns fkc ON fkc.constraint_object_id = fk.object_id
+    JOIN sys.columns c ON c.object_id = fkc.parent_object_id AND c.column_id = fkc.parent_column_id
+    WHERE fk.parent_object_id = OBJECT_ID(N'dbo.TaiKhoan') AND c.name = N'MaBenhNhan';
+    IF @DropTaiKhoanPatientForeignKeys <> N'' EXEC sys.sp_executesql @DropTaiKhoanPatientForeignKeys;
+
+    DECLARE @DropTaiKhoanPatientIndexes NVARCHAR(MAX) = N'';
+    SELECT @DropTaiKhoanPatientIndexes += N'DROP INDEX ' + QUOTENAME(i.name) + N' ON dbo.TaiKhoan;'
+    FROM sys.indexes i
+    WHERE i.object_id = OBJECT_ID(N'dbo.TaiKhoan') AND i.name IS NOT NULL
+      AND EXISTS
+      (
+          SELECT 1 FROM sys.index_columns ic
+          JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+          WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND c.name = N'MaBenhNhan'
+      );
+    IF @DropTaiKhoanPatientIndexes <> N'' EXEC sys.sp_executesql @DropTaiKhoanPatientIndexes;
+    EXEC sys.sp_executesql N'ALTER TABLE dbo.TaiKhoan DROP COLUMN MaBenhNhan;';
 END;
-IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_TaiKhoan_VaiTro')
-    ALTER TABLE dbo.TaiKhoan ADD CONSTRAINT FK_TaiKhoan_VaiTro FOREIGN KEY (MaVaiTro) REFERENCES dbo.VaiTro(MaVaiTro);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_TaiKhoan_MaBenhNhan' AND object_id = OBJECT_ID(N'dbo.TaiKhoan'))
-    CREATE UNIQUE INDEX UX_TaiKhoan_MaBenhNhan ON dbo.TaiKhoan(MaBenhNhan) WHERE MaBenhNhan IS NOT NULL;
+
+IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_BenhNhan_TaiKhoan')
+    ALTER TABLE dbo.BenhNhan ADD CONSTRAINT FK_BenhNhan_TaiKhoan FOREIGN KEY (MaTaiKhoan) REFERENCES dbo.TaiKhoan(MaTaiKhoan);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_BenhNhan_MaTaiKhoan' AND object_id = OBJECT_ID(N'dbo.BenhNhan'))
+    CREATE UNIQUE INDEX UX_BenhNhan_MaTaiKhoan ON dbo.BenhNhan(MaTaiKhoan) WHERE MaTaiKhoan IS NOT NULL;
+GO
+/* Hồ sơ nhân viên dùng chung cho bác sĩ, dược sĩ, lễ tân và quản trị viên. */
+IF OBJECT_ID(N'dbo.NhanVien', N'U') IS NULL
+CREATE TABLE dbo.NhanVien
+(
+    MaNhanVien NVARCHAR(20) NOT NULL PRIMARY KEY,
+    MaTaiKhoan NVARCHAR(20) NOT NULL UNIQUE REFERENCES dbo.TaiKhoan(MaTaiKhoan),
+    ChucDanh NVARCHAR(80) NOT NULL,
+    BoPhan NVARCHAR(120) NULL,
+    NgayVaoLam DATE NULL,
+    DangLamViec BIT NOT NULL DEFAULT 1
+);
 GO
 IF OBJECT_ID(N'dbo.TaiKhoanQuyen', N'U') IS NULL
 CREATE TABLE dbo.TaiKhoanQuyen
 (
-    MaTaiKhoan INT NOT NULL REFERENCES dbo.TaiKhoan(MaTaiKhoan),
+    MaTaiKhoan NVARCHAR(20) NOT NULL REFERENCES dbo.TaiKhoan(MaTaiKhoan),
     MaChucNang NVARCHAR(50) NOT NULL,
     DuocXem BIT NOT NULL DEFAULT 0,
     DuocThem BIT NOT NULL DEFAULT 0,
@@ -307,23 +370,44 @@ CREATE TABLE dbo.TaiKhoanQuyen
     CONSTRAINT PK_TaiKhoanQuyen PRIMARY KEY (MaTaiKhoan, MaChucNang)
 );
 GO
+/* Quyền chuẩn gán theo vai trò; TaiKhoanQuyen chỉ lưu các ngoại lệ cá nhân. */
+IF OBJECT_ID(N'dbo.VaiTroQuyen', N'U') IS NULL
+CREATE TABLE dbo.VaiTroQuyen
+(
+    MaVaiTro NVARCHAR(20) NOT NULL REFERENCES dbo.VaiTro(MaVaiTro),
+    MaChucNang NVARCHAR(50) NOT NULL,
+    DuocXem BIT NOT NULL DEFAULT 0,
+    DuocThem BIT NOT NULL DEFAULT 0,
+    DuocSua BIT NOT NULL DEFAULT 0,
+    DuocXoa BIT NOT NULL DEFAULT 0,
+    NgayCapNhat DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_VaiTroQuyen PRIMARY KEY (MaVaiTro, MaChucNang)
+);
+GO
 IF OBJECT_ID(N'dbo.ThongBao', N'U') IS NULL
 CREATE TABLE dbo.ThongBao
 (
     MaThongBao BIGINT IDENTITY(1, 1) PRIMARY KEY,
-    MaTaiKhoan INT NULL REFERENCES dbo.TaiKhoan(MaTaiKhoan),
+    MaTaiKhoan NVARCHAR(20) NULL REFERENCES dbo.TaiKhoan(MaTaiKhoan),
     Kenh NVARCHAR(20) NOT NULL,
     DiaChiNhan NVARCHAR(150) NOT NULL,
     TieuDe NVARCHAR(250) NOT NULL,
     NoiDung NVARCHAR(2000) NOT NULL,
-    TrangThai NVARCHAR(30) NOT NULL DEFAULT N'Chá» gá»­i',
+    TrangThai NVARCHAR(30) NOT NULL DEFAULT N'Chờ gửi',
+    SoLanThu INT NOT NULL DEFAULT 0,
     NgayTao DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     NgayGui DATETIME2 NULL
 );
 GO
+IF COL_LENGTH(N'dbo.ThongBao', N'SoLanThu') IS NULL ALTER TABLE dbo.ThongBao ADD SoLanThu INT NOT NULL CONSTRAINT DF_ThongBao_SoLanThu DEFAULT 0;
+GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_BenhNhan_HoTen' AND object_id = OBJECT_ID(N'dbo.BenhNhan')) CREATE INDEX IX_BenhNhan_HoTen ON dbo.BenhNhan(HoTen);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LichHen_ThoiGianHen' AND object_id = OBJECT_ID(N'dbo.LichHen')) CREATE INDEX IX_LichHen_ThoiGianHen ON dbo.LichHen(ThoiGianHen, TrangThai);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LichHen_BacSi_ThoiGianHen' AND object_id = OBJECT_ID(N'dbo.LichHen')) CREATE INDEX IX_LichHen_BacSi_ThoiGianHen ON dbo.LichHen(BacSi, ThoiGianHen) INCLUDE (TrangThai, DaXoa, MaBenhNhan);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LanKham_BenhNhan_NgayKham' AND object_id = OBJECT_ID(N'dbo.LanKham')) CREATE INDEX IX_LanKham_BenhNhan_NgayKham ON dbo.LanKham(MaBenhNhan, NgayKham DESC) INCLUDE (DaXoa, BacSi, ChanDoan);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_HoaDon_NgayLap' AND object_id = OBJECT_ID(N'dbo.HoaDon')) CREATE INDEX IX_HoaDon_NgayLap ON dbo.HoaDon(NgayLap) INCLUDE (DaXoa, MaLanKham, TongTien);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Thuoc_TenThuoc' AND object_id = OBJECT_ID(N'dbo.Thuoc')) CREATE INDEX IX_Thuoc_TenThuoc ON dbo.Thuoc(TenThuoc) INCLUDE (SoLuongTon, DonGia, DangHoatDong);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ThongBao_TrangThai' AND object_id = OBJECT_ID(N'dbo.ThongBao')) CREATE INDEX IX_ThongBao_TrangThai ON dbo.ThongBao(TrangThai, NgayTao);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_CanLamSang_MaLanKham' AND object_id = OBJECT_ID(N'dbo.CanLamSang')) CREATE INDEX IX_CanLamSang_MaLanKham ON dbo.CanLamSang(MaLanKham, TrangThai);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_HoaDonChiTiet_MaHoaDon' AND object_id = OBJECT_ID(N'dbo.HoaDonChiTiet')) CREATE INDEX IX_HoaDonChiTiet_MaHoaDon ON dbo.HoaDonChiTiet(MaHoaDon);
@@ -331,21 +415,5 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_KhoGiaoDich_MaThuoc' 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LichHenNhac_TrangThai' AND object_id = OBJECT_ID(N'dbo.LichHenNhac')) CREATE INDEX IX_LichHenNhac_TrangThai ON dbo.LichHenNhac(TrangThai, ThoiGianDuKien);
 GO
 
-/* Chuẩn hóa giá trị mặc định tiếng Việt để bản ghi mới không bị lỗi mã hóa. */
-DECLARE @sql NVARCHAR(MAX) = N'';
-SELECT @sql = @sql + N'ALTER TABLE ' + QUOTENAME(OBJECT_SCHEMA_NAME(dc.parent_object_id)) + N'.' + QUOTENAME(OBJECT_NAME(dc.parent_object_id))
-    + N' DROP CONSTRAINT ' + QUOTENAME(dc.name) + N';' + CHAR(13)
-FROM sys.default_constraints dc
-JOIN sys.columns c ON c.object_id = dc.parent_object_id AND c.column_id = dc.parent_column_id
-WHERE (OBJECT_NAME(dc.parent_object_id) = N'LichHen' AND c.name = N'TrangThai')
-   OR (OBJECT_NAME(dc.parent_object_id) = N'LanKham' AND c.name = N'TrangThai')
-   OR (OBJECT_NAME(dc.parent_object_id) = N'DonThuoc' AND c.name = N'TrangThai')
-   OR (OBJECT_NAME(dc.parent_object_id) = N'HoaDon' AND c.name = N'TrangThai')
-   OR (OBJECT_NAME(dc.parent_object_id) = N'ThongBao' AND c.name = N'TrangThai');
-IF @sql <> N'' EXEC sys.sp_executesql @sql;
-ALTER TABLE dbo.LichHen ADD CONSTRAINT DF_LichHen_TrangThai DEFAULT N'Chờ xác nhận' FOR TrangThai;
-ALTER TABLE dbo.LanKham ADD CONSTRAINT DF_LanKham_TrangThai DEFAULT N'Đang khám' FOR TrangThai;
-ALTER TABLE dbo.DonThuoc ADD CONSTRAINT DF_DonThuoc_TrangThai DEFAULT N'Chờ cấp phát' FOR TrangThai;
-ALTER TABLE dbo.HoaDon ADD CONSTRAINT DF_HoaDon_TrangThai DEFAULT N'Chưa thanh toán' FOR TrangThai;
-ALTER TABLE dbo.ThongBao ADD CONSTRAINT DF_ThongBao_TrangThai DEFAULT N'Chờ gửi' FOR TrangThai;
-GO
+
+
