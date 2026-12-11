@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MedCare | Cổng bệnh nhân</title>
+    <link rel="stylesheet" href="../../index-chung/common.css">
+    <link rel="stylesheet" href="../css/cong-benh-nhan.css">
+</head>
+<body class="patient-portal-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../index-chung/index.html"><span class="brand-mark">✚</span><span><strong>MEDCARE</strong><small>CỔNG BỆNH NHÂN</small></span></a>
+            <div class="nav-label">KHU VỰC CÁ NHÂN</div>
+            <nav class="side-nav" aria-label="Điều hướng bệnh nhân">
+                <a class="active" href="#overview" data-section="overview">⌂ Tổng quan</a>
+                <a href="#appointments" data-section="appointments">◷ Lịch hẹn</a>
+                <a href="#prescriptions" data-section="prescriptions">▣ Đơn thuốc</a>
+                <a href="#invoices" data-section="invoices">₫ Hóa đơn</a>
+            </nav>
+            <div class="side-bottom"><a href="../../index-chung/index.html" data-logout>↪ Đăng xuất</a></div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div><p class="crumb">MEDCARE · CỔNG BỆNH NHÂN</p><h1 id="patientGreeting">Tài khoản bệnh nhân</h1></div>
+                <span class="avatar" id="patientAvatar" aria-hidden="true">BN</span>
+            </header>
+            <section class="panel api-error" id="portalError" role="alert" hidden><h2>Không tải được dữ liệu</h2><p></p><button class="btn light" id="retryPortal" type="button">Thử lại</button></section>
+            <section class="cards" id="patientMetrics">
+                <div class="card metric"><span class="label">Lịch hẹn sắp tới</span><strong data-metric="appointments">—</strong><span class="trend" data-subtitle="appointments">Đang tải</span></div>
+                <div class="card metric"><span class="label">Lần khám</span><strong data-metric="encounters">—</strong><span class="trend">Theo hồ sơ của bạn</span></div>
+                <div class="card metric"><span class="label">Đơn thuốc</span><strong data-metric="prescriptions">—</strong><span class="trend">Theo hồ sơ của bạn</span></div>
+                <div class="card metric"><span class="label">Công nợ</span><strong data-metric="balance">—</strong><span class="trend">Hóa đơn chưa thanh toán</span></div>
+            </section>
+            <section class="panel patient-section" id="overview" data-panel="overview">
+                <div class="grid-2">
+                    <section class="panel panel-nested"><div class="panel-head"><h2>Lịch sử khám gần đây</h2></div><div class="timeline" id="recentEncounters"><p class="empty">Đang tải dữ liệu…</p></div></section>
+                    <section class="panel panel-nested"><div class="panel-head"><h2>Thông tin cá nhân</h2></div><dl class="patient-profile">
+                        <div><dt>Họ và tên</dt><dd data-profile="name">—</dd></div>
+                        <div><dt>Ngày sinh</dt  ><dd data-profile="birthDate">—</dd></div>
+                        <div><dt>Điện thoại</dt><dd data-profile="phone">—</dd></div>
+                        <div><dt>Email</dt><dd data-profile="email">—</dd></div>
+                        <div><dt>Tiền sử</dt><dd data-profile="history">—</dd></div>
+                        <div><dt>Dị ứng</dt><dd data-profile="allergy">—</dd></div>
+                    </dl></section>
+                </div>
+            </section>
+            <section class="panel patient-section" id="appointments" data-panel="appointments" hidden><div class="panel-head"><h2>Lịch hẹn của tôi</h2><button class="btn" id="openBooking" type="button">＋ Đặt lịch mới</button></div><div class="patient-list" id="appointmentList"><p class="empty">Đang tải dữ liệu…</p></div></section>
+            <section class="panel patient-section" id="prescriptions" data-panel="prescriptions" hidden><div class="panel-head"><h2>Đơn thuốc của tôi</h2></div><div class="patient-list" id="prescriptionList"><p class="empty">Đang tải dữ liệu…</p></div></section>
+            <section class="panel patient-section" id="invoices" data-panel="invoices" hidden><div class="panel-head"><h2>Hóa đơn của tôi</h2></div><div class="table-wrap"><table><thead><tr><th>Mã hóa đơn</th><th>Ngày lập</th><th>Nội dung</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody id="invoiceList"><tr><td class="empty" colspan="5">Đang tải dữ liệu…</td></tr></tbody></table></div></section>
+            <div class="modal-backdrop" id="encounterModal" hidden>
+                <section class="modal encounter-modal" role="dialog" aria-modal="true" aria-labelledby="encounterModalTitle">
+                    <div class="panel-head"><h2 id="encounterModalTitle">Chi tiết lần khám</h2><button class="btn light" id="closeEncounterModal" type="button">Đóng</button></div>
+                    <dl class="encounter-details"><div><dt>Ngày khám</dt><dd data-detail="date"></dd></div><div><dt>Bác sĩ</dt><dd data-detail="doctor"></dd></div><div><dt>Chẩn đoán</dt><dd data-detail="diagnosis"></dd></div><div><dt>Triệu chứng</dt><dd data-detail="symptoms"></dd></div><div><dt>Trạng thái</dt><dd data-detail="status"></dd></div><div><dt>Dặn dò</dt><dd data-detail="advice"></dd></div></dl>
+                </section>
+            </div>
+            <div class="modal-backdrop" id="bookingModal" hidden>
+                <section class="modal booking-modal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+                    <div class="panel-head"><h2 id="bookingTitle">Đặt lịch khám</h2><button class="btn light" id="closeBooking" type="button">Đóng</button></div>
+                    <form id="bookingForm" class="booking-form">
+                        <label>Chuyên khoa<input name="specialty" maxlength="150" required placeholder="Ví dụ: Nội tổng quát"></label>
+                        <label>Thời gian khám<input name="startAt" type="datetime-local" required></label>
+                        <label>Lý do khám<textarea name="reason" maxlength="500" rows="3" placeholder="Mô tả ngắn gọn (không bắt buộc)"></textarea></label>
+                        <p class="muted">Phòng khám sẽ xác nhận bác sĩ và thời gian hẹn qua thông báo.</p>
+                        <div class="booking-actions"><button class="btn light" id="cancelBooking" type="button">Để sau</button><button class="btn" type="submit">Gửi yêu cầu đặt lịch</button></div>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="../js/api.js"></script>
+    <script src="../js/cong-benh-nhan.js"></script>
+</body>
+</html>

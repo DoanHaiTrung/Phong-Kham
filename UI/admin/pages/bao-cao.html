@@ -1,0 +1,132 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MedCare | Báo cáo & thống kê</title>
+    <link rel="stylesheet" href="../../index-chung/common.css">
+    <link rel="stylesheet" href="../css/bao-cao.css">
+</head>
+<body class="reports-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../index-chung/index.html"><span class="brand-mark">✚</span><span><strong>MEDCARE</strong><small>CLINIC MANAGEMENT</small></span></a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="../../le-tan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../le-tan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../bac-si/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../bac-si/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../duoc-si/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../le-tan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="users" href="../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            </nav>
+            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../../index-chung/index.html">↪ Đăng xuất</a></div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div><p class="crumb" id="pageCrumb">MEDCARE · NGHIỆP VỤ</p><h1 id="pageTitle">Báo cáo & thống kê</h1></div>
+                <div class="user-chip"><span>Xin chào, <b>Người dùng</b></span><span class="avatar">U</span></div>
+            </header>
+            <div id="apiError" class="panel api-error" hidden>
+                <h2>Không tải được dữ liệu</h2>
+                <p>Không thể tải dữ liệu từ hệ thống.</p>
+                <code></code>
+            </div>
+            <div id="pageContent">
+                
+                <form class="panel report-filters" id="reportFilters">
+                    <div class="field">
+                        <label for="reportType">Loại báo cáo</label>
+                        <select class="select" id="reportType" name="type">
+                            <option value="revenue">Doanh thu</option>
+                            <option value="paid">Đã thanh toán</option>
+                            <option value="encounters">Lượt khám</option>
+                            <option value="prescriptions">Đơn thuốc</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="chartType">Kiểu biểu đồ</label>
+                        <select class="select" id="chartType" name="chartType">
+                            <option value="column">Biểu đồ cột</option>
+                            <option value="line">Biểu đồ đường</option>
+                            <option value="pie">Biểu đồ tròn</option>
+                            <option value="doughnut">Biểu đồ vòng</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="reportFrom">Từ ngày</label>
+                        <input id="reportFrom" name="from" type="date">
+                    </div>
+                    <div class="field">
+                        <label for="reportTo">Đến ngày</label>
+                        <input id="reportTo" name="to" type="date">
+                    </div>
+                    <div class="report-filter-actions">
+                        <button class="btn" type="submit">Lọc báo cáo</button>
+                        <button class="btn light" id="resetReportFilters" type="button">Đặt lại</button>
+                    </div>
+                </form>
+                <section class="report-metrics" aria-label="Tổng quan báo cáo">
+                    <div class="card metric"><span class="label" id="metricPrimaryLabel">Tổng doanh thu</span><strong id="metricPrimary">0 đ</strong><span class="trend" id="metricPrimaryNote"></span><button class="btn light report-view-invoices" id="viewRevenueInvoices" type="button">Xem hóa đơn chi tiết</button></div>
+                    <div class="card metric"><span class="label">Lượt khám</span><strong id="metricEncounters">0</strong><span class="trend">Theo khoảng thời gian đã lọc</span></div>
+                    <div class="card metric"><span class="label">Đơn thuốc</span><strong id="metricPrescriptions">0</strong><span class="trend">Theo khoảng thời gian đã lọc</span></div>
+                    <div class="card metric"><span class="label">Đã thanh toán</span><strong id="metricPaid">0 đ</strong><span class="trend">Tổng tiền đã thu</span></div>
+                </section>
+                <section class="panel report-chart-panel">
+                    <div class="panel-head"><div><h2 id="chartTitle">Doanh thu theo ngày</h2><small>Bấm vào một cột để xem chi tiết</small></div><span class="muted" id="chartRange"></span></div>
+                    <div class="chart report-chart" id="reportChart" role="list" aria-label="Biểu đồ báo cáo">
+                    </div>
+                </section>
+                <section class="panel doctor-revenue-panel" aria-labelledby="doctorRevenueTitle">
+                    <div class="panel-head"><div><h2 id="doctorRevenueTitle">Doanh thu theo bác sĩ</h2><small>Chỉ tính hóa đơn đã thanh toán trong khoảng ngày đã chọn</small></div><div class="report-export-actions"><button class="btn light" id="exportDoctorRevenue" type="button">Xuất Excel</button><button class="btn light" id="printDoctorRevenue" type="button">Tải PDF</button></div></div>
+                    <div class="table-wrap"><table class="doctor-revenue-table"><thead><tr><th>Bác sĩ</th><th>Số hóa đơn</th><th>Phí khám</th><th>Tiền thuốc</th><th>Dịch vụ</th><th>Tổng doanh thu</th></tr></thead><tbody id="doctorRevenueRows"><tr><td colspan="6" class="empty">Đang tải báo cáo…</td></tr></tbody></table></div>
+                    <p class="report-empty" id="doctorRevenueEmpty" hidden>Không có hóa đơn đã thanh toán trong khoảng ngày này.</p>
+                </section>
+                <section class="panel report-month-summary" id="reportMonthSummary" hidden>
+                    <div class="panel-head"><h2 id="monthSummaryTitle">Chi tiết ngày</h2><button class="btn light" id="openMonthInvoices" type="button">Xem hóa đơn ngày này</button></div>
+                    <div class="report-detail-grid">
+                        <div><span>Doanh thu</span><strong id="monthRevenue">-</strong></div>
+                        <div><span>Lượt khám</span><strong id="monthEncounters">-</strong></div>
+                        <div><span>Đơn thuốc</span><strong id="monthPrescriptions">-</strong></div>
+                        <div><span>Đã thanh toán</span><strong id="monthPaid">-</strong></div>
+                    </div>
+                </section>
+                <dialog class="report-dialog" id="reportDialog" aria-labelledby="detailTitle">
+                    <section class="report-detail">
+                        <div class="panel-head">
+                            <div><h2 id="detailTitle">Chi tiết báo cáo</h2><small id="detailSubtitle"></small></div>
+                            <button class="btn light" id="closeReportDialog" type="button">Đóng</button>
+                        </div>
+                        <div class="report-detail-grid">
+                            <div><span>Doanh thu</span><strong id="detailRevenue">-</strong></div>
+                            <div><span>Lượt khám</span><strong id="detailEncounters">-</strong></div>
+                            <div><span>Đơn thuốc</span><strong id="detailPrescriptions">-</strong></div>
+                            <div><span>Đã thanh toán</span><strong id="detailPaid">-</strong></div>
+                        </div>
+                        <div class="report-invoice-heading"><h3>Danh sách hóa đơn</h3><span id="invoiceCount">0 hóa đơn</span></div>
+                        <div class="report-table-wrap">
+                            <table class="report-invoice-table">
+                                <thead><tr><th>Mã hóa đơn</th><th>Ngày lập</th><th>Bệnh nhân</th><th>Chẩn đoán</th><th>Thanh toán</th><th>Trạng thái</th><th class="number">Tổng tiền</th><th>Chi tiết</th></tr></thead>
+                                <tbody id="invoiceRows"></tbody>
+                            </table>
+                            <p class="report-empty" id="invoiceEmpty" hidden>Không có hóa đơn trong ngày được chọn.</p>
+                        </div>
+                        <section class="invoice-detail-card" id="reportInvoiceDetail" hidden>
+                            <div class="panel-head"><div><h3>Chi tiết hóa đơn <span id="invoiceDetailCode"></span></h3><small id="invoiceDetailDate"></small></div><button class="btn light" id="closeInvoiceDetail" type="button">Đóng chi tiết</button></div>
+                            <div class="invoice-detail-grid"><div><span>Bệnh nhân</span><strong id="invoiceDetailPatient">-</strong></div><div><span>Chẩn đoán</span><strong id="invoiceDetailDiagnosis">-</strong></div><div><span>Phí khám</span><strong id="invoiceDetailExam">-</strong></div><div><span>Tiền thuốc</span><strong id="invoiceDetailMedicine">-</strong></div><div><span>Phí dịch vụ</span><strong id="invoiceDetailService">-</strong></div><div><span>Thanh toán / trạng thái</span><strong id="invoiceDetailStatus">-</strong></div><div><span>Tổng tiền</span><strong id="invoiceDetailTotal">-</strong></div></div>
+                        </section>
+                    </section>
+                </dialog>
+            </div>
+        </main>
+    </div>
+    <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
+    <script src="../../index-chung/common.js"></script>
+    <script src="../js/bao-cao.js"></script>
+</body>
+</html>
+

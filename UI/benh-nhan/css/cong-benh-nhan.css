@@ -1,0 +1,50 @@
+.patient-portal-page .main { max-width: 1280px; }
+.patient-portal-page .notice { font-size: 14px; }
+.patient-portal-page .modal-backdrop[hidden] { display: none; }
+.patient-portal-page [hidden] { display: none !important; }
+.patient-portal-page .side-nav a { display: block; }
+.patient-portal-page .patient-section { min-height: 180px; }
+.patient-portal-page .panel-nested { min-width: 0; box-shadow: none; }
+.patient-portal-page .patient-profile { display: grid; gap: 14px; margin: 0; }
+.patient-portal-page .patient-profile div { display: grid; gap: 4px; }
+.patient-portal-page .patient-profile dt { color: var(--muted); font-size: 12px; }
+.patient-portal-page .patient-profile dd { margin: 0; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.patient-portal-page .patient-list { display: grid; gap: 12px; }
+.patient-portal-page .patient-list .timeline-item { padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
+.patient-portal-page .patient-list .empty { padding: 18px; }
+.patient-portal-page .api-error { margin-bottom: 20px; }
+.patient-portal-page .api-error p { overflow-wrap: anywhere; }
+.patient-portal-page .panel-head { gap: 16px; }
+.patient-portal-page .booking-modal { width: min(560px, 100%); }
+.patient-portal-page .booking-form { display: grid; gap: 16px; margin-top: 20px; }
+.patient-portal-page .booking-form label { display: grid; gap: 7px; color: var(--ink); font-size: 13px; font-weight: 700; }
+.patient-portal-page .booking-form input, .patient-portal-page .booking-form textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: #fff; }
+.patient-portal-page .booking-form textarea { resize: vertical; }
+.patient-portal-page .booking-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.patient-portal-page .booking-feedback { margin: 0; padding: 10px 12px; border-radius: 8px; color: #9b3131; background: #fff0f0; }
+.patient-portal-page .appointment-cancel { justify-self: start; margin-top: 8px; color: var(--red); }
+@media (max-width: 800px) {
+    .patient-portal-page .grid-2 { grid-template-columns: 1fr; }
+    .patient-portal-page .sidebar { position: static; }
+    .patient-portal-page .side-nav { display: flex; overflow-x: auto; }
+    .patient-portal-page .side-nav a { white-space: nowrap; }
+}
+.patient-portal-page .grid-2 { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); align-items: start; }
+.patient-portal-page .timeline { gap: 0; }
+.patient-portal-page .timeline-item { grid-template-columns: 92px minmax(0, 1fr); gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); }
+.patient-portal-page .timeline-item:first-child { padding-top: 8px; border-top: 0; }
+.patient-portal-page .timeline-time { padding-top: 3px; font-size: 13px; }
+.patient-portal-page .timeline-content { display: grid; gap: 5px; min-width: 0; }
+.patient-portal-page .timeline-content b { font-size: 15px; }
+.patient-portal-page .timeline-detail { justify-self: start; margin-top: 7px; padding: 7px 11px; font-size: 12px; }
+.patient-portal-page .encounter-modal { width: min(680px, 100%); }
+.patient-portal-page .encounter-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 22px; margin: 24px 0 0; }
+.patient-portal-page .encounter-details div { padding: 13px 14px; border: 1px solid var(--line); border-radius: 9px; background: #f9fbfd; }
+.patient-portal-page .encounter-details dt { color: var(--muted); font-size: 12px; font-weight: 700; }
+.patient-portal-page .encounter-details dd { margin: 6px 0 0; line-height: 1.45; }
+@media (max-width: 700px) {
+    .patient-portal-page .grid-2 { grid-template-columns: 1fr; }
+    .patient-portal-page .timeline-item { grid-template-columns: 1fr; gap: 5px; }
+    .patient-portal-page .encounter-details { grid-template-columns: 1fr; }
+}
+

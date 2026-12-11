@@ -1,0 +1,96 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MedCare | Tổng quan hôm nay</title>
+    <link rel="stylesheet" href="../../index-chung/common.css">
+    <link rel="stylesheet" href="../css/tong-quan.css">
+</head>
+<body class="dashboard-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../index-chung/index.html">
+                <span class="brand-mark">✚</span>
+                <span><strong>MEDCARE</strong><small>CLINIC MANAGEMENT</small></span>
+            </a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="../../le-tan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../le-tan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../bac-si/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../bac-si/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../duoc-si/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../le-tan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="users" href="../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            </nav>
+            <div class="side-bottom">
+                <a href="#">▣ Cài đặt hệ thống</a>
+                <a href="../../index-chung/index.html">↪ Đăng xuất</a>
+            </div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <p class="crumb" id="pageCrumb">MEDCARE · NGHIỆP VỤ</p>
+                    <h1 id="pageTitle">Tổng quan hôm nay</h1>
+                </div>
+                <div class="user-chip">
+                    <span>Xin chào, <b>Người dùng</b></span>
+                    <span class="avatar">U</span>
+                </div>
+            </header>
+            <div id="apiError" class="panel api-error" hidden>
+                <h2>Không tải được dữ liệu</h2>
+                <p>Không thể tải dữ liệu từ hệ thống.</p>
+                <code></code>
+            </div>
+            <div id="pageContent">
+                <section class="cards">
+                    <div class="card metric">
+                        <span class="label">Lịch hẹn hôm nay</span>
+                        <strong id="appointmentCount">0</strong>
+                        
+                    </div>
+                    <div class="card metric">
+                        <span class="label">Bệnh nhân</span>
+                        <strong id="patientCount">—</strong>
+                        <span class="trend">Tổng hồ sơ</span>
+                    </div>
+                    <div class="card metric">
+                        <span class="label">Đơn thuốc</span>
+                        <strong id="prescriptionCount">—</strong>
+                        <span class="trend">Đơn thuốc</span>
+                    </div>
+                    <div class="card metric">
+                        <span class="label">Kho thuốc</span>
+                        <strong id="drugCount">—</strong>
+                        <span class="trend">Thuốc đang quản lý</span>
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h2>Lịch hẹn sắp tới</h2>
+                        <a class="btn secondary" href="../../le-tan/pages/lich-hen.html">Xem tất cả</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table id="dashboardAppointmentsTable">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <template id="toastTemplate">
+        <div class="toast">✓ <span class="toast-message"></span></div>
+    </template>
+    <script src="../../index-chung/common.js"></script>
+    <script src="../js/tong-quan.js"></script>
+</body>
+</html>
+
