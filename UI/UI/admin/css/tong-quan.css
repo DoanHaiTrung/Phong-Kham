@@ -1,3 +1,0 @@
-.dashboard-page .quick-link { transition: transform .2s ease, box-shadow .2s ease; }
-.dashboard-page .quick-link:hover { transform: translateY(-2px); box-shadow: 0 8px 20px #26374b16; }
-
