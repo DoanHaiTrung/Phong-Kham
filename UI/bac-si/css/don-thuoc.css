@@ -1,0 +1,68 @@
+.prescriptions-page td:nth-child(4), .prescriptions-page td:nth-child(7) { min-width: 200px; }
+.prescription-filter-toolbar { align-items: end; }
+.prescription-date-filter, .prescription-price-filter { display: grid; gap: 5px; color: var(--muted); font-size: 11px; }
+.prescription-date-filter .select, .prescription-price-filter .select { width: 150px; min-width: 0; }
+.prescription-price-filter .select { width: 132px; }
+.prescription-filter-toolbar #prescriptionSearch { flex: 1 1 290px; }
+.prescription-modal {
+    box-sizing: border-box;
+    width: min(960px, calc(100vw - 40px));
+    max-width: 960px;
+    max-height: 90vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: clamp(20px, 3vw, 32px);
+}
+.prescription-modal .panel-head { align-items: center; gap: 16px; margin-bottom: 22px; }
+.prescription-modal .panel-head h2 { font-size: 22px; line-height: 1.3; }
+.prescription-modal .form-grid { gap: 0 20px; }
+.prescription-modal .field { min-width: 0; margin-bottom: 18px; }
+.prescription-modal .field > span { font-size: 14px; line-height: 1.4; }
+.prescription-modal .field input,
+.prescription-modal .field select,
+.prescription-modal .field textarea { min-height: 46px; font-size: 15px; }
+.prescription-modal .field textarea { min-height: 88px; resize: vertical; }
+.prescription-modal .form-grid .field:last-child { grid-column: 1 / -1; }
+.prescription-modal h3 { margin: 8px 0 14px; font-size: 18px; }
+.prescriptions-page #prescriptionsTable { min-width: 1320px; }
+.prescription-filter-toolbar { display: flex; align-items: end; }
+.prescription-date-filter, .prescription-price-filter { flex: 0 0 auto; }
+.prescription-row { display: grid; grid-template-columns: minmax(190px, 1.45fr) minmax(80px, .55fr) minmax(190px, 1.45fr) minmax(165px, 1.2fr) minmax(75px, .55fr) auto; align-items: end; gap: 12px; min-width: 0; margin-bottom: 14px; }
+.prescription-field { display: grid; min-width: 0; gap: 6px; color: #c5d0e8; font-size: 13px; font-weight: 700; line-height: 1.35; }
+.prescription-field > input, .prescription-field > select, .prescription-field .drug-picker > input { box-sizing: border-box; min-height: 46px; padding: 10px 12px; font-size: 14px; }
+.prescription-field .drug-picker { width: 100%; }
+.prescription-row .remove-drug { min-height: 42px; white-space: nowrap; }
+.prescription-row input, .prescription-row select { width: 100%; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 6px; }
+.drug-picker { display: grid; position: relative; min-width: 0; gap: 4px; }
+.drug-suggestions { max-height: 200px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 8px 20px rgba(15, 39, 66, .12); }
+.drug-suggestion { display: block; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid #edf1f5; background: #fff; color: var(--ink); text-align: left; cursor: pointer; }
+.drug-suggestion:hover, .drug-suggestion:focus { background: #eef7ff; }
+.drug-suggestion-empty { padding: 10px 12px; color: var(--muted); }
+.prescription-row input[name=quantity], .prescription-row input[name=days] { text-align: center; }
+.prescription-modal #prescriptionItems { min-width: 0; }
+.prescription-filter-toolbar .btn { flex: 0 0 auto; }
+.print-document { padding: 35px; color: #111; font-family: Arial, sans-serif; }
+.print-document h1, .print-document h2 { text-align: center; }
+.print-document h1 { font-size: 22px; }
+.print-document h2 { font-size: 18px; }
+.print-document table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+.print-document th, .print-document td { border: 1px solid #111; padding: 8px; font-size: 12px; }
+.print-document th { background: #eee; }
+.print-header { text-align: center; line-height: 1.5; }
+.print-document .meta { margin-top: 18px; line-height: 1.7; }
+.print-document .sign { display: flex; justify-content: space-between; margin-top: 80px; text-align: center; }
+@media (max-width: 800px) {
+    .prescription-filter-toolbar { align-items: stretch; }
+    .prescription-filter-toolbar .search { flex-basis: 100%; }
+    .prescription-date-filter, .prescription-price-filter { flex: 1 1 140px; }
+    .prescription-date-filter .select, .prescription-price-filter .select { width: 100%; }
+}
+@media (max-width: 760px) {
+    .prescription-modal { width: min(100%, calc(100vw - 24px)); max-height: 94vh; padding: 18px; }
+    .prescription-modal .panel-head h2 { font-size: 19px; }
+    .prescription-modal .form-grid { grid-template-columns: minmax(0, 1fr); }
+    .prescription-modal .form-grid .field:last-child { grid-column: auto; }
+    .prescription-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .prescription-row .drug-field, .prescription-row .remove-drug { grid-column: 1 / -1; }
+}
+
