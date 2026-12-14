@@ -1,0 +1,17 @@
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\bin\Debug\net8.0\PhongKham.BLL.deps.json
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\bin\Debug\net8.0\PhongKham.BLL.dll
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\bin\Debug\net8.0\PhongKham.BLL.pdb
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\bin\Debug\net8.0\PhongKham.DAL.dll
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\bin\Debug\net8.0\PhongKham.Model.dll
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\bin\Debug\net8.0\PhongKham.DAL.pdb
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\bin\Debug\net8.0\PhongKham.Model.pdb
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\obj\Debug\net8.0\BLL.csproj.AssemblyReference.cache
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\obj\Debug\net8.0\BLL.GeneratedMSBuildEditorConfig.editorconfig
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\obj\Debug\net8.0\BLL.AssemblyInfoInputs.cache
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\obj\Debug\net8.0\BLL.AssemblyInfo.cs
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\obj\Debug\net8.0\BLL.csproj.CoreCompileInputs.cache
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\obj\Debug\net8.0\BLL.csproj.Up2Date
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\obj\Debug\net8.0\PhongKham.BLL.dll
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\obj\Debug\net8.0\refint\PhongKham.BLL.dll
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\obj\Debug\net8.0\PhongKham.BLL.pdb
+D:\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\API\BLL\obj\Debug\net8.0\ref\PhongKham.BLL.dll

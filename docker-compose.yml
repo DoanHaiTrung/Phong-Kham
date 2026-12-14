@@ -1,0 +1,84 @@
+﻿# Run from repository root with: docker compose -f API/docker-compose.yml up --build
+# Put local secrets in API/.env (ignored by git).
+services:
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    volumes:
+      - ../database:/scripts:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command: >-
+      /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -i /scripts/01-bang.sql
+      && /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -i /scripts/02-thu-tuc-ham.sql
+      && /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -i /scripts/03-du-lieu-demo.sql
+      && /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -i /scripts/04-sua-loi-tai-va-tang-toc-bao-cao.sql
+      && /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -i /scripts/05-bo-sung-nghiep-vu.sql
+      && /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -Q "USE master; IF NOT EXISTS (SELECT 1 FROM sys.sql_logins WHERE name=N'medcare_app') EXEC(N'CREATE LOGIN [medcare_app] WITH PASSWORD = N''$${APP_DB_PASSWORD}'', CHECK_POLICY = ON;'); ELSE EXEC(N'ALTER LOGIN [medcare_app] WITH PASSWORD = N''$${APP_DB_PASSWORD}'', CHECK_POLICY = ON;'); USE PhongKhamm; IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name=N'medcare_app') CREATE USER [medcare_app] FOR LOGIN [medcare_app]; GRANT EXECUTE ON SCHEMA::dbo TO [medcare_app];"
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+    restart: "no"
+
+  api:
+    build:
+      context: ..
+      dockerfile: API/API/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True"
+      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
+      Jwt__Issuer: MedCare
+      Jwt__Audience: MedCare.UI
+      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:5500}
+      Redis__ConnectionString: redis:6379,abortConnect=false
+      Notifications__SmtpHost: mailhog
+      Notifications__SmtpPort: 1025
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    ports:
+      - "5000:8080"
+
+volumes:
+  sqlserver-data:
+  redis-data:
