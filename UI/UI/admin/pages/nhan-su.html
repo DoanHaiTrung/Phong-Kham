@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yuna | Quản lý nhân sự</title>
+    <link rel="stylesheet" href="../../index-chung/common.css">
+    <link rel="stylesheet" href="../css/nhan-su.css">
+    <link rel="stylesheet" href="../../index-chung/glass-theme.css">
+</head>
+<body class="staff-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../index-chung/index.html"><span class="brand-mark">✚</span><span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span></a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="../../le-tan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../le-tan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../bac-si/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../bac-si/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../duoc-si/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../le-tan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="staff" href="../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
+                <a data-page="users" href="../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            </nav>
+            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../../index-chung/index.html">↪ Đăng xuất</a></div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div><p class="crumb" id="pageCrumb">YUNA · QUẢN TRỊ</p><h1 id="pageTitle">Quản lý nhân sự</h1></div>
+                <div class="user-chip"><span>Xin chào, <b>Người dùng</b></span><span class="avatar">U</span></div>
+            </header>
+            <div id="apiError" class="panel api-error" hidden><h2>Không tải được dữ liệu</h2><p>Không thể tải dữ liệu từ hệ thống.</p><code></code></div>
+            <div id="pageContent">
+                <section class="panel staff-intro">
+                    <div><h2>Danh sách theo vai trò</h2><p>Quản lý hồ sơ tài khoản bác sĩ, dược sĩ, lễ tân và bệnh nhân; xem quyền hoặc khóa/mở tài khoản.</p></div>
+                    <a class="btn btn-outline" href="tai-khoan.html">⚙ Mở quản lý quyền chi tiết</a>
+                </section>
+                <section id="roleCards" class="role-cards" aria-label="Lọc theo vai trò"></section>
+                <section class="panel">
+                    <div class="panel-head staff-toolbar">
+                        <div><h2 id="staffListTitle">Tất cả tài khoản</h2><small id="staffListSummary">Đang tải dữ liệu…</small></div>
+                        <div class="staff-table-filters">
+                            <select id="staffStatusFilter" class="select filter-select" aria-label="Lọc trạng thái tài khoản"><option value="">Tất cả trạng thái</option><option value="active">Đang hoạt động</option><option value="inactive">Đã vô hiệu hóa</option></select>
+                            <input id="staffSearch" class="search" type="search" placeholder="Tìm tên, tài khoản, email, điện thoại…" aria-label="Tìm nhân sự">
+                            <button id="exportStaffButton" class="btn btn-export" type="button">⇩ Xuất Excel</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table id="staffTable">
+                            <thead><tr><th>Họ tên</th><th>Tài khoản</th><th>Vai trò / chức danh</th><th>Bộ phận / mã hồ sơ</th><th>Liên hệ</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                            <tbody><tr><td colspan="7" class="empty">Đang tải danh sách tài khoản…</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
+    <script src="../../index-chung/common.js"></script>
+    <script src="../js/nhan-su.js"></script>
+</body>
+</html>
