@@ -1,5 +1,10 @@
-﻿SET ANSI_NULLS ON;
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
 SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
 GO
 
 /* Khởi tạo an toàn: tuyệt đối không xóa CSDL đã có dữ liệu. */
@@ -215,8 +220,12 @@ CREATE TABLE dbo.HoaDon
     PhuongThucThanhToan NVARCHAR(50) NULL,
     TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Chưa thanh toán',
     NgayLap DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    NgayThanhToan DATETIME2 NULL,
     DaXoa BIT NOT NULL DEFAULT 0
 );
+GO
+IF COL_LENGTH(N'dbo.HoaDon', N'NgayThanhToan') IS NULL
+    ALTER TABLE dbo.HoaDon ADD NgayThanhToan DATETIME2 NULL;
 GO
 IF OBJECT_ID(N'dbo.HoaDonChiTiet', N'U') IS NULL
 CREATE TABLE dbo.HoaDonChiTiet
@@ -440,6 +449,10 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_HoaDon_Active_MaLanKh
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_HoaDon_Active_NgayLap' AND object_id = OBJECT_ID(N'dbo.HoaDon')) CREATE INDEX IX_HoaDon_Active_NgayLap ON dbo.HoaDon(NgayLap DESC, MaHoaDon DESC) INCLUDE (MaBenhNhan, MaLanKham, TongTien, TrangThai, TienKham, TienThuoc, TienDichVu, PhuongThucThanhToan) WHERE DaXoa = 0;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_HoaDon_Active_TrangThai_NgayLap' AND object_id = OBJECT_ID(N'dbo.HoaDon')) CREATE INDEX IX_HoaDon_Active_TrangThai_NgayLap ON dbo.HoaDon(TrangThai, NgayLap DESC, MaHoaDon DESC) INCLUDE (MaBenhNhan, MaLanKham, TongTien, TienKham, TienThuoc, TienDichVu, PhuongThucThanhToan) WHERE DaXoa = 0;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_HoaDon_Paid_NgayLap' AND object_id = OBJECT_ID(N'dbo.HoaDon')) CREATE INDEX IX_HoaDon_Paid_NgayLap ON dbo.HoaDon(NgayLap, MaLanKham) INCLUDE (TienKham, TienThuoc, TienDichVu, TongTien) WHERE DaXoa = 0 AND TrangThai = N'Đã thanh toán';
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.HoaDon') AND name = N'IX_HoaDon_Active_NgayThanhToan')
+    CREATE INDEX IX_HoaDon_Active_NgayThanhToan
+        ON dbo.HoaDon(NgayThanhToan) INCLUDE (MaLanKham, TongTien, TienKham, TienThuoc, TienDichVu)
+        WHERE DaXoa = 0 AND TrangThai = N'Đã thanh toán';
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Thuoc_TenThuoc' AND object_id = OBJECT_ID(N'dbo.Thuoc')) CREATE INDEX IX_Thuoc_TenThuoc ON dbo.Thuoc(TenThuoc) INCLUDE (SoLuongTon, DonGia, DangHoatDong);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ThongBao_TrangThai' AND object_id = OBJECT_ID(N'dbo.ThongBao')) CREATE INDEX IX_ThongBao_TrangThai ON dbo.ThongBao(TrangThai, NgayTao);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_CanLamSang_MaLanKham' AND object_id = OBJECT_ID(N'dbo.CanLamSang')) CREATE INDEX IX_CanLamSang_MaLanKham ON dbo.CanLamSang(MaLanKham, TrangThai);
@@ -449,6 +462,9 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ChiTietDonThuoc_MaDon
     CREATE INDEX IX_ChiTietDonThuoc_MaDonThuoc ON dbo.ChiTietDonThuoc(MaDonThuoc) INCLUDE (MaThuoc, SoLuong);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_KhoGiaoDich_MaThuoc' AND object_id = OBJECT_ID(N'dbo.KhoGiaoDich')) CREATE INDEX IX_KhoGiaoDich_MaThuoc ON dbo.KhoGiaoDich(MaThuoc, ThoiGian);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LichHenNhac_TrangThai' AND object_id = OBJECT_ID(N'dbo.LichHenNhac')) CREATE INDEX IX_LichHenNhac_TrangThai ON dbo.LichHenNhac(TrangThai, ThoiGianDuKien);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LichHenNhac_ChoGui' AND object_id = OBJECT_ID(N'dbo.LichHenNhac'))
+    CREATE INDEX IX_LichHenNhac_ChoGui ON dbo.LichHenNhac(ThoiGianDuKien, MaNhac)
+        INCLUDE (MaLichHen, Kenh, DiaChiNhan, NoiDung) WHERE TrangThai = N'CHO_GUI';
 GO
 
 

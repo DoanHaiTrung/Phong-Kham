@@ -6,7 +6,7 @@ SET NOCOUNT ON;
 SET XACT_ABORT ON;
 GO
 
-/* Idempotent demo seed. Demo login password for all accounts: Medcare@2026 (policy-compliant; stored as PBKDF2 hashes). */
+/* Idempotent demo seed. Demo login password for seeded accounts: Yuna@2004 (stored as PBKDF2 hashes). */
 IF NOT EXISTS (SELECT 1 FROM dbo.VaiTro)
 BEGIN
     INSERT dbo.VaiTro(MaVaiTro,TenVaiTro,MoTa) VALUES
@@ -165,8 +165,8 @@ FROM Numbers n
 WHERE NOT EXISTS(SELECT 1 FROM dbo.BenhNhan b WHERE b.SoDienThoai=CONCAT('0999',RIGHT(CONCAT('000000',n.So),6)));
 GO
 
-/* New seed accounts use the demo credential; rerunning the seed preserves existing passwords. */
-DECLARE @DemoHash VARCHAR(255)='pbkdf2-sha256$210000$emH0L+Jo9LAIp/9AJddEDQ==$pYQ7prXBbbiOFfi6hcvVFJWbin8YHNn0IG3Lw4pOmdE=';
+/* Seeded demo accounts use the demo credential; rerunning the seed updates their password hash. */
+DECLARE @DemoHash VARCHAR(255)='pbkdf2-sha256$210000$kRwJQ8okWMfzox5CbQp2kg==$I1AuYMJuIebXnPEuniYFJJd80zhI14TsXPCPccxjU/Y=';
 DECLARE @TaiKhoanDemo TABLE(MaTaiKhoan NVARCHAR(20),TenDangNhap VARCHAR(50),HoTen NVARCHAR(150),Email VARCHAR(150),SoDienThoai VARCHAR(20),TenVaiTro NVARCHAR(50));
 INSERT @TaiKhoanDemo VALUES
 (N'TK000001','admin',N'Quản trị viên','admin@phongkham.local','0900000010',N'Admin'),
@@ -210,6 +210,11 @@ INSERT dbo.TaiKhoan(MaTaiKhoan,TenDangNhap,MatKhau,MaVaiTro,HoTen,Email,SoDienTh
 SELECT d.MaTaiKhoan,d.TenDangNhap,@DemoHash,v.MaVaiTro,d.HoTen,d.Email,d.SoDienThoai
 FROM @TaiKhoanDemo d JOIN dbo.VaiTro v ON v.TenVaiTro=d.TenVaiTro
 WHERE NOT EXISTS(SELECT 1 FROM dbo.TaiKhoan t WHERE t.MaTaiKhoan=d.MaTaiKhoan OR t.TenDangNhap=d.TenDangNhap OR t.Email=d.Email);
+
+UPDATE t SET MatKhau=@DemoHash
+FROM dbo.TaiKhoan t
+JOIN @TaiKhoanDemo d ON d.MaTaiKhoan=t.MaTaiKhoan
+    AND d.TenDangNhap=t.TenDangNhap AND d.Email=t.Email;
 
 UPDATE t SET HoTen=d.HoTen
 FROM dbo.TaiKhoan t
@@ -279,6 +284,12 @@ INSERT dbo.TaiKhoan(MaTaiKhoan,TenDangNhap,MatKhau,MaVaiTro,HoTen,Email,SoDienTh
 SELECT CONCAT(N'TKV',RIGHT(CONCAT(N'000000',p.No),6)),CONCAT('demo.patient.',RIGHT(CONCAT('0000',p.No),4)),@DemoHash,
        (SELECT MaVaiTro FROM dbo.VaiTro WHERE TenVaiTro=N'Bệnh nhân'),p.HoTen,p.Email,p.SoDienThoai
 FROM DemoPatients p WHERE p.No>4 AND NOT EXISTS(SELECT 1 FROM dbo.TaiKhoan t WHERE t.MaTaiKhoan=CONCAT(N'TKV',RIGHT(CONCAT(N'000000',p.No),6)) OR t.TenDangNhap=CONCAT('demo.patient.',RIGHT(CONCAT('0000',p.No),4)));
+UPDATE t SET MatKhau=@DemoHash
+FROM dbo.TaiKhoan t
+JOIN dbo.BenhNhan b ON b.MaTaiKhoan=t.MaTaiKhoan
+WHERE t.MaTaiKhoan LIKE N'TKV%'
+  AND t.TenDangNhap LIKE 'demo.patient.%'
+  AND b.SoDienThoai LIKE '0999%';
 ;WITH DemoPatients AS (SELECT MaBenhNhan,HoTen,Email,SoDienThoai,ROW_NUMBER() OVER(ORDER BY MaBenhNhan) AS No FROM dbo.BenhNhan WHERE SoDienThoai LIKE '0999%')
 UPDATE t SET HoTen=p.HoTen,Email=p.Email,SoDienThoai=p.SoDienThoai
 FROM dbo.TaiKhoan t JOIN DemoPatients p ON t.MaTaiKhoan=CONCAT(N'TKV',RIGHT(CONCAT(N'000000',p.No),6)) WHERE p.No>4;
@@ -436,16 +447,17 @@ BEGIN TRY
         MedicineFee DECIMAL(18,2) NOT NULL,
         ServiceFee DECIMAL(18,2) NOT NULL,
         Status NVARCHAR(40) NOT NULL,
-        PaymentMethod NVARCHAR(50) NULL
+        PaymentMethod NVARCHAR(50) NULL,
+        Doctor NVARCHAR(150) NOT NULL
     );
 
     INSERT @InvoiceFixtures VALUES
-        (N'HDTEST000001', 1,   2, 150000,      0,      0, N'Chưa thanh toán', NULL),
-        (N'HDTEST000002', 2,   7,      0,  45000, 120000, N'Đã thanh toán', N'Chuyển khoản'),
-        (N'HDTEST000003', 3,  15, 180000,      0,  90000, N'Chưa thanh toán', NULL),
-        (N'HDTEST000004', 4,  30,      0,  85000, 150000, N'Đã thanh toán', N'Tiền mặt'),
-        (N'HDTEST000005', 5,  60, 200000,      0,      0, N'Chưa thanh toán', NULL),
-        (N'HDTEST000006', 6, 120, 250000,  35000,      0, N'Đã thanh toán', N'Chuyển khoản');
+        (N'HDTEST000001', 1,   2, 150000,      0,      0, N'Chưa thanh toán', NULL,           N'BS. Nguyễn Minh'),
+        (N'HDTEST000002', 2,   7,      0,  45000, 120000, N'Đã thanh toán', N'Chuyển khoản', N'BS. Lê Hoàng Nam'),
+        (N'HDTEST000003', 3,  15, 180000,      0,  90000, N'Chưa thanh toán', NULL,           N'BS. Nguyễn Minh'),
+        (N'HDTEST000004', 4,  30,      0,  85000, 150000, N'Đã thanh toán', N'Tiền mặt',     N'BS. Võ Quốc Bảo'),
+        (N'HDTEST000005', 5,  60, 200000,      0,      0, N'Chưa thanh toán', NULL,           N'BS. Lê Thu Hà'),
+        (N'HDTEST000006', 6, 120, 250000,  35000,      0, N'Đã thanh toán', N'Chuyển khoản', N'BS. Trần Quang Minh');
 
     ;WITH PatientFixtures AS
     (
@@ -472,21 +484,55 @@ BEGIN TRY
       ON b.SoDienThoai=CONCAT('098880',RIGHT(CONCAT('0000',f.PatientNo),4))
     WHERE b.Email LIKE 'invoice.test.%@phongkham.local';
 
+    INSERT dbo.LanKham(MaBenhNhan,MaLichHen,BacSi,NgayKham,TrieuChung,ChanDoan,TrangThai)
+    SELECT b.MaBenhNhan,NULL,f.Doctor,DATEADD(DAY,-f.DaysAgo,SYSUTCDATETIME()),
+           CONCAT(N'Dữ liệu demo hóa đơn ',f.InvoiceCode,N' [invoice fixture]'),
+           N'Khám mẫu để thống kê doanh thu theo bác sĩ',N'Hoàn thành'
+    FROM @InvoiceFixtures f
+    JOIN dbo.BenhNhan b
+      ON b.SoDienThoai=CONCAT('098880',RIGHT(CONCAT('0000',f.PatientNo),4))
+    WHERE NOT EXISTS
+    (
+        SELECT 1 FROM dbo.LanKham k
+        WHERE k.MaBenhNhan=b.MaBenhNhan
+          AND k.TrieuChung=CONCAT(N'Dữ liệu demo hóa đơn ',f.InvoiceCode,N' [invoice fixture]')
+    );
+
+    UPDATE k
+    SET BacSi=f.Doctor,NgayKham=DATEADD(DAY,-f.DaysAgo,SYSUTCDATETIME()),
+        ChanDoan=N'Khám mẫu để thống kê doanh thu theo bác sĩ',TrangThai=N'Hoàn thành'
+    FROM dbo.LanKham k
+    JOIN dbo.BenhNhan b ON b.MaBenhNhan=k.MaBenhNhan
+    JOIN @InvoiceFixtures f
+      ON k.TrieuChung=CONCAT(N'Dữ liệu demo hóa đơn ',f.InvoiceCode,N' [invoice fixture]')
+     AND b.SoDienThoai=CONCAT('098880',RIGHT(CONCAT('0000',f.PatientNo),4));
+
     INSERT dbo.HoaDon
         (MaHoaDon, MaBenhNhan, MaLanKham, TienKham, TienThuoc, TienDichVu, PhuongThucThanhToan, TrangThai, NgayLap)
-    SELECT f.InvoiceCode, b.MaBenhNhan, NULL, f.ExaminationFee, f.MedicineFee, f.ServiceFee,
+    SELECT f.InvoiceCode, b.MaBenhNhan, k.MaLanKham, f.ExaminationFee, f.MedicineFee, f.ServiceFee,
            f.PaymentMethod, f.Status, DATEADD(DAY, -f.DaysAgo, SYSUTCDATETIME())
     FROM @InvoiceFixtures f
     JOIN dbo.BenhNhan b
       ON b.SoDienThoai = CONCAT('098880', RIGHT(CONCAT('0000', f.PatientNo), 4))
+    JOIN dbo.LanKham k
+      ON k.MaBenhNhan=b.MaBenhNhan
+     AND k.TrieuChung=CONCAT(N'Dữ liệu demo hóa đơn ',f.InvoiceCode,N' [invoice fixture]')
+     AND k.DaXoa=0
     WHERE NOT EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaHoaDon = f.InvoiceCode);
 
     UPDATE h
-    SET TienKham=f.ExaminationFee, TienThuoc=f.MedicineFee, TienDichVu=f.ServiceFee,
+    SET MaBenhNhan=b.MaBenhNhan,MaLanKham=k.MaLanKham,
+        TienKham=f.ExaminationFee, TienThuoc=f.MedicineFee, TienDichVu=f.ServiceFee,
         PhuongThucThanhToan=f.PaymentMethod, TrangThai=f.Status,
         NgayLap=DATEADD(DAY,-f.DaysAgo,SYSUTCDATETIME())
     FROM dbo.HoaDon h
-    JOIN @InvoiceFixtures f ON f.InvoiceCode=h.MaHoaDon;
+    JOIN @InvoiceFixtures f ON f.InvoiceCode=h.MaHoaDon
+    JOIN dbo.BenhNhan b
+      ON b.SoDienThoai=CONCAT('098880',RIGHT(CONCAT('0000',f.PatientNo),4))
+    JOIN dbo.LanKham k
+      ON k.MaBenhNhan=b.MaBenhNhan
+     AND k.TrieuChung=CONCAT(N'Dữ liệu demo hóa đơn ',f.InvoiceCode,N' [invoice fixture]')
+     AND k.DaXoa=0;
 
     DECLARE @DemoServiceId NVARCHAR(30);
     SELECT TOP (1) @DemoServiceId = MaDichVu
@@ -707,4 +753,18 @@ SET ThoiGian=DATEADD(DAY,-f.DaysAgo,SYSUTCDATETIME())
 FROM dbo.AuditLog a
 JOIN @AuditFixtures f ON a.NguoiThucHien=f.Actor AND a.HanhDong=f.ActionName
     AND a.DoiTuong=f.ObjectName AND a.MaBanGhi=f.RecordCode;
+GO
+
+/* Backfill payment dates after seeding; safe to rerun. */
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+UPDATE dbo.HoaDon
+SET NgayThanhToan = NgayLap
+WHERE TrangThai = N'Đã thanh toán' AND NgayThanhToan IS NULL;
 GO
