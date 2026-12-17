@@ -1,0 +1,21 @@
+.patients-page .patient b { white-space: nowrap; }
+.patients-page .patient-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.patient-create-dialog {
+    width: min(640px, calc(100% - 32px));
+    max-height: min(90vh, 820px);
+    border: 0;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 24px 80px #12243b44;
+}
+.patient-create-dialog::backdrop { background: #12243b77; }
+.patient-create-heading, .patient-create-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.patient-create-heading h2 { margin: 0; font-size: 20px; }
+.patient-create-form { display: grid; gap: 14px; margin-top: 18px; }
+.patient-create-form label { display: grid; gap: 6px; color: #4b5e75; font-size: 13px; }
+.patient-create-form input, .patient-create-form select, .patient-create-form textarea { width: 100%; }
+.patient-create-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.patient-create-actions { justify-content: flex-end; }
+.patient-create-message { margin: 0; min-height: 1em; color: #b42318; }
+@media (max-width: 560px) { .patient-create-grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yuna | Nhật ký hệ thống (Audit log)</title>
+    <link rel="stylesheet" href="../../nguoi-dung/dungchung/common.css">
+    <link rel="stylesheet" href="../css/nhat-ky.css">
+    <link rel="stylesheet" href="../../nguoi-dung/dungchung/glass-theme.css">
+</head>
+<body class="audit-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../nguoi-dung/dungchung/index.html"><span class="brand-mark">✚</span><span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span></a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="../../nguoi-dung/letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../nguoi-dung/letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../nguoi-dung/bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../nguoi-dung/bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../nguoi-dung/duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../nguoi-dung/letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="staff" href="../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
+                <a data-page="users" href="../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            </nav>
+            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../../nguoi-dung/dungchung/index.html">↪ Đăng xuất</a></div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div><p class="crumb" id="pageCrumb">YUNA · NGHIỆP VỤ</p><h1 id="pageTitle">Nhật ký hệ thống (Audit log)</h1></div>
+                <div class="user-chip"><span>Xin chào, <b>Người dùng</b></span><span class="avatar">U</span></div>
+            </header>
+            <div id="apiError" class="panel api-error" hidden>
+                <h2>Không tải được dữ liệu</h2>
+                <p>Không thể tải dữ liệu từ hệ thống.</p>
+                <code></code>
+            </div>
+            <div id="pageContent">
+                
+                <section class="panel">
+                    <div class="toolbar">
+                        <input class="search" id="auditSearch" type="search" placeholder="Tìm người thao tác, đối tượng, mã bản ghi...">
+                        <select id="auditAction" class="select audit-select" aria-label="Lọc hành động">
+                            <option value="">Tất cả hành động</option>
+                            <option>Tạo</option><option>Cập nhật</option><option>Xóa</option>
+                            <option>Xem hồ sơ</option><option>Kích hoạt</option><option>Vô hiệu hóa</option>
+                            <option>Tạo mới</option><option>Nhập kho</option><option>Cấp quyền</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap"><table id="auditTable"><thead></thead><tbody></tbody></table></div>
+                    <dialog id="auditDetailDialog" class="audit-detail-dialog">
+                        <button class="btn btn-icon btn-secondary dialog-close" type="button" aria-label="Đóng" title="Đóng">×</button>
+                        <p class="detail-eyebrow">CHI TIẾT THAO TÁC</p>
+                        <h2 id="auditDetailTitle">Chi tiết nhật ký</h2>
+                        <div id="auditDetailContent" class="audit-detail-content"></div>
+                    </dialog>
+                </section>
+            </div>
+        </main>
+    </div>
+    <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
+    <script src="../../nguoi-dung/dungchung/common.js?v=20261217-client-xlsx"></script>
+    <script src="../js/nhat-ky.js"></script>
+</body>
+</html>
+

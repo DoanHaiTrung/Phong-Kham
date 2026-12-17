@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yuna | Thu phí & hóa đơn</title>
+    <link rel="stylesheet" href="../../dungchung/common.css">
+    <link rel="stylesheet" href="../css/thu-phi.css?v=20261214-contrast">
+    <link rel="stylesheet" href="../../dungchung/glass-theme.css">
+</head>
+<body class="invoices-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../dungchung/index.html">
+                <span class="brand-mark">✚</span>
+                <span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span>
+            </a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="../../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="../../letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="../../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="staff" href="../../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
+                <a data-page="users" href="../../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="../../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            </nav>
+            <div class="side-bottom">
+                <a href="#">▣ Cài đặt hệ thống</a>
+                <a href="../../dungchung/index.html">↪ Đăng xuất</a>
+            </div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <p class="crumb" id="pageCrumb">YUNA · NGHIỆP VỤ</p>
+                    <h1 id="pageTitle">Thu phí & hóa đơn</h1>
+                </div>
+                <div class="user-chip">
+                    <span>Xin chào, <b>Người dùng</b></span>
+                    <span class="avatar">U</span>
+                </div>
+            </header>
+            <div id="apiError" class="panel api-error" hidden>
+                <h2>Không tải được dữ liệu</h2>
+                <p>Không thể tải dữ liệu từ hệ thống.</p>
+                <code></code>
+            </div>
+            <div id="pageContent">
+                <div class="toolbar invoice-toolbar">
+                    <input class="search" id="invoiceSearch" placeholder="⌕  Tìm mã hóa đơn hoặc bệnh nhân...">
+                    <select id="invoiceStatusFilter" class="select filter-select" aria-label="Lọc trạng thái hóa đơn"><option value="">Tất cả trạng thái</option><option value="Chưa thanh toán">Chưa thanh toán</option><option value="Đã thanh toán">Đã thanh toán</option></select>
+                    <label class="invoice-date-filter invoice-date-from"><span>Từ ngày</span><input id="invoiceFrom" class="select" type="date" aria-label="Hóa đơn từ ngày"></label>
+                    <label class="invoice-date-filter invoice-date-to"><span>Đến ngày</span><input id="invoiceTo" class="select" type="date" aria-label="Hóa đơn đến ngày"></label>
+                </div>
+                
+                <section class="panel">
+                    <div class="table-wrap">
+                        <table id="invoicesTable">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <p id="invoiceListFeedback" class="invoice-list-feedback" role="status" hidden></p>
+                    <div id="invoicePagination" class="table-pagination" hidden>
+                        <span id="invoicePageSummary">0 hóa đơn</span>
+                        <select id="invoicePageSize" aria-label="Số hóa đơn mỗi trang"><option value="25" selected>25 / trang</option><option value="50">50 / trang</option><option value="100">100 / trang</option></select>
+                        <button id="invoicePreviousPage" class="btn btn-outline btn-sm" type="button" disabled>‹ Trước</button>
+                        <button id="invoiceNextPage" class="btn btn-outline btn-sm" type="button" disabled>Tiếp ›</button>
+                    </div>
+                </section>
+                <div class="modal-backdrop" id="invoiceModal" hidden>
+                    <section class="modal invoice-modal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
+                        <div class="panel-head">
+                            <h2 id="invoiceModalTitle">Chi tiết hóa đơn</h2>
+                            <div class="invoice-modal-actions">
+                                <button class="btn btn-success" id="payInvoiceButton" type="button" hidden>Thanh toán và in hóa đơn</button>
+                                <button class="btn btn-outline" id="printInvoiceButton" type="button">In / lưu PDF</button>
+                                <button class="btn btn-secondary" id="closeInvoiceModal" type="button">Đóng</button>
+                            </div>
+                        </div>
+                        <div class="invoice-heading">
+                            <strong data-invoice="code"></strong>
+                            <span class="muted" data-invoice="createdAt"></span>
+                        </div>
+                        <div class="invoice-info-grid">
+                            <p><b>Bệnh nhân:</b> <span data-invoice="patientName"></span></p>
+                            <p><b>Mã bệnh nhân:</b> <span data-invoice="patientId"></span></p>
+                            <p><b>Lần khám:</b> <span data-invoice="encounterId"></span></p>
+                            <p><b>Chẩn đoán:</b> <span data-invoice="diagnosis"></span></p>
+                            <p><b>Thanh toán:</b> <span data-invoice="paymentMethod"></span></p>
+                            <p><b>Trạng thái:</b> <span data-invoice="status"></span></p>
+                        </div>
+                        <div class="table-wrap"><table id="invoiceItemsTable"><thead></thead><tbody></tbody></table></div>
+                        <div class="invoice-breakdown">
+                            <div><span>Tiền khám</span><strong data-invoice="examinationFee"></strong></div>
+                            <div><span>Tiền thuốc</span><strong data-invoice="medicineFee"></strong></div>
+                            <div><span>Tiền dịch vụ</span><strong data-invoice="serviceFee"></strong></div>
+                            <div class="invoice-total"><span>Tổng cộng</span><strong data-invoice="total"></strong></div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+    <template id="toastTemplate">
+        <div class="toast">✓ <span class="toast-message"></span></div>
+    </template>
+    <script src="../../dungchung/common.js?v=20261217-client-xlsx"></script>
+    <script src="../js/thu-phi.js?v=20261217-client-invoice-files"></script>
+</body>
+</html>
+
