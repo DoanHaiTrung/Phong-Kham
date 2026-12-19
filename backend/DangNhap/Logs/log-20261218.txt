@@ -1,0 +1,563 @@
+2026-12-18 18:51:44.958 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 18:51:46.995 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-18 18:51:47.027 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-18 18:51:47.139 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 18:51:47.168 +07:00 [INF] Hosting environment: Development
+2026-12-18 18:51:47.172 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap
+2026-12-18 18:52:07.702 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 18:52:08.831 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-18 18:52:08.869 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-18 18:52:09.008 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 18:52:09.012 +07:00 [INF] Hosting environment: Development
+2026-12-18 18:52:09.014 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap
+2026-12-18 18:52:10.031 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger - null null
+2026-12-18 18:52:10.323 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger - 301 0 null 295.6614ms
+2026-12-18 18:52:10.337 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-18 18:52:10.518 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 18:52:10.602 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/swagger-ui-standalone-preset.js - null null
+2026-12-18 18:52:10.602 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/swagger-ui-bundle.js - null null
+2026-12-18 18:52:10.603 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/swagger-ui.css - null null
+2026-12-18 18:52:10.676 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 339.2416ms
+2026-12-18 18:52:11.025 +07:00 [INF] Sending file. Request path: '/swagger-ui.css'. Physical path: 'N/A'
+2026-12-18 18:52:10.902 +07:00 [INF] Sending file. Request path: '/swagger-ui-standalone-preset.js'. Physical path: 'N/A'
+2026-12-18 18:52:11.052 +07:00 [INF] Sending file. Request path: '/swagger-ui-bundle.js'. Physical path: 'N/A'
+2026-12-18 18:52:11.116 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/swagger-ui.css - 200 null text/css 512.3005ms
+2026-12-18 18:52:11.116 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/swagger-ui-standalone-preset.js - 200 null text/javascript 513.6884ms
+2026-12-18 18:52:11.130 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/swagger-ui-bundle.js - 200 null text/javascript 528.1085ms
+2026-12-18 18:52:11.514 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-18 18:52:11.578 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 64.6945ms
+2026-12-18 18:52:11.629 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/favicon-32x32.png - null null
+2026-12-18 18:52:11.643 +07:00 [INF] Sending file. Request path: '/favicon-32x32.png'. Physical path: 'N/A'
+2026-12-18 18:52:11.661 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/favicon-32x32.png - 200 628 image/png 31.5365ms
+2026-12-18 22:49:38.710 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 22:49:39.398 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-18 22:49:39.402 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-18 22:49:39.452 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 22:49:39.456 +07:00 [INF] Hosting environment: Development
+2026-12-18 22:49:39.457 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap
+2026-12-18 22:49:40.163 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger - null null
+2026-12-18 22:49:40.409 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger - 301 0 null 247.5999ms
+2026-12-18 22:49:40.425 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-18 22:49:40.550 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 22:49:40.566 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/swagger-ui.css - null null
+2026-12-18 22:49:40.577 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 148.4377ms
+2026-12-18 22:49:40.567 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/swagger-ui-standalone-preset.js - null null
+2026-12-18 22:49:40.566 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/swagger-ui-bundle.js - null null
+2026-12-18 22:49:40.643 +07:00 [INF] Sending file. Request path: '/swagger-ui.css'. Physical path: 'N/A'
+2026-12-18 22:49:40.643 +07:00 [INF] Sending file. Request path: '/swagger-ui-standalone-preset.js'. Physical path: 'N/A'
+2026-12-18 22:49:40.678 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/swagger-ui.css - 200 null text/css 112.0625ms
+2026-12-18 22:49:40.709 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/swagger-ui-standalone-preset.js - 200 null text/javascript 142.3105ms
+2026-12-18 22:49:40.736 +07:00 [INF] Sending file. Request path: '/swagger-ui-bundle.js'. Physical path: 'N/A'
+2026-12-18 22:49:40.740 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/swagger-ui-bundle.js - 200 null text/javascript 173.5144ms
+2026-12-18 22:49:40.993 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-18 22:49:41.015 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/favicon-32x32.png - null null
+2026-12-18 22:49:41.055 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 62.474ms
+2026-12-18 22:49:41.111 +07:00 [INF] Sending file. Request path: '/favicon-32x32.png'. Physical path: 'N/A'
+2026-12-18 22:49:41.126 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/favicon-32x32.png - 200 628 image/png 111.1176ms
+2026-12-18 22:52:04.210 +07:00 [INF] Request starting HTTP/2 PUT https://localhost:5103/api/account/password - application/json 70
+2026-12-18 22:52:04.256 +07:00 [INF] CORS policy execution failed.
+2026-12-18 22:52:04.258 +07:00 [INF] Request origin https://localhost:5103 does not have permission to access the resource.
+2026-12-18 22:52:06.643 +07:00 [WRN] API request rejected: PUT /api/account/password; CredentialType=None; StatusCode=401
+2026-12-18 22:52:06.656 +07:00 [INF] Request finished HTTP/2 PUT https://localhost:5103/api/account/password - 401 null application/json; charset=utf-8 2445.5531ms
+2026-12-18 22:52:36.826 +07:00 [INF] Request starting HTTP/2 PUT https://localhost:5103/Mei/account/password - null 0
+2026-12-18 22:52:36.937 +07:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/17/2026 5:29:12 PM', Current time (UTC): '12/18/2026 3:52:36 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-18 22:52:36.970 +07:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/17/2026 5:29:12 PM', Current time (UTC): '12/18/2026 3:52:36 PM'.
+2026-12-18 22:52:36.973 +07:00 [INF] Request finished HTTP/2 PUT https://localhost:5103/Mei/account/password - 404 null application/problem+json 147.3695ms
+2026-12-18 22:52:36.976 +07:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: PUT https://localhost:5103/Mei/account/password, Response status code: 404
+2026-12-18 22:52:57.780 +07:00 [INF] Request starting HTTP/2 POST https://localhost:5103/api/login - application/json 56
+2026-12-18 22:52:57.788 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 22:52:57.808 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 22:52:57.985 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-18 22:52:57.996 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 183.508ms
+2026-12-18 22:52:57.997 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 22:52:57.998 +07:00 [INF] Request finished HTTP/2 POST https://localhost:5103/api/login - 200 null application/json; charset=utf-8 218.3916ms
+2026-12-18 22:53:30.996 +07:00 [INF] Request starting HTTP/2 POST https://localhost:5103/Mei/login - application/json 55
+2026-12-18 22:53:30.999 +07:00 [INF] Request finished HTTP/2 POST https://localhost:5103/Mei/login - 404 null application/problem+json 2.974ms
+2026-12-18 22:53:31.002 +07:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: POST https://localhost:5103/Mei/login, Response status code: 404
+2026-12-18 22:53:58.358 +07:00 [INF] Request starting HTTP/2 POST https://localhost:5103/api/login - application/json 50
+2026-12-18 22:53:58.361 +07:00 [INF] CORS policy execution failed.
+2026-12-18 22:53:58.362 +07:00 [INF] Request origin https://localhost:5103 does not have permission to access the resource.
+2026-12-18 22:53:58.364 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 22:53:58.366 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 22:53:58.389 +07:00 [INF] Executing UnauthorizedObjectResult, writing value of type '<>f__AnonymousType0`1[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-12-18 22:53:58.393 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 25.5997ms
+2026-12-18 22:53:58.394 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 22:53:58.395 +07:00 [INF] Request finished HTTP/2 POST https://localhost:5103/api/login - 401 null application/json; charset=utf-8 36.9563ms
+2026-12-18 22:56:49.090 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/Mei/login - application/json 55
+2026-12-18 22:56:49.105 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/Mei/login - 404 null application/problem+json 14.4658ms
+2026-12-18 22:56:49.108 +07:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: POST http://localhost:5003/Mei/login, Response status code: 404
+2026-12-18 22:59:54.894 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 22:59:55.962 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-18 22:59:56.040 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-18 22:59:56.262 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 22:59:56.327 +07:00 [INF] Hosting environment: Development
+2026-12-18 22:59:56.330 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap
+2026-12-18 22:59:56.652 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-18 22:59:57.110 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 22:59:57.228 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 578.7199ms
+2026-12-18 22:59:57.521 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-18 22:59:57.620 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 99.2222ms
+2026-12-18 23:00:04.508 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/MeiDin/login - application/json 55
+2026-12-18 23:00:04.572 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/MeiDin/login - 404 null application/problem+json 64.2388ms
+2026-12-18 23:00:04.577 +07:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: POST http://localhost:5003/MeiDin/login, Response status code: 404
+2026-12-18 23:00:05.676 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/MeiDin/login - application/json 55
+2026-12-18 23:00:05.682 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/MeiDin/login - 404 null application/problem+json 5.291ms
+2026-12-18 23:00:05.685 +07:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: POST http://localhost:5003/MeiDin/login, Response status code: 404
+2026-12-18 23:01:38.761 +07:00 [INF] Request starting HTTP/2 PUT https://localhost:5103/api/account/password - null 0
+2026-12-18 23:01:38.828 +07:00 [INF] Failed to validate the token.
+Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/17/2026 5:29:12 PM', Current time (UTC): '12/18/2026 4:01:38 PM'.
+   at Microsoft.IdentityModel.Tokens.ValidatorUtilities.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.Tokens.Validators.ValidateLifetime(Nullable`1 notBefore, Nullable`1 expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateTokenPayloadAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+   at Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler.ValidateJWSAsync(JsonWebToken jsonWebToken, TokenValidationParameters validationParameters, BaseConfiguration configuration)
+2026-12-18 23:01:38.851 +07:00 [INF] Bearer was not authenticated. Failure message: IDX10223: Lifetime validation failed. The token is expired. ValidTo (UTC): '12/17/2026 5:29:12 PM', Current time (UTC): '12/18/2026 4:01:38 PM'.
+2026-12-18 23:01:38.853 +07:00 [WRN] API request rejected: PUT /api/account/password; CredentialType=None; StatusCode=401
+2026-12-18 23:01:38.856 +07:00 [INF] Request finished HTTP/2 PUT https://localhost:5103/api/account/password - 401 null application/json; charset=utf-8 95.0982ms
+2026-12-18 23:01:45.074 +07:00 [INF] Request starting HTTP/2 POST https://localhost:5103/api/login - application/json 56
+2026-12-18 23:01:45.080 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:01:45.099 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:01:45.258 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-18 23:01:45.268 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 164.4981ms
+2026-12-18 23:01:45.270 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:01:45.271 +07:00 [INF] Request finished HTTP/2 POST https://localhost:5103/api/login - 200 null application/json; charset=utf-8 197.7358ms
+2026-12-18 23:03:54.330 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 55
+2026-12-18 23:03:54.333 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:03:54.335 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:03:54.430 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-18 23:03:54.432 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 95.2827ms
+2026-12-18 23:03:54.433 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:03:54.435 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 104.8999ms
+2026-12-18 23:04:57.399 +07:00 [INF] Request starting HTTP/2 POST https://localhost:5103/api/login/register - application/json 132
+2026-12-18 23:04:57.404 +07:00 [INF] CORS policy execution failed.
+2026-12-18 23:04:57.405 +07:00 [INF] Request origin https://localhost:5103 does not have permission to access the resource.
+2026-12-18 23:04:57.408 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Register (PhongKham.DangNhap)'
+2026-12-18 23:04:57.411 +07:00 [INF] Route matched with {action = "Register", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult Register(PhongKham.Model.ClinicPatientRegistrationRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:04:57.418 +07:00 [INF] Executing BadRequestObjectResult, writing value of type 'Microsoft.AspNetCore.Mvc.ValidationProblemDetails'.
+2026-12-18 23:04:57.427 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Register (PhongKham.DangNhap) in 15.2519ms
+2026-12-18 23:04:57.429 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Register (PhongKham.DangNhap)'
+2026-12-18 23:04:57.430 +07:00 [INF] Request finished HTTP/2 POST https://localhost:5103/api/login/register - 400 null application/problem+json; charset=utf-8 31.0181ms
+2026-12-18 23:07:12.657 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/register - application/json 140
+2026-12-18 23:07:12.662 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Register (PhongKham.DangNhap)'
+2026-12-18 23:07:12.663 +07:00 [INF] Route matched with {action = "Register", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult Register(PhongKham.Model.ClinicPatientRegistrationRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:07:12.771 +07:00 [INF] Executing ObjectResult, writing value of type '<>f__AnonymousType0`1[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-12-18 23:07:12.775 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Register (PhongKham.DangNhap) in 110.0308ms
+2026-12-18 23:07:12.776 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Register (PhongKham.DangNhap)'
+2026-12-18 23:07:12.778 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/register - 201 null application/json; charset=utf-8 120.7865ms
+2026-12-18 23:07:20.824 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/register - application/json 140
+2026-12-18 23:07:20.827 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Register (PhongKham.DangNhap)'
+2026-12-18 23:07:20.828 +07:00 [INF] Route matched with {action = "Register", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult Register(PhongKham.Model.ClinicPatientRegistrationRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:07:30.667 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Register (PhongKham.DangNhap) in 9837.3054ms
+2026-12-18 23:07:30.670 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Register (PhongKham.DangNhap)'
+2026-12-18 23:07:30.718 +07:00 [ERR] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: System.Data.SqlClient.SqlException (0x80131904): Email, số điện thoại hoặc tên đăng nhập đã được sử dụng.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.InternalExecuteNonQuery(TaskCompletionSource`1 completion, Boolean sendToPipe, Int32 timeout, Boolean asyncWrite, String methodName)
+   at System.Data.SqlClient.SqlCommand.ExecuteNonQuery()
+   at PhongKham.DAL.Helper.DatabaseHelper.ExecuteSProcedureWithTransaction(String sprocedureName, Object[] paramObjects) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\DAL\Helper\HoTroCoSoDuLieu.cs:line 219
+ClientConnectionId:142140c0-cc5e-466c-8453-6cc13e723cd7
+Error Number:50012,State:1,Class:16
+   at PhongKham.DAL.ClinicRepository.ExecuteWrite(String procedure, Object[] parameters) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\DAL\ClinicRepository.cs:line 341
+   at PhongKham.DAL.ClinicRepository.RegisterPatient(ClinicPatientRegistrationRequest request, String passwordHash) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\DAL\ClinicRepository.cs:line 243
+   at PhongKham.BLL.ClinicBusiness.RegisterPatient(ClinicPatientRegistrationRequest request) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\ClinicBusiness.cs:line 215
+   at PhongKham.API.Controllers.DangNhapController.Register(ClinicPatientRegistrationRequest request) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap\Controllers\DangNhapController.cs:line 33
+   at lambda_method6(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ApiKeyMiddleware.InvokeAsync(HttpContext context, IConfiguration configuration, ILogger`1 logger) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Middleware\ApiKeyMiddleware.cs:line 28
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at PhongKham.API.Middleware.ProviderMiddleware.InvokeAsync(HttpContext context) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Middleware\ProviderMiddleware.cs:line 14
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Program.<>c.<<<Main>$>b__0_6>d.MoveNext() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap\Program.cs:line 115
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-12-18 23:07:30.753 +07:00 [WRN] Handled API exception 409 for /api/login/register
+System.InvalidOperationException: System.Data.SqlClient.SqlException (0x80131904): Email, số điện thoại hoặc tên đăng nhập đã được sử dụng.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.InternalExecuteNonQuery(TaskCompletionSource`1 completion, Boolean sendToPipe, Int32 timeout, Boolean asyncWrite, String methodName)
+   at System.Data.SqlClient.SqlCommand.ExecuteNonQuery()
+   at PhongKham.DAL.Helper.DatabaseHelper.ExecuteSProcedureWithTransaction(String sprocedureName, Object[] paramObjects) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\DAL\Helper\HoTroCoSoDuLieu.cs:line 219
+ClientConnectionId:142140c0-cc5e-466c-8453-6cc13e723cd7
+Error Number:50012,State:1,Class:16
+   at PhongKham.DAL.ClinicRepository.ExecuteWrite(String procedure, Object[] parameters) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\DAL\ClinicRepository.cs:line 341
+   at PhongKham.DAL.ClinicRepository.RegisterPatient(ClinicPatientRegistrationRequest request, String passwordHash) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\DAL\ClinicRepository.cs:line 243
+   at PhongKham.BLL.ClinicBusiness.RegisterPatient(ClinicPatientRegistrationRequest request) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\ClinicBusiness.cs:line 215
+   at PhongKham.API.Controllers.DangNhapController.Register(ClinicPatientRegistrationRequest request) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap\Controllers\DangNhapController.cs:line 33
+   at lambda_method6(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ApiKeyMiddleware.InvokeAsync(HttpContext context, IConfiguration configuration, ILogger`1 logger) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Middleware\ApiKeyMiddleware.cs:line 28
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.RateLimiting.RateLimitingMiddleware.InvokeInternal(HttpContext context, EnableRateLimitingAttribute enableRateLimitingAttribute)
+   at PhongKham.API.Middleware.ProviderMiddleware.InvokeAsync(HttpContext context) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Middleware\ProviderMiddleware.cs:line 14
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at Program.<>c.<<<Main>$>b__0_6>d.MoveNext() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap\Program.cs:line 115
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-12-18 23:07:30.768 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/register - 409 null application/json; charset=utf-8 9944.3463ms
+2026-12-18 23:08:21.126 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 63
+2026-12-18 23:08:21.129 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:08:21.130 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:08:21.237 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-18 23:08:21.239 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 107.5364ms
+2026-12-18 23:08:21.241 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:08:21.243 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 116.6978ms
+2026-12-18 23:13:42.261 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/api/account/profile - null null
+2026-12-18 23:13:42.267 +07:00 [WRN] API request rejected: GET /api/account/profile; CredentialType=None; StatusCode=401
+2026-12-18 23:13:42.270 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/api/account/profile - 401 null application/json; charset=utf-8 8.7011ms
+2026-12-18 23:16:32.068 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/profile - application/json 233
+2026-12-18 23:16:32.071 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/profile - 404 null application/problem+json 3.1647ms
+2026-12-18 23:16:32.075 +07:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: POST http://localhost:5003/api/login/profile, Response status code: 404
+2026-12-18 23:17:15.669 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/login/profile - application/json 233
+2026-12-18 23:17:15.673 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/login/profile - 404 null application/problem+json 3.6573ms
+2026-12-18 23:17:15.678 +07:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://localhost:5003/api/login/profile, Response status code: 404
+2026-12-18 23:17:27.835 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/login/profile - application/json 233
+2026-12-18 23:17:27.872 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/login/profile - 404 null application/problem+json 37.5828ms
+2026-12-18 23:17:27.880 +07:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://localhost:5003/api/login/profile, Response status code: 404
+2026-12-18 23:19:29.522 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 63
+2026-12-18 23:19:29.525 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:19:29.527 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:19:29.654 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-18 23:19:29.656 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 126.4249ms
+2026-12-18 23:19:29.658 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:19:29.659 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 136.9935ms
+2026-12-18 23:19:51.958 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/login/profile - application/json 233
+2026-12-18 23:19:51.968 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/login/profile - 404 null application/problem+json 9.9754ms
+2026-12-18 23:19:51.972 +07:00 [INF] Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://localhost:5003/api/login/profile, Response status code: 404
+2026-12-18 23:21:28.095 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/account/profile - null null
+2026-12-18 23:21:28.100 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.GetProfile (PhongKham.DangNhap)'
+2026-12-18 23:21:28.102 +07:00 [INF] Route matched with {action = "GetProfile", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicUserProfileModel] GetProfile() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:21:28.111 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicUserProfileModel'.
+2026-12-18 23:21:28.114 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.GetProfile (PhongKham.DangNhap) in 9.6209ms
+2026-12-18 23:21:28.116 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.GetProfile (PhongKham.DangNhap)'
+2026-12-18 23:21:28.117 +07:00 [INF] API request GET /api/account/profile completed with 200 in 19.582 ms; CredentialType=BearerToken; Subject=TKA5354CCB6980
+2026-12-18 23:21:28.120 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/account/profile - 200 null application/json; charset=utf-8 24.4151ms
+2026-12-18 23:22:56.511 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/account/password - application/json 73
+2026-12-18 23:22:56.514 +07:00 [INF] Executing endpoint '405 HTTP Method Not Supported'
+2026-12-18 23:22:56.515 +07:00 [INF] Executed endpoint '405 HTTP Method Not Supported'
+2026-12-18 23:22:56.517 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/account/password - 405 null application/problem+json 5.5771ms
+2026-12-18 23:23:31.680 +07:00 [INF] Request starting HTTP/1.1 PUT http://localhost:5003/api/account/password - application/json 73
+2026-12-18 23:23:31.684 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap)'
+2026-12-18 23:23:31.686 +07:00 [INF] Route matched with {action = "ChangePassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult ChangePassword(PhongKham.Model.ClinicChangePasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:23:31.878 +07:00 [INF] Executing StatusCodeResult, setting HTTP status code 204
+2026-12-18 23:23:31.879 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap) in 190.1876ms
+2026-12-18 23:23:31.880 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap)'
+2026-12-18 23:23:31.881 +07:00 [INF] API request PUT /api/account/password completed with 204 in 197.848 ms; CredentialType=BearerToken; Subject=TKA5354CCB6980
+2026-12-18 23:23:31.883 +07:00 [INF] Request finished HTTP/1.1 PUT http://localhost:5003/api/account/password - 204 null null 203.4972ms
+2026-12-18 23:23:44.977 +07:00 [INF] Request starting HTTP/1.1 PUT http://localhost:5003/api/account/password - application/json 73
+2026-12-18 23:23:44.981 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap)'
+2026-12-18 23:23:44.982 +07:00 [INF] Route matched with {action = "ChangePassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult ChangePassword(PhongKham.Model.ClinicChangePasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:23:45.085 +07:00 [INF] Executing BadRequestObjectResult, writing value of type 'System.String'.
+2026-12-18 23:23:45.087 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap) in 102.3598ms
+2026-12-18 23:23:45.088 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap)'
+2026-12-18 23:23:45.090 +07:00 [INF] API request PUT /api/account/password completed with 400 in 109.055 ms; CredentialType=BearerToken; Subject=TKA5354CCB6980
+2026-12-18 23:23:45.093 +07:00 [INF] Request finished HTTP/1.1 PUT http://localhost:5003/api/account/password - 400 null text/plain; charset=utf-8 115.8918ms
+2026-12-18 23:23:55.434 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 63
+2026-12-18 23:23:55.437 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:23:55.439 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:23:55.535 +07:00 [INF] Executing UnauthorizedObjectResult, writing value of type '<>f__AnonymousType0`1[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-12-18 23:23:55.537 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 94.6108ms
+2026-12-18 23:23:55.543 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:23:55.554 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 401 null application/json; charset=utf-8 119.2594ms
+2026-12-18 23:24:05.249 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 58
+2026-12-18 23:24:05.253 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:24:05.255 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:24:05.260 +07:00 [INF] Executing BadRequestObjectResult, writing value of type 'Microsoft.AspNetCore.Mvc.ValidationProblemDetails'.
+2026-12-18 23:24:05.262 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 5.0672ms
+2026-12-18 23:24:05.263 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:24:05.265 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 400 null application/problem+json; charset=utf-8 15.512ms
+2026-12-18 23:24:21.053 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 59
+2026-12-18 23:24:21.058 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:24:21.059 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:24:21.173 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-18 23:24:21.174 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 113.2621ms
+2026-12-18 23:24:21.177 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:24:21.179 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 125.9565ms
+2026-12-18 23:24:27.751 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 59
+2026-12-18 23:24:27.755 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:24:27.757 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:24:27.870 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-18 23:24:27.873 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 112.5144ms
+2026-12-18 23:24:27.875 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:24:27.877 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 125.7611ms
+2026-12-18 23:24:48.644 +07:00 [INF] Request starting HTTP/1.1 PUT http://localhost:5003/api/account/password - application/json 73
+2026-12-18 23:24:48.649 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap)'
+2026-12-18 23:24:48.650 +07:00 [INF] Route matched with {action = "ChangePassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult ChangePassword(PhongKham.Model.ClinicChangePasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:24:48.769 +07:00 [INF] Executing BadRequestObjectResult, writing value of type 'System.String'.
+2026-12-18 23:24:48.770 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap) in 117.5311ms
+2026-12-18 23:24:48.772 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap)'
+2026-12-18 23:24:48.774 +07:00 [INF] API request PUT /api/account/password completed with 400 in 124.657 ms; CredentialType=BearerToken; Subject=TKA5354CCB6980
+2026-12-18 23:24:48.777 +07:00 [INF] Request finished HTTP/1.1 PUT http://localhost:5003/api/account/password - 400 null text/plain; charset=utf-8 133.1474ms
+2026-12-18 23:25:00.583 +07:00 [INF] Request starting HTTP/1.1 PUT http://localhost:5003/api/account/password - application/json 69
+2026-12-18 23:25:00.586 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap)'
+2026-12-18 23:25:00.587 +07:00 [INF] Route matched with {action = "ChangePassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult ChangePassword(PhongKham.Model.ClinicChangePasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:25:00.781 +07:00 [INF] Executing StatusCodeResult, setting HTTP status code 204
+2026-12-18 23:25:00.782 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap) in 191.2854ms
+2026-12-18 23:25:00.783 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ChangePassword (PhongKham.DangNhap)'
+2026-12-18 23:25:00.784 +07:00 [INF] API request PUT /api/account/password completed with 204 in 198.891 ms; CredentialType=BearerToken; Subject=TKA5354CCB6980
+2026-12-18 23:25:00.786 +07:00 [INF] Request finished HTTP/1.1 PUT http://localhost:5003/api/account/password - 204 null null 203.6634ms
+2026-12-18 23:25:17.742 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 59
+2026-12-18 23:25:17.746 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:25:17.747 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:25:17.852 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-18 23:25:17.853 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 103.3249ms
+2026-12-18 23:25:17.855 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-18 23:25:17.856 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 114.3214ms
+2026-12-18 23:27:00.866 +07:00 [INF] Request starting HTTP/2 POST https://localhost:5103/api/login/forgot-password - application/json 25
+2026-12-18 23:27:00.876 +07:00 [INF] CORS policy execution failed.
+2026-12-18 23:27:00.877 +07:00 [INF] Request origin https://localhost:5103 does not have permission to access the resource.
+2026-12-18 23:27:00.878 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:27:00.880 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Object] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:27:00.883 +07:00 [INF] Executing BadRequestObjectResult, writing value of type 'Microsoft.AspNetCore.Mvc.ValidationProblemDetails'.
+2026-12-18 23:27:00.885 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 3.2352ms
+2026-12-18 23:27:00.886 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:27:00.888 +07:00 [INF] Request finished HTTP/2 POST https://localhost:5103/api/login/forgot-password - 400 null application/problem+json; charset=utf-8 22.0092ms
+2026-12-18 23:27:17.904 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 27
+2026-12-18 23:27:17.906 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:27:17.907 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Object] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:27:17.910 +07:00 [INF] Executing BadRequestObjectResult, writing value of type 'Microsoft.AspNetCore.Mvc.ValidationProblemDetails'.
+2026-12-18 23:27:17.912 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 3.2385ms
+2026-12-18 23:27:17.914 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:27:17.916 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 400 null application/problem+json; charset=utf-8 11.7562ms
+2026-12-18 23:28:00.214 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 36
+2026-12-18 23:28:00.218 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:28:00.220 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Object] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:28:00.239 +07:00 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`1[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-12-18 23:28:00.241 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 17.5632ms
+2026-12-18 23:28:00.243 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:28:00.245 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 31.0893ms
+2026-12-18 23:29:01.978 +07:00 [WRN] Unable to send notification to Mei1218@gmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at PhongKham.API.Services.NotificationWorker.SendEmailAsync(String recipient, String subject, String body, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Services\TacVuGuiThongBao.cs:line 48
+2026-12-18 23:34:57.205 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:34:57.829 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-18 23:34:57.837 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-18 23:34:57.920 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:34:57.962 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:34:57.963 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap
+2026-12-18 23:34:58.738 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-18 23:34:59.097 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:34:59.195 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 459.2397ms
+2026-12-18 23:34:59.420 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-18 23:34:59.484 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 63.412ms
+2026-12-18 23:35:14.534 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 36
+2026-12-18 23:35:15.908 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:35:15.935 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicForgotPasswordResponse] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:35:16.030 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicForgotPasswordResponse'.
+2026-12-18 23:35:16.041 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 100.7426ms
+2026-12-18 23:35:16.043 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:35:16.045 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 1510.9656ms
+2026-12-18 23:36:01.951 +07:00 [WRN] Unable to send notification to Mei1218@gmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at PhongKham.API.Services.NotificationWorker.SendEmailAsync(String recipient, String subject, String body, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Services\TacVuGuiThongBao.cs:line 48
+2026-12-18 23:37:22.343 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 36
+2026-12-18 23:37:22.357 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:37:22.370 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicForgotPasswordResponse] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:37:22.387 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicForgotPasswordResponse'.
+2026-12-18 23:37:22.389 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 16.6422ms
+2026-12-18 23:37:22.391 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:37:22.393 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 50.035ms
+2026-12-18 23:37:46.452 +07:00 [WRN] Unable to send notification to Mei1218@gmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at PhongKham.API.Services.NotificationWorker.SendEmailAsync(String recipient, String subject, String body, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Services\TacVuGuiThongBao.cs:line 48
+2026-12-18 23:39:59.991 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:40:00.772 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-18 23:40:00.787 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-18 23:40:00.888 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:40:01.025 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:40:01.134 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap
+2026-12-18 23:40:01.903 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-18 23:40:02.309 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:40:02.484 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 582.393ms
+2026-12-18 23:40:02.539 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-18 23:40:02.587 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 48.6781ms
+2026-12-18 23:40:08.189 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 36
+2026-12-18 23:40:08.257 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:40:08.277 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicForgotPasswordResponse] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:40:08.344 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicForgotPasswordResponse'.
+2026-12-18 23:40:08.353 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 70.6023ms
+2026-12-18 23:40:08.355 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:40:08.357 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 168.5978ms
+2026-12-18 23:40:09.572 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 36
+2026-12-18 23:40:09.579 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:40:09.580 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicForgotPasswordResponse] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:40:09.592 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicForgotPasswordResponse'.
+2026-12-18 23:40:09.594 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 12.2147ms
+2026-12-18 23:40:09.596 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:40:09.597 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 25.4109ms
+2026-12-18 23:40:24.738 +07:00 [WRN] Unable to send notification to Mei1218@gmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at PhongKham.API.Services.NotificationWorker.SendEmailAsync(String recipient, String subject, String body, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Services\TacVuGuiThongBao.cs:line 48
+2026-12-18 23:43:12.562 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:43:13.467 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-18 23:43:13.676 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-18 23:43:14.028 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:43:14.094 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:43:14.097 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap
+2026-12-18 23:43:14.180 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-18 23:43:14.465 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:43:14.517 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 339.5943ms
+2026-12-18 23:43:14.645 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-18 23:43:14.689 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 44.2629ms
+2026-12-18 23:43:19.458 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 36
+2026-12-18 23:43:19.536 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:43:19.557 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicForgotPasswordResponse] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:43:19.637 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicForgotPasswordResponse'.
+2026-12-18 23:43:19.647 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 83.1372ms
+2026-12-18 23:43:19.650 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:43:19.652 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 194.338ms
+2026-12-18 23:43:28.587 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 36
+2026-12-18 23:43:28.594 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:43:28.596 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicForgotPasswordResponse] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:43:28.614 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicForgotPasswordResponse'.
+2026-12-18 23:43:28.616 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 18.4016ms
+2026-12-18 23:43:28.619 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:43:28.621 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 33.4724ms
+2026-12-18 23:44:31.456 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:44:32.199 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-18 23:44:32.213 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-18 23:44:32.324 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:44:32.334 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:44:32.337 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap
+2026-12-18 23:44:34.377 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-18 23:44:35.309 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:44:35.486 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 1114.5028ms
+2026-12-18 23:44:35.669 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-18 23:44:35.753 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 88.4213ms
+2026-12-18 23:47:22.746 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 48
+2026-12-18 23:47:22.814 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:47:22.833 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicForgotPasswordResponse] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:47:22.916 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicForgotPasswordResponse'.
+2026-12-18 23:47:22.926 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 87.6532ms
+2026-12-18 23:47:22.928 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:47:22.933 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 187.1724ms
+2026-12-18 23:47:57.428 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:47:58.342 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-18 23:47:58.353 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-18 23:47:58.480 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:47:58.506 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:47:58.536 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap
+2026-12-18 23:47:59.136 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-18 23:47:59.453 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:47:59.477 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 346.5612ms
+2026-12-18 23:47:59.634 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-18 23:47:59.658 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 23.8265ms
+2026-12-18 23:49:10.475 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 38
+2026-12-18 23:49:10.498 +07:00 [INF] CORS policy execution successful.
+2026-12-18 23:49:10.557 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:49:10.575 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicForgotPasswordResponse] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:49:10.655 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicForgotPasswordResponse'.
+2026-12-18 23:49:10.665 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 85.7035ms
+2026-12-18 23:49:10.668 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:49:10.671 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 196.7084ms
+2026-12-18 23:49:10.836 +07:00 [INF] Request starting HTTP/1.1 OPTIONS http://localhost:5003/api/login/forgot-password - null 0
+2026-12-18 23:49:10.842 +07:00 [INF] CORS policy execution successful.
+2026-12-18 23:49:10.844 +07:00 [INF] Request finished HTTP/1.1 OPTIONS http://localhost:5003/api/login/forgot-password - 204 null null 8.0988ms
+2026-12-18 23:50:48.865 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:50:49.223 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-18 23:50:49.224 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-18 23:50:49.227 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:50:49.228 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:50:49.229 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\DangNhap
+2026-12-18 23:51:04.087 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 48
+2026-12-18 23:51:04.154 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:51:04.171 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicForgotPasswordResponse] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-18 23:51:04.263 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicForgotPasswordResponse'.
+2026-12-18 23:51:04.277 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 100.7026ms
+2026-12-18 23:51:04.281 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-18 23:51:04.285 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 199.3933ms
+2026-12-18 23:51:46.282 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-18 23:51:46.469 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 187.6103ms
+2026-12-18 23:51:46.826 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-18 23:51:47.143 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 366.251ms

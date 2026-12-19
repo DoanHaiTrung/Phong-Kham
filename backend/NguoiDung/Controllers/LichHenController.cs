@@ -1,0 +1,127 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using PhongKham.API;
+using PhongKham.BLL;
+using PhongKham.Model;
+using PhongKham.API.Services;
+using System;
+using System.Security.Claims;
+
+namespace PhongKham.API.Controllers;
+
+/// <summary>Tra cứu và quản lý lịch hẹn khám.</summary>
+[ApiController]
+[Authorize]
+[Route("api")]
+public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPhongKham(clinic)
+{
+    // Giới hạn lịch theo bệnh nhân hoặc bác sĩ đang đăng nhập khi vai trò yêu cầu.
+    [HttpGet("appointments")]
+    [PermissionAuthorize("Lịch hẹn")]
+    public ActionResult<IReadOnlyList<ClinicAppointmentModel>> GetAppointments(
+        [FromQuery] string? patientId = null, [FromQuery] DateTime? from = null, [FromQuery] DateTime? to = null)
+    {
+        if (from.HasValue && to.HasValue && from.Value >= to.Value)
+            return BadRequest("Ngày bắt đầu không thể sau ngày kết thúc.");
+        var doctor = CurrentDoctorFilter;
+        var doctorView = User.IsInRole("Bác sĩ");
+        if (doctorView) doctor = null;
+        if (User.IsInRole("Bệnh nhân"))
+        {
+            patientId = User.FindFirst("patient_id")?.Value;
+            if (string.IsNullOrWhiteSpace(patientId)) return Forbid();
+        }
+        if (patientId is not null && string.IsNullOrWhiteSpace(patientId))
+            return BadRequest("Mã bệnh nhân không hợp lệ.");
+        var appointments = Clinic.GetAppointments(patientId, from, to, doctor);
+        if (doctorView) appointments = appointments.Where(item => item.Status == "Đã xác nhận").ToList();
+        return Ok(appointments);
+    }
+
+    // Trả chi tiết lịch hẹn theo mã.
+    [HttpGet("appointments/{id}")]
+    [PermissionAuthorize("Lịch hẹn")]
+    public ActionResult<ClinicAppointmentModel> GetAppointment(string id)
+    {
+        var appointment = Clinic.GetAppointment(id);
+        if (appointment is not null && User.IsInRole("Bác sĩ") && appointment.Status != "Đã xác nhận") return Forbid();
+        if (appointment is not null && !IsCurrentDoctor(appointment.Doctor)
+            && !(User.IsInRole("Bác sĩ") && appointment.Status == "Đã xác nhận")) return Forbid();
+        if (appointment is not null && User.IsInRole("Bệnh nhân") &&
+            !string.Equals(appointment.PatientId, User.FindFirst("patient_id")?.Value, StringComparison.Ordinal))
+            return Forbid();
+        return appointment is null ? NotFound() : Ok(appointment);
+    }
+
+    // Lễ tân tạo lịch hẹn mới.
+    [HttpPost("le-tan/lich-hen")]
+    [Authorize(Roles = "Admin")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Create)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public ActionResult CreateAppointment([FromBody] SaveClinicAppointmentRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.PatientId) || string.IsNullOrWhiteSpace(request.Specialty))
+            return BadRequest(new { message = "Mã bệnh nhân và chuyên khoa là bắt buộc." });
+        if (request.StartAt <= DateTime.UtcNow)
+            return BadRequest(new { message = "Thời gian hẹn phải nằm trong tương lai." });
+        if (Clinic.GetPatient(request.PatientId.Trim()) is null)
+            return NotFound(new { message = "Không tìm thấy hồ sơ bệnh nhân." });
+
+        request.PatientId = request.PatientId.Trim();
+        request.Doctor = request.Doctor?.Trim() ?? "";
+        request.Specialty = request.Specialty.Trim();
+        request.Reason = request.Reason?.Trim() ?? "";
+        request.Status = "Chờ xác nhận";
+        return CreatedResponse(() => Clinic.CreateAppointment(request));
+    }
+
+    /// <summary>Lễ tân xác nhận đã tiếp nhận yêu cầu đặt lịch.</summary>
+    [HttpPost("le-tan/lich-hen/{id}/xac-nhan")]
+    [Authorize(Roles = "Admin,Lễ tân")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public ActionResult ReceptionConfirmAppointment(string id)
+    {
+        var appointment = Clinic.GetAppointment(id);
+        if (appointment is null) return NotFound();
+        if (appointment.Status is not ("Chờ xác nhận" or "Chờ phân công"))
+            return Conflict(new { message = "Đơn không còn ở trạng thái chờ lễ tân xác nhận." });
+
+        Clinic.ReceptionConfirmAppointment(id);
+        return NoContent();
+    }
+
+    /// <summary>Lễ tân từ chối yêu cầu đặt lịch do bệnh nhân gửi.</summary>
+    [HttpPost("le-tan/lich-hen/{id}/tu-choi")]
+    [Authorize(Roles = "Admin,Lễ tân")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public ActionResult ReceptionRejectAppointment(string id)
+    {
+        var appointment = Clinic.GetAppointment(id);
+        if (appointment is null) return NotFound();
+        if (appointment.Status is not ("Chờ xác nhận" or "Chờ phân công"))
+            return Conflict(new { message = "Lịch hẹn không còn chờ lễ tân tiếp nhận." });
+
+        Clinic.ReceptionRejectAppointment(id);
+        return NoContent();
+    }
+
+    // Cập nhật thông tin lịch hẹn.
+    [HttpPut("le-tan/lich-hen/{id}")]
+    [Authorize(Roles = "Admin")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
+    public ActionResult UpdateAppointment(string id, [FromBody] SaveClinicAppointmentRequest request) => UpdatedResponse(() => Clinic.UpdateAppointment(id, request));
+
+    // Hủy lịch bằng xóa mềm.
+    [HttpDelete("le-tan/lich-hen/{id}")]
+    [Authorize(Roles = "Admin")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Delete)]
+    public ActionResult DeleteAppointment(string id) => DeletedResponse(() => Clinic.DeleteAppointment(id));
+}

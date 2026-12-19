@@ -1,0 +1,224 @@
+2026-12-18 18:51:45.858 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 18:51:47.515 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 18:51:47.518 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 18:51:47.618 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 18:51:47.620 +07:00 [INF] Hosting environment: Development
+2026-12-18 18:51:47.632 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 18:52:08.191 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 18:52:10.239 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 18:52:10.303 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 18:52:10.495 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 18:52:10.628 +07:00 [INF] Hosting environment: Development
+2026-12-18 18:52:10.660 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 18:52:11.034 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger - null null
+2026-12-18 18:52:11.385 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger - 301 0 null 375.2881ms
+2026-12-18 18:52:11.402 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/index.html - null null
+2026-12-18 18:52:11.612 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/swagger-ui.css - null null
+2026-12-18 18:52:11.613 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/swagger-ui-bundle.js - null null
+2026-12-18 18:52:11.613 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/swagger-ui-standalone-preset.js - null null
+2026-12-18 18:52:11.615 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 18:52:11.652 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/index.html - 200 null text/html;charset=utf-8 250.9004ms
+2026-12-18 18:52:11.707 +07:00 [INF] Sending file. Request path: '/swagger-ui-standalone-preset.js'. Physical path: 'N/A'
+2026-12-18 18:52:11.707 +07:00 [INF] Sending file. Request path: '/swagger-ui.css'. Physical path: 'N/A'
+2026-12-18 18:52:11.735 +07:00 [INF] Sending file. Request path: '/swagger-ui-bundle.js'. Physical path: 'N/A'
+2026-12-18 18:52:11.740 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/swagger-ui-standalone-preset.js - 200 null text/javascript 127.0509ms
+2026-12-18 18:52:11.742 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/swagger-ui.css - 200 null text/css 129.9467ms
+2026-12-18 18:52:11.758 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/swagger-ui-bundle.js - 200 null text/javascript 145.5224ms
+2026-12-18 18:52:12.134 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - null null
+2026-12-18 18:52:12.299 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/favicon-32x32.png - null null
+2026-12-18 18:52:12.591 +07:00 [INF] Sending file. Request path: '/favicon-32x32.png'. Physical path: 'N/A'
+2026-12-18 18:52:12.595 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/favicon-32x32.png - 200 628 image/png 295.6265ms
+2026-12-18 18:52:12.737 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 603.4385ms
+2026-12-18 22:49:38.706 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 22:49:39.421 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 22:49:39.423 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 22:49:39.489 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 22:49:39.494 +07:00 [INF] Hosting environment: Development
+2026-12-18 22:49:39.496 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 22:49:40.169 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger - null null
+2026-12-18 22:49:40.392 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger - 301 0 null 231.9284ms
+2026-12-18 22:49:40.421 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/index.html - null null
+2026-12-18 22:49:40.548 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 22:49:40.556 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/swagger-ui.css - null null
+2026-12-18 22:49:40.570 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/index.html - 200 null text/html;charset=utf-8 148.9176ms
+2026-12-18 22:49:40.559 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/swagger-ui-standalone-preset.js - null null
+2026-12-18 22:49:40.558 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/swagger-ui-bundle.js - null null
+2026-12-18 22:49:40.633 +07:00 [INF] Sending file. Request path: '/swagger-ui-standalone-preset.js'. Physical path: 'N/A'
+2026-12-18 22:49:40.633 +07:00 [INF] Sending file. Request path: '/swagger-ui.css'. Physical path: 'N/A'
+2026-12-18 22:49:40.655 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/swagger-ui-standalone-preset.js - 200 null text/javascript 96.5175ms
+2026-12-18 22:49:40.688 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/swagger-ui.css - 200 null text/css 132.0614ms
+2026-12-18 22:49:40.692 +07:00 [INF] Sending file. Request path: '/swagger-ui-bundle.js'. Physical path: 'N/A'
+2026-12-18 22:49:40.729 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/swagger-ui-bundle.js - 200 null text/javascript 171.0094ms
+2026-12-18 22:49:40.965 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - null null
+2026-12-18 22:49:41.014 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/favicon-32x32.png - null null
+2026-12-18 22:49:41.074 +07:00 [INF] Sending file. Request path: '/favicon-32x32.png'. Physical path: 'N/A'
+2026-12-18 22:49:41.089 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/favicon-32x32.png - 200 628 image/png 83.2853ms
+2026-12-18 22:49:41.162 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 196.6954ms
+2026-12-18 22:59:54.717 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 22:59:55.668 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 22:59:55.670 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 22:59:55.780 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 22:59:55.834 +07:00 [INF] Hosting environment: Development
+2026-12-18 22:59:55.850 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 22:59:56.258 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/index.html - null null
+2026-12-18 22:59:56.843 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 22:59:56.913 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/index.html - 200 null text/html;charset=utf-8 675.5214ms
+2026-12-18 22:59:57.242 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - null null
+2026-12-18 22:59:57.476 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 234.2329ms
+2026-12-18 23:28:22.018 +07:00 [WRN] Unable to send notification to Mei1218@gmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at PhongKham.API.Services.NotificationWorker.SendEmailAsync(String recipient, String subject, String body, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Services\TacVuGuiThongBao.cs:line 48
+2026-12-18 23:28:31.170 +07:00 [INF] Request starting HTTP/1.1 OPTIONS http://localhost:5001/api/login/forgot-password - null null
+2026-12-18 23:28:31.231 +07:00 [INF] CORS policy execution successful.
+2026-12-18 23:28:31.244 +07:00 [INF] Request finished HTTP/1.1 OPTIONS http://localhost:5001/api/login/forgot-password - 204 null null 74.1507ms
+2026-12-18 23:28:46.238 +07:00 [WRN] Unable to send notification to Mei1218@gmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at PhongKham.API.Services.NotificationWorker.SendEmailAsync(String recipient, String subject, String body, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Services\TacVuGuiThongBao.cs:line 48
+2026-12-18 23:34:57.142 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:34:57.866 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 23:34:57.968 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 23:34:58.166 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:34:58.687 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:34:58.710 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 23:34:58.748 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/index.html - null null
+2026-12-18 23:34:59.090 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:34:59.203 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/index.html - 200 null text/html;charset=utf-8 464.9631ms
+2026-12-18 23:34:59.359 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - null null
+2026-12-18 23:34:59.754 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 395.4075ms
+2026-12-18 23:35:21.830 +07:00 [WRN] Unable to send notification to Mei1218@gmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at PhongKham.API.Services.NotificationWorker.SendEmailAsync(String recipient, String subject, String body, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Services\TacVuGuiThongBao.cs:line 48
+2026-12-18 23:36:46.240 +07:00 [WRN] Unable to send notification to Mei1218@gmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at PhongKham.API.Services.NotificationWorker.SendEmailAsync(String recipient, String subject, String body, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Services\TacVuGuiThongBao.cs:line 48
+2026-12-18 23:38:10.576 +07:00 [WRN] Unable to send notification to Mei1218@gmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at PhongKham.API.Services.NotificationWorker.SendEmailAsync(String recipient, String subject, String body, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung\Services\TacVuGuiThongBao.cs:line 48
+2026-12-18 23:39:59.936 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:40:01.084 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 23:40:01.212 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 23:40:01.800 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/index.html - null null
+2026-12-18 23:40:01.950 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:40:01.955 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:40:01.979 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 23:40:02.253 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:40:02.420 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/index.html - 200 null text/html;charset=utf-8 631.6827ms
+2026-12-18 23:40:02.473 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - null null
+2026-12-18 23:40:02.788 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 314.548ms
+2026-12-18 23:43:12.382 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:43:13.406 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 23:43:13.412 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 23:43:13.558 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:43:13.879 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:43:14.024 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 23:43:14.089 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/index.html - null null
+2026-12-18 23:43:14.523 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:43:14.600 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/index.html - 200 null text/html;charset=utf-8 521.5063ms
+2026-12-18 23:43:14.765 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - null null
+2026-12-18 23:43:15.198 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 433.6093ms
+2026-12-18 23:44:31.494 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:44:32.264 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 23:44:32.271 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 23:44:32.422 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:44:32.427 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:44:32.434 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 23:44:34.565 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/index.html - null null
+2026-12-18 23:44:35.516 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:44:35.711 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/index.html - 200 null text/html;charset=utf-8 1157.4581ms
+2026-12-18 23:44:35.839 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - null null
+2026-12-18 23:44:36.163 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 324.3933ms
+2026-12-18 23:44:42.971 +07:00 [INF] Request starting HTTP/1.1 OPTIONS http://localhost:5001/api/login - null null
+2026-12-18 23:44:43.010 +07:00 [INF] CORS policy execution successful.
+2026-12-18 23:44:43.015 +07:00 [INF] Request finished HTTP/1.1 OPTIONS http://localhost:5001/api/login - 204 null null 44.4204ms
+2026-12-18 23:44:53.222 +07:00 [INF] Request starting HTTP/1.1 OPTIONS http://localhost:5001/api/login/forgot-password - null null
+2026-12-18 23:44:53.227 +07:00 [INF] CORS policy execution successful.
+2026-12-18 23:44:53.228 +07:00 [INF] Request finished HTTP/1.1 OPTIONS http://localhost:5001/api/login/forgot-password - 204 null null 6.0499ms
+2026-12-18 23:47:57.338 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:47:58.020 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 23:47:58.184 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 23:47:58.373 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:47:58.384 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:47:58.500 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 23:47:58.908 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/index.html - null null
+2026-12-18 23:47:59.428 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:47:59.503 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/index.html - 200 null text/html;charset=utf-8 602.863ms
+2026-12-18 23:47:59.635 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - null null
+2026-12-18 23:47:59.784 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 150.7069ms
+2026-12-18 23:51:46.004 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:52:23.891 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:52:25.221 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 23:52:25.326 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 23:52:25.610 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:52:25.856 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:52:25.923 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 23:52:25.968 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/index.html - null null
+2026-12-18 23:52:26.396 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:52:26.468 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/index.html - 200 null text/html;charset=utf-8 512.494ms
+2026-12-18 23:52:26.658 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - null null
+2026-12-18 23:52:27.342 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 684.8087ms
+2026-12-18 23:53:21.743 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-18 23:53:22.591 +07:00 [INF] Now listening on: https://localhost:5101
+2026-12-18 23:53:22.593 +07:00 [INF] Now listening on: http://localhost:5001
+2026-12-18 23:53:22.737 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-18 23:53:22.867 +07:00 [INF] Hosting environment: Development
+2026-12-18 23:53:22.907 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\NguoiDung
+2026-12-18 23:53:23.599 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/index.html - null null
+2026-12-18 23:53:23.957 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-18 23:53:23.980 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/index.html - 200 null text/html;charset=utf-8 390.0852ms
+2026-12-18 23:53:24.049 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - null null
+2026-12-18 23:53:24.112 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5101/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 63.6278ms
