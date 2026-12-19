@@ -22,7 +22,13 @@ const localDateKey = (value) => {
 document.addEventListener("DOMContentLoaded", async () => {
     mountPage("Tổng quan hôm nay", "dashboard");
     let user = null;
-    try { user = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch { /* use no role-specific data */ }
+    try {
+        user = typeof loadCurrentSession === "function"
+            ? await loadCurrentSession()
+            : JSON.parse(localStorage.getItem("currentUser") || "null");
+    } catch { /* Use cached session to render the dashboard during a brief API outage. */
+        try { user = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch { user = null; }
+    }
     const features = new Set(dashboardRoles[user?.role] || []);
     const isDoctor = user?.role === "Bác sĩ";
     const isReceptionist = user?.role === "Lễ tân";
@@ -69,10 +75,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const tasks = [];
     if (features.has("appointments")) {
-        const range = `from=${encodeURIComponent(dayStart.toISOString())}&to=${encodeURIComponent(nextDayStart.toISOString())}`;
         const appointmentsRequest = isDoctor
-            ? requestApi(`/bacsi/lich-hen?${range}`)
-            : requestApi(isReceptionist ? "/appointments" : `/appointments?${range}`);
+            ? requestApi("/bac-si/lich-hen")
+            : requestApi("/appointments");
         tasks.push(appointmentsRequest.then((data) => {
             const appointments = dashboardItems(data);
             const now = new Date();
@@ -112,6 +117,21 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (isReceptionist) {
                     const actions = document.createElement("div");
                     actions.className = "dashboard-queue-actions";
+                    const viewButton = document.createElement("button");
+                    viewButton.type = "button";
+                    viewButton.className = "btn btn-outline btn-sm";
+                    viewButton.textContent = "Xem lịch";
+                    viewButton.addEventListener("click", () => showDetailModal(`Chi tiết lịch hẹn ${dashboardValue(item, "code") || dashboardValue(item, "id")}`, [
+                        ["Mã bệnh nhân", dashboardValue(item, "patientCode") || dashboardValue(item, "patientId")],
+                        ["Bệnh nhân", dashboardValue(item, "patientName")],
+                        ["Điện thoại", dashboardValue(item, "patientPhone")],
+                        ["Email", dashboardValue(item, "patientEmail")],
+                        ["Thời gian", date.toLocaleString("vi-VN")],
+                        ["Chuyên khoa", dashboardValue(item, "specialty")],
+                        ["Bác sĩ", dashboardValue(item, "doctor") || "Chưa phân công"],
+                        ["Lý do khám", dashboardValue(item, "reason")],
+                        ["Trạng thái", dashboardValue(item, "status")]
+                    ]));
                     const appointmentId = dashboardValue(item, "id");
                     const confirmButton = document.createElement("button");
                     confirmButton.type = "button";
@@ -123,7 +143,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     rejectButton.className = "btn btn-danger-outline btn-sm";
                     rejectButton.textContent = "Từ chối";
                     rejectButton.addEventListener("click", () => updateReceptionAppointment(appointmentId, "tu-choi", rejectButton));
-                    actions.append(confirmButton, rejectButton);
+                    actions.append(viewButton, confirmButton, rejectButton);
                     row.append(createCell(null, { node: actions }));
                 }
                 return row;
@@ -190,7 +210,7 @@ async function updateReceptionAppointment(id, action, button) {
     if (!id || button.disabled) return;
     button.disabled = true;
     try {
-        await requestApi(`/letan/lich-hen/${encodeURIComponent(id)}/${action}`, { method: "POST" });
+        await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/${action}`, { method: "POST" });
         showToast(action === "xac-nhan" ? "Đã xác nhận lịch hẹn." : "Đã từ chối lịch hẹn.");
         window.location.reload();
     } catch (error) {

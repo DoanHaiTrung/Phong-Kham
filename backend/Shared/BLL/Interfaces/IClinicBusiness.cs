@@ -6,7 +6,7 @@ namespace PhongKham.BLL;
 
 public interface IClinicBusiness
 {
-    List<ClinicAppointmentModel> GetAppointments(string? patientId, DateTime? from, DateTime? to, string? doctor);
+    List<ClinicAppointmentModel> GetAppointments(string? patientId, string? doctor);
     ClinicAppointmentModel? GetAppointment(string id);
     ClinicPagedResponse<ClinicPatientModel> GetPatients(int page, int pageSize);
     ClinicPatientModel? GetPatient(string id);
@@ -39,8 +39,11 @@ public interface IClinicBusiness
     bool ChangePassword(string username, string currentPassword, string newPassword);
     bool RegisterPatient(ClinicPatientRegistrationRequest request);
     bool RequestPasswordReset(string email);
+    bool RequestPasswordResetByPhone(string phone);
+    bool VerifyPasswordResetCode(ClinicVerifyPasswordResetCodeRequest request);
     bool ResetPassword(ClinicResetPasswordRequest request);
-    List<ClinicEmailNotificationModel> GetPendingNotifications();
+    bool ResetPasswordByCode(ClinicResetPasswordByCodeRequest request);
+    List<ClinicNotificationModel> GetPendingNotifications();
     bool MarkNotificationSent(long id, bool sent);
     bool DispatchDueReminders();
     List<ClinicAccountModel> GetPermissionAccounts();

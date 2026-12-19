@@ -1,5 +1,6 @@
 .patients-page .patient b { white-space: nowrap; }
 .patients-page .patient-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.patients-page #createPatientButton { display: none !important; }
 
 .patient-create-dialog {
     width: min(640px, calc(100% - 32px));

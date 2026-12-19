@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = window.MEDCARE_API_BASE;
 const authTabs = document.querySelectorAll("[data-auth-tab]");
 const authPanels = document.querySelectorAll("[data-auth-panel]");
 const authMessage = document.querySelector("#authMessage");
@@ -44,10 +44,10 @@ document.querySelector("#loginForm").addEventListener("submit", async (event) =>
         }));
         const landingPages = {
             "Admin": "../../admin/pages/tong-quan.html",
-            "Lễ tân": "../letan/pages/lich-hen.html",
+            "Lễ tân": "../../admin/pages/tong-quan.html",
             "Bác sĩ": "../bacsi/pages/kham-benh.html",
             "Dược sĩ": "../duocsi/pages/nha-thuoc.html",
-            "Bệnh nhân": "../benhnhan/pages/cong-benh-nhan.html"
+            "Bệnh nhân": "../benhnhan/pages/ho-so-suc-khoe.html"
         };
         window.location.href = landingPages[result.role] || "index.html";
     } catch {
@@ -85,17 +85,159 @@ document.querySelector("#registerForm").addEventListener("submit", async (event)
     } catch { showMessage("Không thể kết nối máy chủ. Vui lòng thử lại.", true); }
 });
 
-document.querySelector("#forgotForm").addEventListener("submit", async (event) => {
+const forgotForm = document.querySelector("#forgotForm");
+const forgotMethod = document.querySelector("#forgotMethod");
+const forgotEmailField = document.querySelector("#forgotEmailField");
+const forgotPhoneField = document.querySelector("#forgotPhoneField");
+const resetCodeForm = document.querySelector("#resetCodeForm");
+const newPasswordForm = document.querySelector("#newPasswordForm");
+const resetCodeBackWrap = document.querySelector("#resetCodeBackWrap");
+
+forgotMethod.addEventListener("change", () => {
+    const usePhone = forgotMethod.value === "phone";
+    const emailInput = forgotForm.elements.email;
+    const phoneInput = forgotForm.elements.phone;
+    forgotEmailField.classList.toggle("hidden", usePhone);
+    forgotPhoneField.classList.toggle("hidden", !usePhone);
+    emailInput.required = !usePhone;
+    emailInput.disabled = usePhone;
+    phoneInput.required = usePhone;
+    phoneInput.disabled = !usePhone;
+    forgotForm.querySelector('button[type="submit"]').textContent = "Gửi mã xác minh";
+    clearMessage();
+});
+
+forgotForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearMessage();
+    const usePhone = forgotMethod.value === "phone";
+    const identity = forgotForm.elements[usePhone ? "phone" : "email"].value.trim();
+    const submitButton = forgotForm.querySelector("button[type=submit]");
+    submitButton.disabled = true;
     try {
-        const response = await fetch(`${API_BASE}/login/forgot-password`, {
+        const response = await fetch(`${API_BASE}/login/forgot-password${usePhone ? "/phone" : ""}`, {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: event.currentTarget.elements.email.value.trim() })
+            body: JSON.stringify(usePhone ? { phone: identity } : { email: identity })
         });
         const result = await response.json().catch(() => ({}));
-        showMessage(result.message || result.detail || "Nếu email thuộc tài khoản đang hoạt động, hướng dẫn đặt lại mật khẩu sẽ được gửi.", !response.ok);
+        if (!response.ok) {
+            showMessage(result.message || result.detail || "Không thể gửi yêu cầu khôi phục. Vui lòng thử lại.", true);
+            return;
+        }
+        const exists = usePhone ? result.phoneExists : result.emailExists;
+        if (exists) {
+            resetCodeForm.elements.email.value = usePhone ? "" : identity;
+            resetCodeForm.elements.phone.value = usePhone ? identity : "";
+            forgotForm.classList.add("hidden");
+            resetCodeForm.classList.remove("hidden");
+            resetCodeBackWrap.classList.remove("hidden");
+            document.querySelector("#resetCodeHint").textContent = result.message || `Nhập mã 6 số vừa được gửi đến ${usePhone ? "điện thoại" : "email"}. Mã có hiệu lực trong 5 phút.`;
+            resetCodeForm.elements.code.focus();
+            return;
+        }
+
+        forgotForm.reset();
+        forgotMethod.dispatchEvent(new Event("change"));
+        showMessage(result.message || `${usePhone ? "Số điện thoại" : "Email"} không tồn tại trong hệ thống.`, true);
     } catch { showMessage("Không thể kết nối máy chủ. Vui lòng thử lại.", true); }
+    finally { submitButton.disabled = false; }
+});
+
+document.querySelector("#resetCodeBack").addEventListener("click", () => {
+    resetCodeForm.reset();
+    newPasswordForm.reset();
+    resetCodeForm.classList.add("hidden");
+    newPasswordForm.classList.add("hidden");
+    resetCodeBackWrap.classList.add("hidden");
+    forgotForm.classList.remove("hidden");
+    clearMessage();
+});
+
+resetCodeForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearMessage();
+    const email = resetCodeForm.elements.email.value;
+    const phone = resetCodeForm.elements.phone.value;
+    const code = resetCodeForm.elements.code.value.trim();
+    const contact = email ? { email, code } : { phone, code };
+    const submitButton = resetCodeForm.querySelector('button[type="submit"]');
+    if (!/^\d{6}$/.test(code)) {
+        showMessage("Mã xác minh phải gồm đúng 6 chữ số.", true);
+        return;
+    }
+
+    submitButton.disabled = true;
+    try {
+        const response = await fetch(`${API_BASE}/login/verify-reset-code`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(contact)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            showMessage(result.message || result.detail || "Mã xác minh không đúng hoặc đã hết hạn.", true);
+            return;
+        }
+
+        newPasswordForm.elements.email.value = email;
+        newPasswordForm.elements.phone.value = phone;
+        newPasswordForm.elements.code.value = code;
+        resetCodeForm.classList.add("hidden");
+        newPasswordForm.classList.remove("hidden");
+        document.querySelector("#newPasswordHint").textContent = "Mã xác minh hợp lệ. Hãy tạo mật khẩu mới.";
+        newPasswordForm.elements.newPassword.focus();
+    } catch {
+        showMessage("Không thể kết nối máy chủ. Vui lòng thử lại.", true);
+    } finally {
+        submitButton.disabled = false;
+    }
+});
+
+newPasswordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearMessage();
+    const email = newPasswordForm.elements.email.value;
+    const phone = newPasswordForm.elements.phone.value;
+    const code = newPasswordForm.elements.code.value;
+    const newPassword = newPasswordForm.elements.newPassword.value;
+    const submitButton = newPasswordForm.querySelector('button[type="submit"]');
+    if (!isStrongPassword(newPassword)) {
+        showMessage("Mật khẩu cần 8–16 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.", true);
+        return;
+    }
+    if (newPassword !== newPasswordForm.elements.confirmPassword.value) {
+        showMessage("Mật khẩu nhập lại không khớp.", true);
+        return;
+    }
+
+    submitButton.disabled = true;
+    try {
+        const response = await fetch(`${API_BASE}/login/reset-password/code`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...(email ? { email } : { phone }), code, newPassword })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            showMessage(result.message || result.detail || "Mã xác minh không đúng hoặc đã hết hạn.", true);
+            return;
+        }
+
+        resetCodeForm.reset();
+        newPasswordForm.reset();
+        resetCodeForm.classList.add("hidden");
+        newPasswordForm.classList.add("hidden");
+        resetCodeBackWrap.classList.add("hidden");
+        forgotForm.classList.remove("hidden");
+        forgotForm.reset();
+        forgotMethod.dispatchEvent(new Event("change"));
+        switchAuthPanel("login");
+        showMessage("Đổi mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.");
+    } catch {
+        showMessage("Không thể kết nối máy chủ. Vui lòng thử lại.", true);
+    } finally {
+        submitButton.disabled = false;
+    }
 });
 
 function switchAuthPanel(panelName) {

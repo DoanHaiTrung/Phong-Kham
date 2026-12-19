@@ -1,5 +1,6 @@
 const prescriptionValue = (item, name) => item?.[name] ?? item?.[name[0].toUpperCase() + name.slice(1)] ?? "";
 async function initializePrescriptionPage() {
+    try { await loadCurrentSession(); } catch { /* Keep cached role data if the session endpoint is unavailable. */ }
     mountPage("Đơn thuốc điện tử", "prescriptions");
     try {
         await loadPrescriptionPage();
@@ -230,7 +231,7 @@ async function openPrescriptionForm(selectedEncounterId = "", existingPrescripti
         showToast("Chỉ bác sĩ mới được kê hoặc sửa đơn thuốc.");
         return;
     }
-    const drugCatalogPath = getCurrentRole() === "Bác sĩ" ? "/bacsi/thuoc" : "/drugs";
+    const drugCatalogPath = getCurrentRole() === "Bác sĩ" ? "/bac-si/thuoc" : "/drugs";
     const [encounters, drugs] = await Promise.all([
         requestApi("/encounters"),
         requestApi(drugCatalogPath)

@@ -1,6 +1,13 @@
-const PATIENT_API_BASE = "http://localhost:5000/api";
+const PATIENT_API_BASE = window.MEDCARE_API_BASE;
 
 async function patientApi(path, options = {}) {
+    path = typeof translateApiPath === "function"
+        ? translateApiPath(path)
+        : String(path).replace("/portal/profile", "/benhnhan/hoso")
+            .replace("/portal/appointments", "/benhnhan/lichhen")
+            .replace("/portal/encounters", "/benhnhan/lankham")
+            .replace("/portal/prescriptions", "/benhnhan/donthuoc")
+            .replace("/portal/invoices", "/benhnhan/hoadon");
     const token = localStorage.getItem("token");
     if (!token) {
         window.location.replace("../../dungchung/index.html");
@@ -27,6 +34,6 @@ async function patientApi(path, options = {}) {
         try { message = JSON.parse(body).message || body; } catch { /* API can return plain text. */ }
         throw new Error(message || `Yêu cầu thất bại (${response.status}).`);
     }
-    if (response.status === 204 || response.status === 201) return null;
+    if (response.status === 204) return null;
     return response.json();
 }

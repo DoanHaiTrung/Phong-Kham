@@ -17,10 +17,10 @@ public sealed class ClinicRepository : IClinicRepository
         _database = database;
     }
 
-    public List<ClinicAppointmentModel> GetAppointments(string? patientId = null, DateTime? from = null, DateTime? to = null, string? doctor = null)
+    public List<ClinicAppointmentModel> GetAppointments(string? patientId = null, string? doctor = null)
     {
-        var table = Execute("sp_LichHen_DanhSach", "@MaBenhNhan", patientId, "@TuNgay", from,
-            "@DenNgay", to, "@BacSi", doctor);
+        var table = Execute("sp_LichHen_DanhSach", "@MaBenhNhan", patientId,
+            "@TuNgay", null, "@DenNgay", null, "@BacSi", doctor);
         return table.ConvertTo<ClinicAppointmentModel>().ToList()
             .Select(MarkAppointmentTimeAsUtc).ToList();
     }
@@ -251,16 +251,33 @@ public sealed class ClinicRepository : IClinicRepository
     public bool RegisterPatient(ClinicPatientRegistrationRequest request, string passwordHash)
         => ExecuteWrite("sp_TaiKhoan_DangKyBenhNhan", "@HoTen", request.Name.Trim(), "@Email", request.Email.Trim(),
             "@SoDienThoai", request.Phone.Trim(), "@TenDangNhap", request.Username.Trim(), "@PasswordHash", passwordHash);
-    public bool QueuePasswordReset(string email, string tokenHash, string token, DateTime expiresAt, string resetUrl)
+    public bool QueuePasswordReset(string email, string codeHash, string code, DateTime expiresAt)
     {
-        var result = Execute("sp_TaiKhoan_TaoTokenDatLaiMatKhau", "@Email", email, "@TokenHash", tokenHash,
-            "@Token", token, "@ExpiresAt", expiresAt, "@ResetUrl", resetUrl);
+        var result = Execute("sp_TaiKhoan_TaoMaDatLaiMatKhauTheoEmail", "@Email", email, "@CodeHash", codeHash,
+            "@Code", code, "@ExpiresAt", expiresAt);
         return result.Rows.Count > 0 && Convert.ToBoolean(result.Rows[0]["EmailExists"]);
+    }
+    public bool QueuePasswordResetByPhone(string phone, string codeHash, string code, DateTime expiresAt)
+    {
+        var result = Execute("sp_TaiKhoan_TaoMaDatLaiMatKhauTheoSoDienThoai", "@Phone", phone, "@CodeHash", codeHash,
+            "@Code", code, "@ExpiresAt", expiresAt);
+        return result.Rows.Count > 0 && Convert.ToBoolean(result.Rows[0]["PhoneExists"]);
     }
     public bool ResetPassword(string tokenHash, string passwordHash)
         => ExecuteWrite("sp_TaiKhoan_DatLaiMatKhau", "@TokenHash", tokenHash, "@PasswordHash", passwordHash);
-    public List<ClinicEmailNotificationModel> GetPendingNotifications()
-        => Execute("sp_ThongBao_LayChoGui").ConvertTo<ClinicEmailNotificationModel>().ToList();
+    public bool IsPasswordResetCodeValid(string? email, string? phone, string codeHash)
+    {
+        var result = Execute("sp_TaiKhoan_XacMinhMaDatLaiMatKhau", "@Email", email, "@Phone", phone, "@CodeHash", codeHash);
+        return result.Rows.Count > 0 && Convert.ToBoolean(result.Rows[0]["IsValid"]);
+    }
+    public bool ResetPasswordByCode(string? email, string? phone, string codeHash, string passwordHash)
+    {
+        var result = Execute("sp_TaiKhoan_DatLaiMatKhauBangMa", "@Email", email, "@Phone", phone,
+            "@CodeHash", codeHash, "@PasswordHash", passwordHash);
+        return result.Rows.Count > 0 && Convert.ToBoolean(result.Rows[0]["PasswordChanged"]);
+    }
+    public List<ClinicNotificationModel> GetPendingNotifications()
+        => Execute("sp_ThongBao_LayChoGui").ConvertTo<ClinicNotificationModel>().ToList();
     public bool MarkNotificationSent(long id, bool sent)
         => ExecuteDirectWrite("sp_ThongBao_CapNhatTrangThai", "@MaThongBao", id, "@GuiThanhCong", sent);
     public bool DispatchDueReminders()

@@ -198,16 +198,16 @@ tbody tr:hover, .report-invoice-table tbody tr:hover { background: rgba(57, 139,
 .choice-dialog label, .audit-date-control, .account-page .field span { color: #bfcae2; }
 
 /* Module-specific glass surfaces whose original CSS has stronger selectors. */
-.patient-portal-page .booking-form label, .patient-portal-page .patient-profile dd,
+.patient-health-page .booking-form label, .patient-health-page .patient-profile dd,
 .encounter-confirm-fields label, .encounter-confirm-heading h2,
 .reports-page .report-dialog, .reports-page .report-invoice-table th,
 .reports-page .report-invoice-table td, .reports-page .invoice-detail-grid strong,
 .reports-page .invoice-detail-grid span, .encounter-confirm-summary,
 .encounter-patient-check, .encounter-confirm-summary.error { color: #eaf0ff; }
-.patient-portal-page .booking-form input, .patient-portal-page .booking-form textarea,
+.patient-health-page .booking-form input, .patient-health-page .booking-form textarea,
 .encounter-confirm-fields input, .encounter-confirm-fields textarea { color: #eaf0ff; background: rgba(10, 19, 48, .72); }
-.patient-portal-page .booking-feedback { color: #ff9caf; border: 1px solid rgba(255, 92, 130, .2); background: rgba(255, 92, 130, .1); }
-.patient-portal-page .encounter-details div { border-color: rgba(130, 160, 255, .17); background: rgba(10, 19, 48, .48); }
+.patient-health-page .booking-feedback { color: #ff9caf; border: 1px solid rgba(255, 92, 130, .2); background: rgba(255, 92, 130, .1); }
+.patient-health-page .encounter-details div { border-color: rgba(130, 160, 255, .17); background: rgba(10, 19, 48, .48); }
 .encounter-details dt, .patient-profile dt { color: #a7b4d0; }
 .encounter-confirm-dialog, .detail-dialog { color: #eaf0ff; border: 1px solid rgba(130, 160, 255, .23); border-radius: 18px; background: rgba(17, 29, 67, .94); box-shadow: 0 24px 70px rgba(0, 0, 0, .48); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
 .encounter-confirm-dialog::backdrop, .detail-dialog::backdrop { background: rgba(4, 8, 24, .72); backdrop-filter: blur(5px); }
@@ -267,7 +267,7 @@ tbody tr:hover, .report-invoice-table tbody tr:hover { background: rgba(57, 139,
     .home-intro { background: transparent; }
 }
 @media (max-width: 800px) {
-    .patient-portal-page .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    .patient-health-page .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
     .btn-icon { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
@@ -382,7 +382,7 @@ tbody tr:hover, .report-invoice-table tbody tr:hover { background: #fff4ed; }
     color: #382a25; border-color: #eadbd2; background: #fffefc; box-shadow: 0 24px 70px rgba(120, 75, 50, .2); backdrop-filter: none;
 }
 .modal-backdrop, .modal-backdrop.detail-backdrop, .choice-dialog::backdrop, .account-dialog::backdrop, .report-dialog::backdrop, .stock-dialog::backdrop, .patient-create-dialog::backdrop, .audit-detail-dialog::backdrop, .encounter-confirm-dialog::backdrop, .detail-dialog::backdrop { background: rgba(82, 47, 35, .28); }
-.detail-grid > div, .patient-portal-page .encounter-details div { border-color: #eadbd2; background: #fffaf7; }
+.detail-grid > div, .patient-health-page .encounter-details div { border-color: #eadbd2; background: #fffaf7; }
 .detail-grid dt, .report-detail-grid span, .invoice-breakdown span, .encounter-details dt, .patient-profile dt { color: #88766e; }
 .account-close, .dialog-close { color: #c95738; border-color: #edc5b6; background: #fffaf7; }
 .account-close:hover, .dialog-close:hover { color: #a9442e; background: #fce4da; }
@@ -446,6 +446,21 @@ tbody tr:hover, .report-invoice-table tbody tr:hover { background: #fff4ed; }
     background: #fce4da !important;
 }
 .invoices-page .invoice-breakdown .invoice-total span { color: #a9442e !important; }
+
+.patient-health-page .booking-form label { color: #6e5147 !important; }
+.patient-health-page .booking-form input,
+.patient-health-page .booking-form textarea {
+    color: #382a25 !important;
+    border-color: #e9dad2 !important;
+    background: #fffcf9 !important;
+}
+.patient-health-page .booking-form input:focus,
+.patient-health-page .booking-form textarea:focus {
+    border-color: #e87550 !important;
+    background: #fff !important;
+    box-shadow: 0 0 0 3px rgba(232, 117, 80, .13) !important;
+}
+.patient-health-page .booking-form textarea { min-height: 96px; }
 
 /* Reports, dialogs and controls use the same warm coral language. */
 .reports-page .bar,

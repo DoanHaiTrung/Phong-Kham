@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         submit.disabled = true;
         message.textContent = "";
         try {
-            await requestApi("/letan/benhnhan", {
+            await requestApi("/le-tan/benh-nhan", {
                 method: "POST",
                 body: JSON.stringify({
                     name: String(fields.get("name")).trim(),
@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!file) return;
         const data = new FormData(); data.append("file", file);
         try {
-            const result = await requestApi("/letan/benhnhan/import", { method: "POST", body: data });
+            const result = await requestApi("/le-tan/benh-nhan/import", { method: "POST", body: data });
             showToast(`Đã nhập ${result.imported} hồ sơ bệnh nhân.`); window.location.reload();
         } catch (error) { showToast(error.message); }
         finally { event.target.value = ""; }

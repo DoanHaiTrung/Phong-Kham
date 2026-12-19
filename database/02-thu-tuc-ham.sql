@@ -938,19 +938,131 @@ BEGIN
 END;
 GO
 
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
 CREATE OR ALTER PROCEDURE dbo.sp_TaiKhoan_TaoTokenDatLaiMatKhau
     @Email VARCHAR(150), @TokenHash VARCHAR(120), @Token VARCHAR(128), @ExpiresAt DATETIME2, @ResetUrl NVARCHAR(500)
 AS
 BEGIN
     SET NOCOUNT ON;
     DECLARE @MaTaiKhoan NVARCHAR(20), @DiaChi VARCHAR(150);
-    SELECT TOP (1) @MaTaiKhoan = MaTaiKhoan, @DiaChi = Email
-    FROM dbo.TaiKhoan WHERE Email = @Email AND DangHoatDong = 1;
-    IF @MaTaiKhoan IS NULL RETURN;
+    SET @Email = LTRIM(RTRIM(@Email));
+    SELECT TOP (1)
+        @MaTaiKhoan = t.MaTaiKhoan,
+        @DiaChi = CASE WHEN t.Email = @Email THEN t.Email ELSE b.Email END
+    FROM dbo.TaiKhoan t
+    LEFT JOIN dbo.BenhNhan b ON b.MaTaiKhoan = t.MaTaiKhoan AND b.DaXoa = 0
+    WHERE t.DangHoatDong = 1
+      AND (t.Email = @Email OR b.Email = @Email);
+    IF @MaTaiKhoan IS NULL
+    BEGIN
+        SELECT CAST(0 AS BIT) AS EmailExists;
+        RETURN;
+    END;
     UPDATE dbo.TaiKhoan SET MaDatLaiMatKhau = @TokenHash, HanDatLaiMatKhau = @ExpiresAt WHERE MaTaiKhoan = @MaTaiKhoan;
     INSERT dbo.ThongBao (MaTaiKhoan, Kenh, DiaChiNhan, TieuDe, NoiDung, TrangThai)
     VALUES (@MaTaiKhoan, N'EMAIL', @DiaChi, N'Đặt lại mật khẩu Yuna',
         CONCAT(N'Mở liên kết sau trong 30 phút để đặt lại mật khẩu: ', @ResetUrl, N'?token=', @Token), N'Chờ gửi');
+    SELECT CAST(1 AS BIT) AS EmailExists;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_TaiKhoan_TaoMaDatLaiMatKhauTheoEmail
+    @Email VARCHAR(150), @CodeHash VARCHAR(120), @Code VARCHAR(6), @ExpiresAt DATETIME2
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @MaTaiKhoan NVARCHAR(20), @DiaChi VARCHAR(150);
+    SET @Email = LTRIM(RTRIM(@Email));
+    SELECT TOP (1)
+        @MaTaiKhoan = t.MaTaiKhoan,
+        @DiaChi = CASE WHEN t.Email = @Email THEN t.Email ELSE b.Email END
+    FROM dbo.TaiKhoan t
+    LEFT JOIN dbo.BenhNhan b ON b.MaTaiKhoan = t.MaTaiKhoan AND b.DaXoa = 0
+    WHERE t.DangHoatDong = 1
+      AND (t.Email = @Email OR b.Email = @Email);
+    IF @MaTaiKhoan IS NULL
+    BEGIN
+        SELECT CAST(0 AS BIT) AS EmailExists;
+        RETURN;
+    END;
+    UPDATE dbo.TaiKhoan SET MaDatLaiMatKhau = @CodeHash, HanDatLaiMatKhau = @ExpiresAt WHERE MaTaiKhoan = @MaTaiKhoan;
+    INSERT dbo.ThongBao (MaTaiKhoan, Kenh, DiaChiNhan, TieuDe, NoiDung, TrangThai)
+    VALUES (@MaTaiKhoan, N'EMAIL', @DiaChi, N'Khôi phục mật khẩu Yuna',
+        CONCAT(N'Mã xác minh khôi phục mật khẩu của bạn là ', @Code, N'. Mã có hiệu lực trong 5 phút.'), N'Chờ gửi');
+    SELECT CAST(1 AS BIT) AS EmailExists;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_TaiKhoan_TaoMaDatLaiMatKhauTheoSoDienThoai
+    @Phone VARCHAR(20), @CodeHash VARCHAR(120), @Code VARCHAR(6), @ExpiresAt DATETIME2
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @MaTaiKhoan NVARCHAR(20), @DiaChi VARCHAR(20);
+    SET @Phone = LTRIM(RTRIM(@Phone));
+    SELECT TOP (1)
+        @MaTaiKhoan = t.MaTaiKhoan,
+        @DiaChi = CASE WHEN t.SoDienThoai = @Phone THEN t.SoDienThoai ELSE b.SoDienThoai END
+    FROM dbo.TaiKhoan t
+    LEFT JOIN dbo.BenhNhan b ON b.MaTaiKhoan = t.MaTaiKhoan AND b.DaXoa = 0
+    WHERE t.DangHoatDong = 1
+      AND (t.SoDienThoai = @Phone OR b.SoDienThoai = @Phone);
+    IF @MaTaiKhoan IS NULL
+    BEGIN
+        SELECT CAST(0 AS BIT) AS PhoneExists;
+        RETURN;
+    END;
+    UPDATE dbo.TaiKhoan SET MaDatLaiMatKhau = @CodeHash, HanDatLaiMatKhau = @ExpiresAt WHERE MaTaiKhoan = @MaTaiKhoan;
+    INSERT dbo.ThongBao (MaTaiKhoan, Kenh, DiaChiNhan, TieuDe, NoiDung, TrangThai)
+    VALUES (@MaTaiKhoan, N'SMS', @DiaChi, N'Khôi phục mật khẩu Yuna',
+        CONCAT(N'Mã xác minh khôi phục mật khẩu của bạn là ', @Code, N'. Mã có hiệu lực trong 5 phút.'), N'Chờ gửi');
+    SELECT CAST(1 AS BIT) AS PhoneExists;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_TaiKhoan_DatLaiMatKhauBangMa
+    @Email VARCHAR(150), @Phone VARCHAR(20),
+    @CodeHash VARCHAR(120), @PasswordHash VARCHAR(255)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @PasswordChanged BIT = 0;
+    SET @Email = NULLIF(LTRIM(RTRIM(@Email)), '');
+    SET @Phone = NULLIF(LTRIM(RTRIM(@Phone)), '');
+    UPDATE t
+    SET MatKhau = @PasswordHash, MaDatLaiMatKhau = NULL, HanDatLaiMatKhau = NULL
+    FROM dbo.TaiKhoan t
+    WHERE t.MaDatLaiMatKhau = @CodeHash AND t.HanDatLaiMatKhau > SYSUTCDATETIME() AND t.DangHoatDong = 1
+      AND ((@Email IS NOT NULL AND (t.Email = @Email OR EXISTS
+              (SELECT 1 FROM dbo.BenhNhan b WHERE b.MaTaiKhoan = t.MaTaiKhoan AND b.DaXoa = 0 AND b.Email = @Email)))
+        OR (@Phone IS NOT NULL AND (t.SoDienThoai = @Phone OR EXISTS
+              (SELECT 1 FROM dbo.BenhNhan b WHERE b.MaTaiKhoan = t.MaTaiKhoan AND b.DaXoa = 0 AND b.SoDienThoai = @Phone))));
+    IF @@ROWCOUNT > 0 SET @PasswordChanged = 1;
+    SELECT @PasswordChanged AS PasswordChanged;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_TaiKhoan_XacMinhMaDatLaiMatKhau
+    @Email VARCHAR(150), @Phone VARCHAR(20), @CodeHash VARCHAR(120)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Email = NULLIF(LTRIM(RTRIM(@Email)), '');
+    SET @Phone = LTRIM(RTRIM(@Phone));
+    SELECT CAST(CASE WHEN EXISTS
+    (
+        SELECT 1
+        FROM dbo.TaiKhoan t
+        LEFT JOIN dbo.BenhNhan b ON b.MaTaiKhoan = t.MaTaiKhoan AND b.DaXoa = 0
+        WHERE t.DangHoatDong = 1
+          AND ((@Email IS NOT NULL AND (t.Email = @Email OR b.Email = @Email))
+            OR (@Phone IS NOT NULL AND (t.SoDienThoai = @Phone OR b.SoDienThoai = @Phone)))
+          AND t.MaDatLaiMatKhau = @CodeHash
+          AND t.HanDatLaiMatKhau > SYSUTCDATETIME()
+    ) THEN 1 ELSE 0 END AS BIT) AS IsValid;
 END;
 GO
 
@@ -970,18 +1082,18 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-    DECLARE @Picked TABLE (MaThongBao BIGINT, Recipient NVARCHAR(150), Subject NVARCHAR(250), Body NVARCHAR(2000));
+    DECLARE @Picked TABLE (MaThongBao BIGINT, Channel NVARCHAR(20), Recipient NVARCHAR(150), Subject NVARCHAR(250), Body NVARCHAR(2000));
     BEGIN TRANSACTION;
     ;WITH Pending AS
     (
-        SELECT TOP (20) MaThongBao, DiaChiNhan, TieuDe, NoiDung, TrangThai, SoLanThu
+        SELECT TOP (20) MaThongBao, Kenh, DiaChiNhan, TieuDe, NoiDung, TrangThai, SoLanThu
         FROM dbo.ThongBao WITH (UPDLOCK, READPAST, ROWLOCK)
         WHERE TrangThai = N'Chờ gửi' ORDER BY NgayTao, MaThongBao
     )
     UPDATE Pending SET TrangThai = N'Đang gửi', SoLanThu = SoLanThu + 1
-    OUTPUT inserted.MaThongBao, inserted.DiaChiNhan, inserted.TieuDe, inserted.NoiDung INTO @Picked;
+    OUTPUT inserted.MaThongBao, inserted.Kenh, inserted.DiaChiNhan, inserted.TieuDe, inserted.NoiDung INTO @Picked;
     COMMIT;
-    SELECT MaThongBao AS Id, Recipient, Subject, Body FROM @Picked;
+    SELECT MaThongBao AS Id, Channel, Recipient, Subject, Body FROM @Picked;
 END;
 GO
 
@@ -1384,7 +1496,38 @@ CREATE OR ALTER PROCEDURE dbo.usp_Thuoc_Them
     @TenThuoc NVARCHAR(200), @HoatChat NVARCHAR(200)=NULL, @HamLuong NVARCHAR(100)=NULL, @DonViTinh NVARCHAR(40),
     @SoLuongTon INT=0, @HanSuDung DATE=NULL, @DonGia DECIMAL(18,2)=0, @DangHoatDong BIT=1
 AS
-BEGIN SET NOCOUNT ON; INSERT dbo.Thuoc(TenThuoc,HoatChat,HamLuong,DonViTinh,SoLuongTon,HanSuDung,DonGia,DangHoatDong) VALUES(@TenThuoc,@HoatChat,@HamLuong,@DonViTinh,@SoLuongTon,@HanSuDung,@DonGia,@DangHoatDong); SELECT TOP 1 MaThuoc FROM dbo.Thuoc ORDER BY MaThuoc DESC; END;
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @MaThuoc NVARCHAR(30);
+    SELECT TOP (1) @MaThuoc = MaThuoc
+    FROM dbo.Thuoc
+    WHERE DangHoatDong = 1
+      AND LOWER(LTRIM(RTRIM(TenThuoc))) = LOWER(LTRIM(RTRIM(@TenThuoc)))
+      AND LOWER(LTRIM(RTRIM(ISNULL(HoatChat, N'')))) = LOWER(LTRIM(RTRIM(ISNULL(@HoatChat, N''))))
+      AND LOWER(LTRIM(RTRIM(ISNULL(HamLuong, N'')))) = LOWER(LTRIM(RTRIM(ISNULL(@HamLuong, N''))))
+      AND LOWER(LTRIM(RTRIM(DonViTinh))) = LOWER(LTRIM(RTRIM(@DonViTinh)))
+      AND ISNULL(HanSuDung, CONVERT(date, '9999-12-31')) = ISNULL(@HanSuDung, CONVERT(date, '9999-12-31'))
+      AND DonGia = @DonGia
+    ORDER BY MaThuoc;
+
+    IF @MaThuoc IS NOT NULL
+    BEGIN
+        UPDATE dbo.Thuoc
+        SET SoLuongTon = SoLuongTon + @SoLuongTon
+        WHERE MaThuoc = @MaThuoc;
+    END
+    ELSE
+    BEGIN
+        DECLARE @Inserted TABLE (MaThuoc NVARCHAR(30));
+        INSERT dbo.Thuoc(TenThuoc,HoatChat,HamLuong,DonViTinh,SoLuongTon,HanSuDung,DonGia,DangHoatDong)
+        OUTPUT inserted.MaThuoc INTO @Inserted(MaThuoc)
+        VALUES(@TenThuoc,@HoatChat,@HamLuong,@DonViTinh,@SoLuongTon,@HanSuDung,@DonGia,@DangHoatDong);
+        SELECT @MaThuoc = MaThuoc FROM @Inserted;
+    END;
+
+    SELECT @MaThuoc AS MaThuoc;
+END;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_Thuoc_Sua
     @MaThuoc NVARCHAR(30), @TenThuoc NVARCHAR(200), @HoatChat NVARCHAR(200)=NULL, @HamLuong NVARCHAR(100)=NULL, @DonViTinh NVARCHAR(40), @SoLuongTon INT, @HanSuDung DATE=NULL, @DonGia DECIMAL(18,2), @DangHoatDong BIT
@@ -1720,6 +1863,7 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     BEGIN TRANSACTION;
+    DECLARE @MaLanKhamHienTai NVARCHAR(30);
     IF @MaLichHen IS NOT NULL AND NOT EXISTS
     (
         SELECT 1 FROM dbo.LichHen WITH (UPDLOCK, HOLDLOCK)
@@ -1729,14 +1873,18 @@ BEGIN
         ROLLBACK;
         THROW 50013, N'Lịch hẹn không tồn tại hoặc không thuộc bệnh nhân đã chọn.', 1;
     END;
-    IF @MaLichHen IS NOT NULL AND EXISTS
-    (
-        SELECT 1 FROM dbo.LanKham WITH (UPDLOCK, HOLDLOCK)
-        WHERE MaLichHen=@MaLichHen AND DaXoa=0
-    )
+    IF @MaLichHen IS NOT NULL
     BEGIN
-        ROLLBACK;
-        THROW 50012, N'Lịch hẹn này đã có lượt khám. Hãy mở lượt khám hiện có thay vì tạo trùng.', 1;
+        SELECT @MaLanKhamHienTai=MaLanKham
+        FROM dbo.LanKham WITH (UPDLOCK, HOLDLOCK)
+        WHERE MaLichHen=@MaLichHen AND DaXoa=0;
+
+        IF @MaLanKhamHienTai IS NOT NULL
+        BEGIN
+            COMMIT;
+            SELECT @MaLanKhamHienTai AS MaLanKham;
+            RETURN;
+        END;
     END;
     DECLARE @DaTao TABLE (MaLanKham NVARCHAR(30));
     INSERT dbo.LanKham(MaBenhNhan,MaLichHen,BacSi,TrieuChung,ChanDoan,Mach,HuyetAp,NhietDo,LoiDan,TrangThai)
@@ -2124,7 +2272,7 @@ BEGIN
 
     IF @LoaiBaoCao = N'top-drugs'
     BEGIN
-        SELECT t.TenThuoc AS [Label], SUM(ct.SoLuong) AS [Count],
+        SELECT LTRIM(RTRIM(t.TenThuoc)) AS [Label], SUM(ct.SoLuong) AS [Count],
                COUNT(DISTINCT d.MaDonThuoc) AS [Amount], CAST(0 AS DECIMAL(9,2)) AS [Rate],
                CAST(0 AS DECIMAL(18,2)) AS ExaminationFee,
                CAST(0 AS DECIMAL(18,2)) AS MedicineFee,
@@ -2134,7 +2282,7 @@ BEGIN
         JOIN dbo.DonThuoc d ON d.MaDonThuoc = ct.MaDonThuoc AND d.DaXoa = 0
         JOIN dbo.Thuoc t ON t.MaThuoc = ct.MaThuoc
         WHERE d.NgayKe >= @TuNgay AND d.NgayKe < DATEADD(DAY, 1, @DenNgay)
-        GROUP BY t.TenThuoc
+        GROUP BY LTRIM(RTRIM(t.TenThuoc))
         ORDER BY [Count] DESC, [Label];
         RETURN;
     END;

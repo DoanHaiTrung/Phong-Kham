@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dialog = document.querySelector("#reportDialog");
     const invoicesBody = document.querySelector("#invoiceRows");
     const metricConfig = {
-        revenue: { label: "Tổng doanh thu", title: "Doanh thu theo ngày", money: true },
+        revenue: { label: "Tổng tiền đã thu", title: "Tiền đã thu theo ngày", money: true },
         paid: { label: "Tổng đã thanh toán", title: "Tiền đã thu theo ngày", money: true },
         encounters: { label: "Tổng lượt khám", title: "Lượt khám theo ngày", money: false },
         prescriptions: { label: "Tổng đơn thuốc", title: "Đơn thuốc theo ngày", money: false }
@@ -104,31 +104,35 @@ document.addEventListener("DOMContentLoaded", async () => {
         printWindow.document.close();
         showToast("Đã tạo bản PDF. Chọn “Lưu dưới dạng PDF” trong hộp thoại In.");
     };
-    const statusIsPaid = (status) => /đã thanh toán|da thanh toan|paid/i.test(status ?? "");
     const selectedDays = () => allDays.filter((day) =>
         (!from.value || day >= from.value) && (!to.value || day <= to.value));
     const effectiveDateRange = () => ({
         from: from.value || allDays[0] || "",
         to: to.value || allDays.at(-1) || ""
     });
-    const selectedInvoices = (day) => (invoicesByDay.get(day) ?? [])
-        .filter((invoice) => type.value !== "paid" || statusIsPaid(invoice.status ?? invoice.Status));
+    const selectedInvoices = (day) => invoicesByDay.get(day) ?? [];
     async function loadInvoicesForDays(startDay, endDay) {
-        const allInvoices = await requestApi("/invoices") ?? [];
-        return allInvoices.filter((invoice) => {
-            const day = dateOf(invoice.createdAt ?? invoice.CreatedAt);
-            return day && day >= startDay && day <= endDay;
-        });
+        if (invoiceStatus.value === "Chưa thanh toán") {
+            const unpaidInvoices = await requestApi(`/invoices?status=${encodeURIComponent(invoiceStatus.value)}`) ?? [];
+            return unpaidInvoices.filter((invoice) => dateOf(invoice.createdAt ?? invoice.CreatedAt) === startDay);
+        }
+
+        const query = new URLSearchParams({ from: startDay, to: endDay });
+        return await requestApi(`/reports/paid-invoices?${query}`) ?? [];
     }
 
     async function loadInvoicesForExport() {
         const range = effectiveDateRange();
-        const allInvoices = await requestApi("/invoices") ?? [];
+        if (invoiceStatus.value === "Đã thanh toán" && range.from && range.to) {
+            const query = new URLSearchParams({ from: range.from, to: range.to });
+            return await requestApi(`/reports/paid-invoices?${query}`) ?? [];
+        }
+
+        const statusQuery = invoiceStatus.value ? `?status=${encodeURIComponent(invoiceStatus.value)}` : "";
+        const allInvoices = await requestApi(`/invoices${statusQuery}`) ?? [];
         return allInvoices.filter((invoice) => {
             const day = dateOf(invoice.createdAt ?? invoice.CreatedAt);
-            const status = invoice.status ?? invoice.Status ?? "";
-            return day && (!range.from || day >= range.from) && (!range.to || day <= range.to)
-                && (!invoiceStatus.value || status === invoiceStatus.value);
+            return day && (!range.from || day >= range.from) && (!range.to || day <= range.to);
         });
     }
 
@@ -624,6 +628,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             `doanh-thu-bacsi-${range.from}-${range.to}`);
     });
     invoiceStatus.addEventListener("change", () => {
+        invoicesByDay.clear();
         if (["revenue", "paid"].includes(type.value)) void refreshReport();
     });
     document.querySelector("#exportReportInvoices").addEventListener("click", async () => {

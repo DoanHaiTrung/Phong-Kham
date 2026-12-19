@@ -256,14 +256,22 @@ public sealed record ClinicPatientRegistrationRequest
     public required string Password { get; init; }
 }
 
-/// <summary>Địa chỉ email dùng để yêu cầu gửi liên kết đặt lại mật khẩu.</summary>
+/// <summary>Địa chỉ email nhận mã xác minh khôi phục mật khẩu.</summary>
 public sealed record ClinicForgotPasswordRequest
 {
     [Required, EmailAddress, MaxLength(150)] public required string Email { get; init; }
 }
 
+/// <summary>Số điện thoại nhận mã xác minh khôi phục mật khẩu qua SMS.</summary>
+public sealed record ClinicForgotPasswordPhoneRequest
+{
+    [Required, Phone, MaxLength(20)] public required string Phone { get; init; }
+}
+
 /// <summary>Kết quả kiểm tra email và tạo yêu cầu đặt lại mật khẩu.</summary>
 public sealed record ClinicForgotPasswordResponse(bool EmailExists, string Message);
+/// <summary>Kết quả gửi mã xác minh đến số điện thoại đã đăng ký.</summary>
+public sealed record ClinicForgotPasswordPhoneResponse(bool PhoneExists, string Message);
 
 /// <summary>Yêu cầu đặt lại mật khẩu dùng token dùng một lần.</summary>
 public sealed record ClinicResetPasswordRequest
@@ -273,10 +281,32 @@ public sealed record ClinicResetPasswordRequest
     public required string NewPassword { get; init; }
 }
 
-/// <summary>Email đang chờ gửi bởi worker nền.</summary>
-public sealed class ClinicEmailNotificationModel
+/// <summary>Payload xác minh mã email/SMS và đặt mật khẩu mới.</summary>
+public sealed record ClinicResetPasswordByCodeRequest
+{
+    [EmailAddress, MaxLength(150)] public string? Email { get; init; }
+    [Phone, MaxLength(20)] public string? Phone { get; init; }
+    [Required, StringLength(6, MinimumLength = 6), RegularExpression("^[0-9]{6}$")] public required string Code { get; init; }
+    [Required, StringLength(16, MinimumLength = 8), RegularExpression(ClinicPasswordPolicy.Pattern, ErrorMessage = ClinicPasswordPolicy.ErrorMessage)]
+    public required string NewPassword { get; init; }
+}
+
+/// <summary>Thông tin email hoặc số điện thoại và mã khôi phục cần xác minh.</summary>
+public sealed record ClinicVerifyPasswordResetCodeRequest
+{
+    [EmailAddress, MaxLength(150)] public string? Email { get; init; }
+    [Phone, MaxLength(20)] public string? Phone { get; init; }
+    [Required, StringLength(6, MinimumLength = 6), RegularExpression("^[0-9]{6}$")] public required string Code { get; init; }
+}
+
+/// <summary>Kết quả xác minh mã SMS trước khi đặt mật khẩu mới.</summary>
+public sealed record ClinicPasswordResetCodeResponse(bool Valid, string Message);
+
+/// <summary>Thông báo đang chờ gửi bởi worker nền.</summary>
+public sealed class ClinicNotificationModel
 {
     public long Id { get; set; }
+    public string Channel { get; set; } = "EMAIL";
     public string Recipient { get; set; } = "";
     public string Subject { get; set; } = "";
     public string Body { get; set; } = "";

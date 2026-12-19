@@ -3,15 +3,21 @@ let doctorView = false;
 let canConfirmAppointments = false;
 let appointmentListPath = "/appointments";
 const appointmentValue = (item, lower, upper) => item[lower] ?? item[upper] ?? "";
+const appointmentDateKey = (value) => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "" : `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
 
 function renderAppointments() {
     const query = document.querySelector("#appointmentSearch").value.trim().toLocaleLowerCase("vi");
     const selectedStatus = document.querySelector("#appointmentStatusFilter").value;
+    const selectedDate = document.querySelector("#appointmentDateFilter").value;
     const filtered = appointmentItems.filter((item) => {
         const status = appointmentValue(item, "status", "Status");
+        const date = appointmentDateKey(appointmentValue(item, "startAt", "StartAt"));
         const text = [appointmentValue(item, "patientCode", "PatientCode"), appointmentValue(item, "patientName", "PatientName"),
             appointmentValue(item, "doctor", "Doctor"), appointmentValue(item, "specialty", "Specialty")].join(" ").toLocaleLowerCase("vi");
-        return (!selectedStatus || status === selectedStatus) && text.includes(query);
+        return (!selectedStatus || status === selectedStatus) && (!selectedDate || date === selectedDate) && text.includes(query);
     });
     const rows = filtered.map((item) => {
         const actions = document.createElement("div");
@@ -46,11 +52,16 @@ function renderAppointments() {
         const detailsButton = document.createElement("button");
         detailsButton.type = "button";
         detailsButton.className = "btn btn-outline btn-sm";
-        detailsButton.textContent = "Xem chi tiết";
-        setActionButtonIcon(detailsButton, "view", "Xem chi tiết");
+        detailsButton.textContent = "Xem lịch & trạng thái";
+        setActionButtonIcon(detailsButton, "view", "Xem lịch hẹn và trạng thái hiện tại");
         detailsButton.addEventListener("click", async () => {
-            try { showAppointmentDetail(await requestApi(`/appointments/${encodeURIComponent(appointmentValue(item, "id", "Id"))}`)); }
-            catch (error) { showToast(error.message); }
+            try {
+                const detail = await requestApi(`/appointments/${encodeURIComponent(appointmentValue(item, "id", "Id"))}`);
+                showAppointmentDetail(detail || item);
+            } catch {
+                // Keep status and appointment details viewable from the already-loaded list.
+                showAppointmentDetail(item);
+            }
         });
         actions.append(detailsButton);
         const row = document.createElement("tr");
@@ -71,11 +82,13 @@ function renderAppointments() {
 function getFilteredAppointments() {
     const query = document.querySelector("#appointmentSearch").value.trim().toLocaleLowerCase("vi");
     const selectedStatus = document.querySelector("#appointmentStatusFilter").value;
+    const selectedDate = document.querySelector("#appointmentDateFilter").value;
     return appointmentItems.filter((item) => {
         const status = appointmentValue(item, "status", "Status");
+        const date = appointmentDateKey(appointmentValue(item, "startAt", "StartAt"));
         const text = [appointmentValue(item, "patientCode", "PatientCode"), appointmentValue(item, "patientName", "PatientName"),
             appointmentValue(item, "doctor", "Doctor"), appointmentValue(item, "specialty", "Specialty")].join(" ").toLocaleLowerCase("vi");
-        return (!selectedStatus || status === selectedStatus) && text.includes(query);
+        return (!selectedStatus || status === selectedStatus) && (!selectedDate || date === selectedDate) && text.includes(query);
     });
 }
 
@@ -84,7 +97,7 @@ async function handleReceptionConfirmation(item, button) {
     if (!id) return;
     button.disabled = true;
     try {
-        await requestApi(`/letan/lich-hen/${encodeURIComponent(id)}/xac-nhan`, { method: "POST" });
+        await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/xac-nhan`, { method: "POST" });
         showToast("Đã xác nhận tiếp nhận lịch hẹn.");
         appointmentItems = await requestApi(appointmentListPath);
         fillAppointmentStatuses();
@@ -101,7 +114,7 @@ async function handleReceptionRejection(item, button) {
     if (!id) return;
     button.disabled = true;
     try {
-        await requestApi(`/letan/lich-hen/${encodeURIComponent(id)}/tu-choi`, { method: "POST" });
+        await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/tu-choi`, { method: "POST" });
         showToast("Đã từ chối lịch hẹn.");
         appointmentItems = await requestApi(appointmentListPath);
         fillAppointmentStatuses();
@@ -149,9 +162,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const appointmentPermission = Array.isArray(permissions)
         ? permissions.find((item) => (item.feature ?? item.Feature) === "Lịch hẹn")
         : null;
-    const accountCanCreate = appointmentPermission?.canCreate ?? appointmentPermission?.CanCreate ?? permissions == null;
     const accountCanEdit = appointmentPermission?.canEdit ?? appointmentPermission?.CanEdit ?? permissions == null;
-    const canManageAppointments = currentRole === "Admin" && accountCanCreate && !mine;
+    // The API grants Admin full access unconditionally; mirror that rule instead of hiding controls
+    // when an older account snapshot is missing its per-feature permission row.
+    const canManageAppointments = currentRole === "Admin" && !mine;
     canConfirmAppointments = !mine && (currentRole === "Admin" || (currentRole === "Lễ tân" && accountCanEdit));
     const appointmentCreateButton = document.querySelector("#appointmentCreateButton");
     appointmentCreateButton.hidden = !canManageAppointments;
@@ -172,6 +186,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     document.querySelector("#appointmentSearch").addEventListener("input", renderAppointments);
     document.querySelector("#appointmentStatusFilter").addEventListener("change", renderAppointments);
+    document.querySelector("#appointmentDateFilter").addEventListener("change", renderAppointments);
     const bookingModal = document.querySelector("#createAppointmentModal");
     const bookingForm = document.querySelector("#createAppointmentForm");
     if (canManageAppointments) appointmentCreateButton.addEventListener("click", () => {
@@ -192,7 +207,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const values = new FormData(bookingForm);
         submitButton.disabled = true;
         try {
-            await requestApi("/letan/lich-hen", {
+            await requestApi("/le-tan/lich-hen", {
                 method: "POST",
                 body: JSON.stringify({
                     patientId: String(values.get("patientId")).trim(),
@@ -218,7 +233,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
         appointmentListPath = mine && patientId
             ? `/appointments?patientId=${encodeURIComponent(patientId)}`
-            : doctorView ? "/bacsi/lich-hen" : "/appointments";
+            : doctorView ? "/bac-si/lich-hen" : "/appointments";
         appointmentItems = await requestApi(appointmentListPath);
         fillAppointmentStatuses();
         renderAppointments();

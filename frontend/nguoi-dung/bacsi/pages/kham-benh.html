@@ -50,6 +50,7 @@
                 
                 <section class="panel">
                     <div class="toolbar">
+                        <button class="button button-primary" id="newEncounterButton" type="button" hidden>Thêm lượt khám</button>
                         <input class="search" id="encounterSearch" type="search" placeholder="Tìm bệnh nhân, bác sĩ, chẩn đoán...">
                         <select id="encounterStatus" aria-label="Lọc trạng thái">
                             <option value="">Tất cả trạng thái</option>
@@ -66,6 +67,27 @@
         <button class="btn btn-icon btn-secondary dialog-close" type="button" aria-label="Đóng" title="Đóng">×</button>
         <h2 id="encounterDialogTitle">Chi tiết lần khám</h2>
         <div class="detail-grid" id="encounterDetails"></div>
+    </dialog>
+    <dialog id="adminEncounterDialog" class="detail-dialog encounter-create-dialog" aria-labelledby="adminEncounterTitle">
+        <button class="btn btn-icon btn-secondary dialog-close" type="button" data-close-admin-encounter aria-label="Đóng" title="Đóng">×</button>
+        <h2 id="adminEncounterTitle">Thêm lượt khám</h2>
+        <form id="adminEncounterForm" class="encounter-create-form">
+            <label><span>Mã bệnh nhân</span><input name="patientId" required maxlength="30" placeholder="Ví dụ: BN000001"></label>
+            <label><span>Bác sĩ</span><input name="doctor" required maxlength="150"></label>
+            <label><span>Triệu chứng</span><textarea name="symptoms" rows="3"></textarea></label>
+            <label><span>Chẩn đoán</span><textarea name="diagnosis" rows="3"></textarea></label>
+            <div class="encounter-confirm-fields">
+                <label><span>Mạch (lần/phút)</span><input name="pulse" type="number" min="0" max="250" step="1"></label>
+                <label><span>Huyết áp</span><input name="bloodPressure" maxlength="30" placeholder="Ví dụ: 120/80"></label>
+                <label><span>Nhiệt độ (°C)</span><input name="temperature" type="number" min="30" max="45" step="0.1"></label>
+                <label><span>Trạng thái</span><select name="status" required><option>Đang khám</option><option>Hoàn thành</option><option>Đã hủy</option></select></label>
+            </div>
+            <label><span>Lời dặn</span><textarea name="advice" rows="3"></textarea></label>
+            <div class="actions encounter-confirm-actions">
+                <button class="button button-secondary" type="button" data-cancel-admin-encounter>Hủy</button>
+                <button class="button button-primary" type="submit">Lưu lượt khám</button>
+            </div>
+        </form>
     </dialog>
     <dialog id="confirmEncounterDialog" class="detail-dialog encounter-confirm-dialog" aria-labelledby="confirmEncounterTitle">
         <button class="btn btn-icon btn-secondary dialog-close encounter-confirm-close" type="button" data-close-confirm aria-label="Đóng" title="Đóng">×</button>
@@ -109,8 +131,9 @@
         </form>
     </dialog>
     <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
-    <script src="../../dungchung/common.js?v=20261217-client-xlsx"></script>
-    <script src="../js/kham-benh.js?v=20261217-existing-record-prescription-flow"></script>
+    <script src="../../dungchung/api-config.js?v=20261219-gateway"></script>
+    <script src="../../dungchung/common.js?v=20261219-gateway"></script>
+    <script src="../js/kham-benh.js?v=20261217-admin-encounter-crud"></script>
 </body>
 </html>
 

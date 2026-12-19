@@ -36,8 +36,8 @@ public sealed class ClinicBusiness : IClinicBusiness
         _cache = cache;
     }
 
-    public List<ClinicAppointmentModel> GetAppointments(string? patientId = null, DateTime? from = null, DateTime? to = null, string? doctor = null)
-        => _repository.GetAppointments(patientId, from, to, doctor);
+    public List<ClinicAppointmentModel> GetAppointments(string? patientId = null, string? doctor = null)
+        => _repository.GetAppointments(patientId, doctor);
     public ClinicAppointmentModel? GetAppointment(string id) => _repository.GetAppointment(id);
     public ClinicPagedResponse<ClinicPatientModel> GetPatients(int page, int pageSize) => _repository.GetPatients(page, pageSize);
     public ClinicPatientModel? GetPatient(string id) => _repository.GetPatient(id);
@@ -217,10 +217,66 @@ public sealed class ClinicBusiness : IClinicBusiness
 
     public bool RequestPasswordReset(string email)
     {
-        var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var tokenHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
-        var resetUrl = _configuration["Notifications:PasswordResetUrl"] ?? "http://localhost:5500/nguoi-dung/dungchung/reset-password.html";
-        return _repository.QueuePasswordReset(email.Trim(), tokenHash, token, DateTime.UtcNow.AddMinutes(30), resetUrl);
+        var normalizedEmail = email.Trim();
+        var code = CreatePasswordResetCode();
+        var codeHash = HashPasswordResetCode(normalizedEmail.ToUpperInvariant(), code);
+        return _repository.QueuePasswordReset(normalizedEmail, codeHash, code, DateTime.UtcNow.AddMinutes(5));
+    }
+
+    public bool RequestPasswordResetByPhone(string phone)
+    {
+        var normalizedPhone = phone.Trim();
+        var code = CreatePasswordResetCode();
+        var codeHash = HashPasswordResetCode(normalizedPhone, code);
+        return _repository.QueuePasswordResetByPhone(normalizedPhone, codeHash, code, DateTime.UtcNow.AddMinutes(5));
+    }
+
+    public bool ResetPasswordByCode(ClinicResetPasswordByCodeRequest request)
+    {
+        if (!ClinicPasswordPolicy.IsValid(request.NewPassword))
+            throw new ArgumentException(ClinicPasswordPolicy.ErrorMessage, nameof(request));
+
+        var (email, phone, identity) = NormalizePasswordResetContact(request.Email, request.Phone);
+        var codeHash = HashPasswordResetCode(identity, request.Code);
+        return _repository.ResetPasswordByCode(email, phone, codeHash, HashPassword(request.NewPassword));
+    }
+
+    public bool VerifyPasswordResetCode(ClinicVerifyPasswordResetCodeRequest request)
+    {
+        var (email, phone, identity) = NormalizePasswordResetContact(request.Email, request.Phone);
+        var codeHash = HashPasswordResetCode(identity, request.Code);
+        return _repository.IsPasswordResetCodeValid(email, phone, codeHash);
+    }
+
+    private static (string? Email, string? Phone, string Identity) NormalizePasswordResetContact(string? email, string? phone)
+    {
+        var hasEmail = !string.IsNullOrWhiteSpace(email);
+        var hasPhone = !string.IsNullOrWhiteSpace(phone);
+        if (hasEmail == hasPhone)
+            throw new ArgumentException("Cần cung cấp chính xác một email hoặc số điện thoại để khôi phục mật khẩu.");
+
+        if (hasEmail)
+        {
+            var normalizedEmail = email!.Trim();
+            return (normalizedEmail, null, normalizedEmail.ToUpperInvariant());
+        }
+
+        var normalizedPhone = phone!.Trim();
+        return (null, normalizedPhone, normalizedPhone);
+    }
+
+    private static string CreatePasswordResetCode()
+        => RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
+
+    private string HashPasswordResetCode(string identity, string code)
+    {
+        var secret = _configuration["Security:PasswordResetOtpKey"] ?? _configuration["Jwt:Secret"];
+        if (string.IsNullOrWhiteSpace(secret) || Encoding.UTF8.GetByteCount(secret) < 32)
+            throw new InvalidOperationException("Cần cấu hình Security:PasswordResetOtpKey hoặc Jwt:Secret tối thiểu 32 byte để xác thực mã khôi phục.");
+
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+        var message = Encoding.UTF8.GetBytes($"{identity}:{code}");
+        return Convert.ToHexString(hmac.ComputeHash(message));
     }
 
     public bool ResetPassword(ClinicResetPasswordRequest request)
@@ -250,7 +306,7 @@ public sealed class ClinicBusiness : IClinicBusiness
         return _repository.UpdatePasswordHash(account.AccountId, HashPassword(newPassword));
     }
 
-    public List<ClinicEmailNotificationModel> GetPendingNotifications() => _repository.GetPendingNotifications();
+    public List<ClinicNotificationModel> GetPendingNotifications() => _repository.GetPendingNotifications();
     public bool MarkNotificationSent(long id, bool sent) => _repository.MarkNotificationSent(id, sent);
     public bool DispatchDueReminders() => _repository.DispatchDueReminders();
 

@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = window.MEDCARE_API_BASE;
 
 function exportExcelFile(headers, rows, filename, sheetName = "Báo cáo") {
     const xmlEscape = (value) => String(value ?? "")
@@ -173,8 +173,8 @@ const roleRoutes = {
         pharmacy: rolePagePath("duocsi", "nha-thuoc.html")
     },
     "Bệnh nhân": {
-        dashboard: rolePagePath("benhnhan", "cong-benh-nhan.html"),
-        appointments: rolePagePath("benhnhan", "cong-benh-nhan.html")
+        dashboard: rolePagePath("benhnhan", "ho-so-suc-khoe.html"),
+        appointments: `${rolePagePath("benhnhan", "ho-so-suc-khoe.html")}#appointments`
     }
 };
 
@@ -207,6 +207,20 @@ function initializeUserShell() {
 }
 
 initializeUserShell();
+
+/** Tải hồ sơ phiên hiện tại và đồng bộ cache trước khi giao diện áp dụng quyền theo vai trò. */
+async function loadCurrentSession() {
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch { cached = null; }
+    if (!localStorage.getItem("token")) return cached;
+    try {
+        const session = await requestApi("/account/me");
+        localStorage.setItem("currentUser", JSON.stringify(session));
+        return session;
+    } catch {
+        return cached;
+    }
+}
 
 document.addEventListener("DOMContentLoaded", setupAccountMenu);
 
@@ -464,7 +478,78 @@ function openAccountDialog() {
 
 const inFlightApiGetRequests = new Map();
 
+function translateApiPath(path) {
+    const [pathname, query = ""] = String(path || "").split("?");
+    const routes = [
+        ["/account/me", "/taikhoan/toi"],
+        ["/account/profile", "/taikhoan/hoso"],
+        ["/account/avatar", "/taikhoan/anhdaidien"],
+        ["/account/password", "/taikhoan/matkhau"],
+        ["/permissions/accounts", "/quyen/taikhoan/getall"],
+        ["/permissions", "/quyen"],
+        ["/accounts", "/taikhoan"],
+        ["/audit-logs", "/nhatky/getall"],
+        ["/reports/daily-summary", "/baocao/tongquanngay"],
+        ["/reports/paid-invoices", "/baocao/hoadondathanhtoan"],
+        ["/reports/revenue-by-doctor", "/baocao/doanhthutheobacsi"],
+        ["/reports/analysis", "/baocao/phantich"],
+        ["/reports", "/baocao"],
+        ["/drugs/count", "/thuoc/count"],
+        ["/prescriptions/count", "/donthuoc/count"],
+        ["/patients", "/benhnhan/getall"],
+        ["/appointments", "/lichhen/getall"],
+        ["/encounters", "/lankham/getall"],
+        ["/prescriptions", "/donthuoc/getall"],
+        ["/invoices/page", "/hoadon/phantrang"],
+        ["/invoices", "/hoadon/getall"],
+        ["/drugs", "/thuoc/getall"],
+        ["/portal/profile", "/benhnhan/hoso"],
+        ["/portal/appointments", "/benhnhan/lichhen/getall"],
+        ["/portal/encounters", "/benhnhan/lankham/getall"],
+        ["/portal/prescriptions", "/benhnhan/donthuoc/getall"],
+        ["/portal/invoices", "/benhnhan/hoadon/getall"],
+        ["/portal", "/benhnhan"],
+        ["/bac-si/lan-kham", "/bacsi/lankham/getall"],
+        ["/bac-si/lich-hen", "/bacsi/lichhen/getall"],
+        ["/bac-si/benh-nhan", "/bacsi/benhnhan"],
+        ["/bac-si/can-lam-sang", "/bacsi/canlamsang"],
+        ["/bac-si/thuoc", "/bacsi/thuoc/getall"],
+        ["/le-tan/lich-hen", "/letan/lichhen"],
+        ["/le-tan/benh-nhan", "/letan/benhnhan"],
+        ["/duoc-si/kho/giao-dich", "/duocsi/kho/giaodich"],
+        ["/duoc-si/thuoc", "/duocsi/thuoc"]
+    ];
+    const exactCollectionRoutes = new Set([
+        "/permissions/accounts", "/audit-logs", "/patients", "/appointments", "/encounters",
+        "/prescriptions", "/invoices", "/drugs", "/portal/appointments", "/portal/encounters",
+        "/portal/prescriptions", "/portal/invoices", "/bac-si/lan-kham", "/bac-si/lich-hen",
+        "/bac-si/thuoc"
+    ]);
+    const match = routes.find(([from]) => exactCollectionRoutes.has(from)
+        ? pathname === from
+        : pathname === from || pathname.startsWith(`${from}/`));
+    const detailCollectionRoutes = [
+        ["/patients", "/benhnhan"], ["/appointments", "/lichhen"], ["/encounters", "/lankham"],
+        ["/prescriptions", "/donthuoc"], ["/invoices", "/hoadon"], ["/drugs", "/thuoc"],
+        ["/portal/appointments", "/benhnhan/lichhen"], ["/portal/encounters", "/benhnhan/lankham"],
+        ["/portal/prescriptions", "/benhnhan/donthuoc"], ["/portal/invoices", "/benhnhan/hoadon"],
+        ["/bac-si/lan-kham", "/bacsi/lankham"], ["/bac-si/lich-hen", "/bacsi/lichhen"]
+    ];
+    const detailMatch = detailCollectionRoutes.find(([from]) => pathname.startsWith(`${from}/`));
+    const translated = match
+        ? match[1] + pathname.slice(match[0].length)
+        : detailMatch
+            ? detailMatch[1] + pathname.slice(detailMatch[0].length)
+            : pathname;
+    const localized = translated
+        .replace(/\/payment$/, "/thanhtoan")
+        .replace(/\/xac-nhan$/, "/xacnhan")
+        .replace(/\/tu-choi$/, "/tuchoi");
+    return query ? `${localized}?${query}` : localized;
+}
+
 async function requestApi(path, options = {}) {
+    path = translateApiPath(path);
     const method = String(options.method ?? "GET").toUpperCase();
     const canDeduplicate = method === "GET"
         && options.signal == null
@@ -676,7 +761,7 @@ function showApiError(error) {
         const code = errorPanel.querySelector("code");
         if (title) title.textContent = "Không kết nối được API";
         if (description) description.textContent = "Hãy chạy API trong terminal rồi tải lại trang.";
-        if (code) code.textContent = "Không thể kết nối tới http://localhost:5000/api.";
+        if (code) code.textContent = `Không thể kết nối tới ${API_BASE}.`;
         return;
     }
     errorPanel.querySelector("code").textContent = error.message;

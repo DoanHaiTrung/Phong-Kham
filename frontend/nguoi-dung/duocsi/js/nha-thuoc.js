@@ -4,6 +4,7 @@ let activeMovementType = "NHAP";
 let activePharmacyView = "stock";
 
 document.addEventListener("DOMContentLoaded", async () => {
+    try { await loadCurrentSession(); } catch { /* Keep cached role data if the session endpoint is unavailable. */ }
     mountPage("Nhà thuốc & kho thuốc", "pharmacy");
     const canManage = ["Admin", "Dược sĩ"].includes(getPharmacyRole());
     document.querySelectorAll("#newDrugButton, #stockInButton, #stockOutButton").forEach((button) => { button.hidden = !canManage; });
@@ -181,7 +182,7 @@ function setupDialogs() {
         stockMessage.textContent = "Đang lưu giao dịch kho…";
         stockMessage.classList.remove("error");
         try {
-            await requestApi("/duocsi/kho/giao-dich", {
+            await requestApi("/duoc-si/kho/giao-dich", {
                 method: "POST",
                 body: JSON.stringify({ drugId: drugSelect.value, type: activeMovementType, quantity: Number(stockForm.elements.quantity.value), reason })
             });
@@ -213,8 +214,8 @@ function setupDialogs() {
         editorMessage.textContent = "Đang lưu thuốc…";
         editorMessage.classList.remove("error");
         try {
-            if (editingDrug) await requestApi(`/duocsi/thuoc/${encodeURIComponent(editingDrug.id)}`, { method: "PUT", body: JSON.stringify(payload) });
-            else await requestApi("/duocsi/thuoc", { method: "POST", body: JSON.stringify(payload) });
+            if (editingDrug) await requestApi(`/duoc-si/thuoc/${encodeURIComponent(editingDrug.id)}`, { method: "PUT", body: JSON.stringify(payload) });
+            else await requestApi("/duoc-si/thuoc", { method: "POST", body: JSON.stringify(payload) });
             editorDialog.close();
             showToast(editingDrug ? "Đã cập nhật thông tin thuốc." : "Đã thêm thuốc vào danh mục.");
             await loadDrugs();

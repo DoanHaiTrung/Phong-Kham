@@ -6,7 +6,7 @@ namespace PhongKham.DAL;
 
 public interface IClinicRepository
 {
-    List<ClinicAppointmentModel> GetAppointments(string? patientId = null, DateTime? from = null, DateTime? to = null, string? doctor = null);
+    List<ClinicAppointmentModel> GetAppointments(string? patientId = null, string? doctor = null);
     ClinicAppointmentModel? GetAppointment(string id);
     ClinicPagedResponse<ClinicPatientModel> GetPatients(int page, int pageSize);
     ClinicPatientModel? GetPatient(string id);
@@ -38,9 +38,12 @@ public interface IClinicRepository
     bool UpdateUserAvatar(string accountId, string avatarDataUrl);
     bool UpdatePasswordHash(string accountId, string passwordHash);
     bool RegisterPatient(ClinicPatientRegistrationRequest request, string passwordHash);
-    bool QueuePasswordReset(string email, string tokenHash, string token, DateTime expiresAt, string resetUrl);
+    bool QueuePasswordReset(string email, string codeHash, string code, DateTime expiresAt);
+    bool QueuePasswordResetByPhone(string phone, string codeHash, string code, DateTime expiresAt);
     bool ResetPassword(string tokenHash, string passwordHash);
-    List<ClinicEmailNotificationModel> GetPendingNotifications();
+    bool IsPasswordResetCodeValid(string? email, string? phone, string codeHash);
+    bool ResetPasswordByCode(string? email, string? phone, string codeHash, string passwordHash);
+    List<ClinicNotificationModel> GetPendingNotifications();
     bool MarkNotificationSent(long id, bool sent);
     bool DispatchDueReminders();
     List<ClinicAccountModel> GetPermissionAccounts();

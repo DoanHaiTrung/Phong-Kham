@@ -1,6 +1,12 @@
 let encounters = [];
 let confirmingEncounter = null;
 let confirmedAppointments = [];
+let editingAdminEncounter = null;
+
+function getCurrentRole() {
+    try { return JSON.parse(localStorage.getItem("currentUser") || "null")?.role ?? ""; }
+    catch { return ""; }
+}
 
 const value = (item, ...keys) =>
     keys.map((key) => item?.[key]).find((entry) => entry !== undefined && entry !== null) ?? "";
@@ -79,6 +85,21 @@ function renderEncounters() {
             detailsButton.addEventListener("click", () => showEncounter(item));
             actions.append(detailsButton);
 
+            if (getCurrentRole() === "Admin") {
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.className = "button button-light button-small";
+                editButton.textContent = "Sửa";
+                editButton.addEventListener("click", () => void openAdminEncounterForm(item).catch((error) => showToast(error.message)));
+
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "button button-danger button-small";
+                deleteButton.textContent = "Xóa";
+                deleteButton.addEventListener("click", () => deleteEncounter(item, deleteButton));
+                actions.append(editButton, deleteButton);
+            }
+
             const cell = document.createElement("td");
             cell.append(actions);
             row.append(cell);
@@ -130,6 +151,13 @@ function renderConfirmedAppointments() {
 async function openConfirmedAppointment(appointment, button) {
     button.disabled = true;
     try {
+        const appointmentId = String(value(appointment, "id", "Id"));
+        const existing = encounters.find((item) => String(value(item, "appointmentId", "AppointmentId")) === appointmentId);
+        if (existing) {
+            if (canConfirmEncounter(existing)) await confirmEncounter(existing);
+            else await showEncounter(existing);
+            return;
+        }
         await requestApi("/encounters", {
             method: "POST",
             body: JSON.stringify({
@@ -140,7 +168,7 @@ async function openConfirmedAppointment(appointment, button) {
         });
         await loadEncounters();
         renderConfirmedAppointments();
-        const created = encounters.find((item) => String(value(item, "appointmentId", "AppointmentId")) === String(value(appointment, "id", "Id")));
+        const created = encounters.find((item) => String(value(item, "appointmentId", "AppointmentId")) === appointmentId);
         if (created) await confirmEncounter(created);
     } catch (error) {
         showToast(error.message);
@@ -161,6 +189,91 @@ async function loadEncounters() {
 
 async function getEncounter(item) {
     return requestApi(`/encounters/${encodeURIComponent(value(item, "id", "Id"))}`);
+}
+
+async function openAdminEncounterForm(item = null) {
+    if (getCurrentRole() !== "Admin") return;
+    const form = document.querySelector("#adminEncounterForm");
+    const dialog = document.querySelector("#adminEncounterDialog");
+    editingAdminEncounter = item ? await getEncounter(item) : null;
+    form.reset();
+    const data = editingAdminEncounter;
+    document.querySelector("#adminEncounterTitle").textContent = data ? "Sửa lượt khám" : "Thêm lượt khám";
+    form.elements.patientId.value = value(data, "patientCode", "PatientCode");
+    form.elements.patientId.disabled = Boolean(data);
+    form.elements.doctor.value = value(data, "doctor", "Doctor");
+    form.elements.symptoms.value = value(data, "symptoms", "Symptoms");
+    form.elements.diagnosis.value = value(data, "diagnosis", "Diagnosis");
+    form.elements.pulse.value = value(data, "pulse", "Pulse");
+    form.elements.bloodPressure.value = value(data, "bloodPressure", "BloodPressure");
+    form.elements.temperature.value = value(data, "temperature", "Temperature");
+    const status = value(data, "status", "Status") || "Đang khám";
+    if (![...form.elements.status.options].some((option) => option.value === status))
+        form.elements.status.add(new Option(status, status));
+    form.elements.status.value = status;
+    form.elements.advice.value = value(data, "advice", "Advice");
+    if (!data) {
+        try {
+            const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+            form.elements.doctor.value = user?.displayName || user?.username || "";
+        } catch { form.elements.doctor.value = ""; }
+    }
+    dialog.showModal();
+}
+
+async function saveAdminEncounter(event) {
+    event.preventDefault();
+    if (getCurrentRole() !== "Admin") return;
+    const form = event.currentTarget;
+    const button = form.querySelector('[type="submit"]');
+    const fields = new FormData(form);
+    const pulse = fields.get("pulse");
+    const temperature = fields.get("temperature");
+    const request = {
+        patientId: fields.get("patientId"),
+        doctor: fields.get("doctor"),
+        symptoms: fields.get("symptoms"),
+        diagnosis: fields.get("diagnosis"),
+        pulse: pulse === "" ? null : Number(pulse),
+        bloodPressure: fields.get("bloodPressure"),
+        temperature: temperature === "" ? null : Number(temperature),
+        advice: fields.get("advice"),
+        status: fields.get("status")
+    };
+    button.disabled = true;
+    try {
+        if (editingAdminEncounter) {
+            await requestApi(`/bac-si/lan-kham/${encodeURIComponent(value(editingAdminEncounter, "id", "Id"))}`, {
+                method: "PUT", body: JSON.stringify(request)
+            });
+        } else {
+            await requestApi("/bac-si/lan-kham", { method: "POST", body: JSON.stringify(request) });
+        }
+        document.querySelector("#adminEncounterDialog").close();
+        editingAdminEncounter = null;
+        showToast("Đã lưu lượt khám.");
+        await loadEncounters();
+    } catch (error) {
+        showToast(error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function deleteEncounter(item, button) {
+    if (getCurrentRole() !== "Admin") return;
+    const id = value(item, "id", "Id");
+    if (!window.confirm(`Bạn có chắc muốn xóa lượt khám ${businessCode("LK", id, value(item, "code", "Code"))}?`)) return;
+    button.disabled = true;
+    try {
+        await requestApi(`/bac-si/lan-kham/${encodeURIComponent(id)}`, { method: "DELETE" });
+        showToast("Đã xóa lượt khám.");
+        await loadEncounters();
+    } catch (error) {
+        showToast(error.message);
+    } finally {
+        if (button.isConnected) button.disabled = false;
+    }
 }
 
 async function renderEncounterDetails(data) {
@@ -348,10 +461,19 @@ async function saveEncounterConfirmation(event) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+    try { await loadCurrentSession(); } catch { /* Keep the cached session when the API is unavailable. */ }
     mountPage("Hồ sơ khám bệnh", "encounters");
     document.querySelector("#encounterSearch").addEventListener("input", renderEncounters);
     document.querySelector("#encounterStatus").addEventListener("change", renderEncounters);
     document.querySelector(".dialog-close").addEventListener("click", () => document.querySelector("#encounterDialog").close());
+    const adminEncounterDialog = document.querySelector("#adminEncounterDialog");
+    const newEncounterButton = document.querySelector("#newEncounterButton");
+    newEncounterButton.hidden = getCurrentRole() !== "Admin";
+    newEncounterButton.addEventListener("click", () => void openAdminEncounterForm());
+    document.querySelector("#adminEncounterForm").addEventListener("submit", saveAdminEncounter);
+    document.querySelector("[data-close-admin-encounter]").addEventListener("click", () => adminEncounterDialog.close());
+    document.querySelector("[data-cancel-admin-encounter]").addEventListener("click", () => adminEncounterDialog.close());
+    adminEncounterDialog.addEventListener("close", () => { editingAdminEncounter = null; });
     const confirmDialog = document.querySelector("#confirmEncounterDialog");
     document.querySelector("[data-close-confirm]").addEventListener("click", () => confirmDialog.close());
     document.querySelector("[data-cancel-confirm]").addEventListener("click", () => confirmDialog.close());

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Lịch hẹn</title>
     <link rel="stylesheet" href="../../dungchung/common.css">
-    <link rel="stylesheet" href="../css/lich-hen.css?v=20261217-booking-fields">
+    <link rel="stylesheet" href="../css/lich-hen.css?v=20261218-one-day-filter">
     <link rel="stylesheet" href="../../dungchung/glass-theme.css">
 </head>
 <body class="appointments-page">
@@ -54,6 +54,7 @@
                 <div class="toolbar">
                     <input class="search" id="appointmentSearch" placeholder="⌕  Tìm kiếm lịch hẹn">
                     <select id="appointmentStatusFilter" class="select filter-select" aria-label="Lọc trạng thái lịch hẹn"><option value="">Tất cả trạng thái</option></select>
+                    <label class="appointment-date-filter" for="appointmentDateFilter"><span>Ngày</span><input id="appointmentDateFilter" type="date" aria-label="Lọc lịch hẹn theo một ngày"></label>
                     <button class="btn btn-export" id="exportAppointmentsButton" type="button">Xuất Excel</button>
                     <button class="btn btn-primary" id="appointmentCreateButton" hidden>＋ Đặt lịch mới</button>
                 </div>
@@ -91,8 +92,9 @@
     <template id="toastTemplate">
         <div class="toast">✓ <span class="toast-message"></span></div>
     </template>
-    <script src="../../dungchung/common.js?v=20261217-client-xlsx"></script>
-    <script src="../js/lich-hen.js?v=20261217-reception-accept-reject"></script>
+    <script src="../../dungchung/api-config.js?v=20261219-gateway"></script>
+    <script src="../../dungchung/common.js?v=20261219-gateway"></script>
+    <script src="../js/lich-hen.js?v=20261218-one-day-filter"></script>
 </body>
 </html>
 

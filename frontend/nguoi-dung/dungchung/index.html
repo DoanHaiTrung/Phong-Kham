@@ -73,15 +73,38 @@
                 </section>
                 <section class="auth-panel hidden" data-auth-panel="forgot">
                     <h2>Khôi phục mật khẩu</h2>
-                    <p class="muted">Nhập email đã đăng ký. Liên kết đặt lại chỉ dùng được trong 30 phút.</p>
-                    <form id="forgotForm"><label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label><button class="btn login-submit" type="submit">Gửi liên kết đặt lại</button></form>
+                    <p class="muted">Nhận mã xác minh qua email hoặc SMS. Mã có hiệu lực trong 5 phút.</p>
+                    <form id="forgotForm">
+                        <label class="field"><span>Nhận mã qua</span><select name="method" id="forgotMethod"><option value="email">Email</option><option value="phone">Số điện thoại (SMS)</option></select></label>
+                        <label class="field" id="forgotEmailField"><span>Email đã đăng ký</span><input name="email" type="email" autocomplete="email" required></label>
+                        <label class="field hidden" id="forgotPhoneField"><span>Số điện thoại đã đăng ký</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Ví dụ: 0901234567" disabled></label>
+                        <button class="btn login-submit" type="submit">Gửi mã xác minh</button>
+                    </form>
+                    <form id="resetCodeForm" class="hidden">
+                        <p class="muted" id="resetCodeHint"></p>
+                        <input name="email" type="hidden">
+                        <input name="phone" type="hidden">
+                        <label class="field"><span>Mã xác minh 6 số</span><input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="Nhập mã nhận qua email hoặc SMS" required></label>
+                        <button class="btn login-submit" type="submit">Xác thực mã</button>
+                    </form>
+                    <form id="newPasswordForm" class="hidden">
+                        <p class="muted" id="newPasswordHint">Mã xác minh hợp lệ. Hãy tạo mật khẩu mới.</p>
+                        <input name="email" type="hidden">
+                        <input name="phone" type="hidden">
+                        <input name="code" type="hidden">
+                        <label class="field"><span>Mật khẩu mới (8–16 ký tự, hoa/thường, số và ký tự đặc biệt)</span><input name="newPassword" type="password" minlength="8" maxlength="16" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,16}" autocomplete="new-password" required></label>
+                        <label class="field"><span>Nhập lại mật khẩu mới</span><input name="confirmPassword" type="password" minlength="8" maxlength="16" autocomplete="new-password" required></label>
+                        <button class="btn login-submit" type="submit">Cập nhật mật khẩu mới</button>
+                    </form>
+                    <p class="auth-switch hidden" id="resetCodeBackWrap"><button type="button" id="resetCodeBack">← Đổi email / số điện thoại hoặc gửi mã khác</button></p>
                     <p class="auth-switch"><button type="button" data-auth-tab="login">← Quay lại đăng nhập</button></p>
                 </section>
                 <p class="auth-message" id="authMessage" role="status"></p>
             </div>
         </section>
     </main>
-    <script src="auth.js?v=20261217-dashboard-landing"></script>
+    <script src="api-config.js?v=20261219-gateway"></script>
+    <script src="auth.js?v=20261219-email-sms-otp"></script>
 </body>
 </html>
 
