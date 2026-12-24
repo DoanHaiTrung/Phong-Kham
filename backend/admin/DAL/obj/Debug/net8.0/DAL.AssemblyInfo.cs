@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PhongKham.DAL")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5052c1fe498b2fc1abe5efbc030cc80d332284c8")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+26e6161d8459dc335ca0d007e4144f7d57c9d5be")]
 [assembly: System.Reflection.AssemblyProductAttribute("PhongKham.DAL")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PhongKham.DAL")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

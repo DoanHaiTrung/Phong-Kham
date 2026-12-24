@@ -2,7 +2,7 @@
   {
     "Name": "BenhNhan API",
     "Projects": [
-      { "Path": "api\\BenhNhan.csproj", "Action": "Start", "DebugTarget": "API" }
+      { "Path": "BenhNhan\\BenhNhan.csproj", "Action": "Start", "DebugTarget": "API" }
     ]
   }
 ]

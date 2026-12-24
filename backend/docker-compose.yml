@@ -59,7 +59,7 @@ services:
     profiles: ["phongkham", "full-stack"]
     build:
       context: ..
-      dockerfile: backend/phongkham/api/Dockerfile
+      dockerfile: backend/phongkham/PhongKham/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
@@ -85,7 +85,7 @@ services:
     profiles: ["admin", "full-stack"]
     build:
       context: ..
-      dockerfile: backend/admin/api/Dockerfile
+      dockerfile: backend/admin/Admin/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
@@ -104,7 +104,7 @@ services:
     profiles: ["benhnhan", "full-stack"]
     build:
       context: ..
-      dockerfile: backend/benhnhan/api/Dockerfile
+      dockerfile: backend/benhnhan/BenhNhan/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
@@ -130,7 +130,7 @@ services:
     profiles: ["gateway", "full-stack"]
     build:
       context: ..
-      dockerfile: backend/Gateway/Dockerfile
+      dockerfile: backend/Gateway/Gateway/Dockerfile
     environment:
       ASPNETCORE_URLS: http://+:8080
       Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
