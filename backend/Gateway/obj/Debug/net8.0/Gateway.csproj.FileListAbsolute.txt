@@ -114,3 +114,4 @@ D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Gateway\obj\Debug\net8.0\Gateway.pdb
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Gateway\obj\Debug\net8.0\Gateway.genruntimeconfig.cache
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Gateway\obj\Debug\net8.0\ref\Gateway.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Gateway\obj\Debug\net8.0\Gateway.sourcelink.json

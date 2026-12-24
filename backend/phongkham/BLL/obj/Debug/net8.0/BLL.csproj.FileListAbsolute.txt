@@ -15,3 +15,4 @@ D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\phongkham\BLL\obj\Debug\net8.0\refint\PhongKham.BLL.dll
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\phongkham\BLL\obj\Debug\net8.0\PhongKham.BLL.pdb
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\phongkham\BLL\obj\Debug\net8.0\ref\PhongKham.BLL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\phongkham\BLL\obj\Debug\net8.0\BLL.sourcelink.json

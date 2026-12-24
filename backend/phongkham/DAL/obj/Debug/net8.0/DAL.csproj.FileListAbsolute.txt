@@ -13,3 +13,4 @@ D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\phongkham\DAL\obj\Debug\net8.0\refint\PhongKham.DAL.dll
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\phongkham\DAL\obj\Debug\net8.0\PhongKham.DAL.pdb
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\phongkham\DAL\obj\Debug\net8.0\ref\PhongKham.DAL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\phongkham\DAL\obj\Debug\net8.0\DAL.sourcelink.json

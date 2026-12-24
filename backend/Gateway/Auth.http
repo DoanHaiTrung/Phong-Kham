@@ -1,0 +1,66 @@
+@baseUrl = http://localhost:5000/Yuna
+
+### Đăng nhập
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "username": "patient.demo",
+  "password": "Demo@123"
+}
+
+### Đăng ký bệnh nhân
+POST {{baseUrl}}/login/register
+Content-Type: application/json
+
+{
+  "name": "Nguyễn Văn Demo",
+  "email": "demo@example.com",
+  "phone": "0900000000",
+  "username": "patient.demo",
+  "password": "Demo@123"
+}
+
+### Gửi mã khôi phục qua email
+POST {{baseUrl}}/login/forgot-password
+Content-Type: application/json
+
+{
+  "email": "demo@example.com"
+}
+
+### Gửi mã khôi phục qua SMS
+POST {{baseUrl}}/login/forgot-password/phone
+Content-Type: application/json
+
+{
+  "phone": "0900000000"
+}
+
+### Xác minh mã khôi phục
+POST {{baseUrl}}/login/verify-reset-code
+Content-Type: application/json
+
+{
+  "email": "demo@example.com",
+  "code": "123456"
+}
+
+### Đặt lại mật khẩu bằng mã
+POST {{baseUrl}}/login/reset-password/code
+Content-Type: application/json
+
+{
+  "email": "demo@example.com",
+  "code": "123456",
+  "newPassword": "NewDemo@123"
+}
+
+### Đặt lại mật khẩu bằng token một lần
+POST {{baseUrl}}/login/reset-password
+Content-Type: application/json
+
+{
+  "token": "paste-one-time-token-here",
+  "newPassword": "NewDemo@123"
+}

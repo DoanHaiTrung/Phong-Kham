@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PhongKham.Clinic")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e395a8f06c1587e029b368cdfc03846145e36c71")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+07d5e05582594878e5e141ef49ab56b218348a0e")]
 [assembly: System.Reflection.AssemblyProductAttribute("PhongKham.Clinic")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PhongKham.Clinic")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
