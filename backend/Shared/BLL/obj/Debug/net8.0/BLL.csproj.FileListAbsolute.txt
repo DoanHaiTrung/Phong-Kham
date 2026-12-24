@@ -1,0 +1,34 @@
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.BLL.deps.json
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.BLL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.BLL.pdb
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.DAL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.Model.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.DAL.pdb
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.Model.pdb
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\obj\Debug\net8.0\BLL.csproj.AssemblyReference.cache
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\obj\Debug\net8.0\BLL.GeneratedMSBuildEditorConfig.editorconfig
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\obj\Debug\net8.0\BLL.AssemblyInfoInputs.cache
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\obj\Debug\net8.0\BLL.AssemblyInfo.cs
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\obj\Debug\net8.0\BLL.csproj.CoreCompileInputs.cache
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\obj\Debug\net8.0\BLL.csproj.Up2Date
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\obj\Debug\net8.0\PhongKham.BLL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\obj\Debug\net8.0\refint\PhongKham.BLL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\obj\Debug\net8.0\PhongKham.BLL.pdb
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\Shared\BLL\obj\Debug\net8.0\ref\PhongKham.BLL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.BLL.deps.json
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.BLL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.BLL.pdb
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.DAL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.Model.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.DAL.pdb
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\bin\Debug\net8.0\PhongKham.Model.pdb
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\obj\Debug\net8.0\BLL.csproj.AssemblyReference.cache
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\obj\Debug\net8.0\BLL.GeneratedMSBuildEditorConfig.editorconfig
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\obj\Debug\net8.0\BLL.AssemblyInfoInputs.cache
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\obj\Debug\net8.0\BLL.AssemblyInfo.cs
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\obj\Debug\net8.0\BLL.csproj.CoreCompileInputs.cache
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\obj\Debug\net8.0\BLL.csproj.Up2Date
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\obj\Debug\net8.0\PhongKham.BLL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\obj\Debug\net8.0\refint\PhongKham.BLL.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\obj\Debug\net8.0\PhongKham.BLL.pdb
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\Shared\BLL\obj\Debug\net8.0\ref\PhongKham.BLL.dll

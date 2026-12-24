@@ -1,0 +1,486 @@
+/* Yuna premium dark glass theme — loaded after each module stylesheet. */
+:root {
+    color-scheme: dark;
+    --nav: rgba(12, 20, 48, .88);
+    --nav-hover: rgba(57, 139, 255, .19);
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --primary-dark: #1e40af;
+    --secondary: #64748b;
+    --success: #16a34a;
+    --success-hover: #15803d;
+    --success-light: #dcfce7;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --danger-light: #fee2e2;
+    --warning: #d97706;
+    --warning-light: #fef3c7;
+    --info: #0891b2;
+    --info-light: #cffafe;
+    --surface: rgba(25, 43, 85, .72);
+    --border: rgba(130, 160, 255, .2);
+    --text-primary: #f8fafc;
+    --text-secondary: #a7b4d0;
+    --text: #f8fafc;
+    --blue: var(--primary);
+    --cyan: #36d7ff;
+    --ink: var(--text-primary);
+    --muted: var(--text-secondary);
+    --line: var(--border);
+    --background: #0b1026;
+    --white: var(--surface);
+    --green: var(--success);
+    --orange: var(--warning);
+    --red: var(--danger);
+    --glass-bg: rgba(25, 43, 85, .72);
+    --glass-bg-soft: rgba(20, 34, 72, .68);
+    --glass-border: rgba(130, 160, 255, .2);
+    --glass-shadow: 0 12px 35px rgba(0, 0, 0, .25);
+    --glass-shadow-hover: 0 16px 38px rgba(3, 8, 28, .36), 0 0 20px rgba(57, 139, 255, .08);
+    --button-height-sm: 32px;
+    --button-height-md: 38px;
+    --button-height-lg: 44px;
+    --button-radius-sm: 7px;
+    --button-radius-md: 9px;
+    --button-radius-lg: 10px;
+}
+
+html { min-height: 100%; background: #0b1026; }
+body {
+    position: relative;
+    min-height: 100vh;
+    isolation: isolate;
+    color: #eaf0ff;
+    background: linear-gradient(145deg, #0b1026 0%, #101735 48%, #11162f 100%);
+}
+body::before {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 7% 92%, rgba(30, 102, 255, .28), transparent 34%),
+        radial-gradient(ellipse at 94% 10%, rgba(177, 54, 220, .22), transparent 32%),
+        radial-gradient(ellipse at 65% 75%, rgba(81, 55, 205, .12), transparent 38%);
+    content: "";
+    pointer-events: none;
+}
+
+/* Shared shell / navigation */
+.app-shell { position: relative; }
+.sidebar {
+    border-right: 1px solid rgba(130, 160, 255, .14);
+    color: #a7b4d0;
+    background: linear-gradient(180deg, rgba(9, 16, 40, .94), rgba(13, 22, 51, .82));
+    box-shadow: 12px 0 38px rgba(0, 0, 0, .12);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+.brand-mark { color: #fff; background: linear-gradient(135deg, #36d7ff, #398bff 55%, #795bff); box-shadow: 0 0 20px rgba(57, 139, 255, .35); }
+.brand small, .nav-label { color: #8292b6; }
+.side-nav a { position: relative; color: #a7b4d0; border: 1px solid transparent; transition: color .22s ease, background .22s ease, border-color .22s ease, transform .22s ease; }
+.side-nav a:hover { color: #f8fbff; border-color: rgba(115, 155, 255, .14); background: rgba(61, 93, 159, .17); transform: translateX(2px); }
+.side-nav a.active { color: #fff; border-color: rgba(118, 153, 255, .28); background: linear-gradient(100deg, rgba(57, 139, 255, .27), rgba(121, 91, 255, .2)); box-shadow: inset 3px 0 #36d7ff, 0 5px 18px rgba(57, 139, 255, .12); }
+.nav-icon { color: #8da6d7; }
+.side-nav a.active .nav-icon, .side-nav a:hover .nav-icon { color: #36d7ff; }
+.side-bottom { border-color: rgba(130, 160, 255, .16); }
+.main { color: #eaf0ff; }
+.topbar { padding-bottom: 18px; border-bottom: 1px solid rgba(130, 160, 255, .13); }
+.crumb, .account-section-kicker, .detail-eyebrow { color: #67aaff; }
+.topbar h1, h1, h2, h3, h4 { color: #f8faff; }
+.user-chip, .panel-head small, .muted, .account-page-intro { color: #a7b4d0; }
+.avatar { color: #eaf6ff; border: 1px solid rgba(125, 179, 255, .4); background: linear-gradient(135deg, rgba(57, 139, 255, .45), rgba(121, 91, 255, .38)); }
+
+/* Frosted surfaces */
+.card, .panel, .quick-link, .account-profile-section, .account-avatar-card,
+.pharmacy-toolbar, .pharmacy-tabs, .report-detail-grid div, .invoice-detail-card,
+.invoice-breakdown div, .account-profile-grid > div, .report-invoice-grid div {
+    color: #eaf0ff;
+    border-color: var(--glass-border);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+.card, .panel, .quick-link { border-radius: 18px; }
+.card, .quick-link { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.card:hover, .quick-link:hover { transform: translateY(-2px); border-color: rgba(120, 160, 255, .32); box-shadow: var(--glass-shadow-hover); }
+.metric .label, .account-profile-grid dt, .detail-grid dt, .report-detail-grid span { color: #a7b4d0; }
+.metric strong { color: #f7f9ff; }
+.trend { color: #55e5b0; }
+.trend.warn { color: #ffca7b; }
+.notice, .selected-account { color: #a9d7ff; border-color: rgba(54, 215, 255, .2); background: rgba(54, 215, 255, .09); }
+
+/* Button variants are defined by the shared design system in common.css. */
+
+/* Forms */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select,
+.search, .select, .field input, .field select, .field textarea,
+.invoice-date-filter input, .audit-date-control input {
+    color: #eaf0ff;
+    border-color: rgba(130, 160, 255, .23);
+    border-radius: 10px;
+    background-color: rgba(10, 19, 48, .72);
+    box-shadow: inset 0 1px rgba(255, 255, 255, .025);
+}
+input::placeholder, textarea::placeholder, .search::placeholder { color: #7f8eaf; opacity: 1; }
+input:focus, textarea:focus, select:focus, .select:focus, .field input:focus, .field select:focus, .field textarea:focus, .search:focus {
+    color: #f8faff;
+    border-color: rgba(54, 215, 255, .62);
+    background-color: rgba(13, 25, 60, .9);
+    box-shadow: 0 0 0 3px rgba(54, 215, 255, .12);
+}
+input[type="checkbox"], input[type="radio"] { accent-color: #398bff; }
+option { color: #eaf0ff; background: #111936; }
+.field span, .field label, .patient-create-form label, .account-password-form .field > span { color: #bfcae2; }
+
+/* Tables, statuses, chart framing */
+.table-wrap, .report-table-wrap { border: 1px solid rgba(130, 160, 255, .14); border-radius: 12px; background: rgba(10, 18, 46, .27); }
+table { color: #dce5fa; }
+th, .report-invoice-table th { color: #b7c5e3; border-color: rgba(130, 160, 255, .14); background: rgba(24, 40, 82, .86); }
+td, .report-invoice-table td { color: #dce5fa; border-color: rgba(130, 160, 255, .11); }
+tbody tr { transition: background-color .18s ease; }
+tbody tr:hover, .report-invoice-table tbody tr:hover { background: rgba(57, 139, 255, .09); }
+.status { color: #65e8b4; border: 1px solid rgba(49, 214, 154, .16); background: rgba(49, 214, 154, .12); }
+.status.blue { color: #81c4ff; border-color: rgba(57, 139, 255, .19); background: rgba(57, 139, 255, .13); }
+.status.orange { color: #ffd18b; border-color: rgba(255, 190, 101, .18); background: rgba(255, 190, 101, .12); }
+.status.red, .staff-state.inactive { color: #ff91a9; border-color: rgba(255, 92, 130, .18); background: rgba(255, 92, 130, .12); }
+.patient .avatar { color: #eaf6ff; }
+.table-sort-button { color: #bdc9e2; border-radius: 7px; }
+.table-sort-button:hover { color: #fff; background: rgba(57, 139, 255, .14); }
+.table-sort-button:focus-visible { outline-color: rgba(54, 215, 255, .55); }
+.chart, .report-visual, .line-chart { border-color: rgba(130, 160, 255, .18); }
+.chart .bar { background: linear-gradient(180deg, #36d7ff, #398bff 55%, #795bff); box-shadow: 0 0 14px rgba(57, 139, 255, .22); }
+.reports-page .line-chart { background: repeating-linear-gradient(to top, transparent 0 52px, rgba(130, 160, 255, .1) 53px); }
+.reports-page .line-point { border-color: #17264f; box-shadow: 0 0 12px rgba(54, 215, 255, .35); }
+.reports-page .bar:hover, .reports-page .bar.selected { background: linear-gradient(180deg, #36d7ff, #795bff); box-shadow: 0 0 18px rgba(57, 139, 255, .28); }
+.reports-page .bar-value { color: #dce8ff; text-shadow: none; }
+.reports-page .pie-legend-item { color: #dce5fa; }
+.reports-page .pie-legend-item:hover, .reports-page .pie-legend-item.selected { background: rgba(57, 139, 255, .13); }
+
+/* Dialogs, account, alerts */
+.modal, .choice-dialog, .account-dialog, .account-dialog-card, .report-dialog,
+.audit-detail-dialog, .stock-dialog, .patient-create-dialog, .invoice-modal,
+.prescription-modal, .encounter-dialog, .dialog-panel {
+    color: #eaf0ff;
+    border: 1px solid rgba(130, 160, 255, .23);
+    border-radius: 18px;
+    background: rgba(17, 29, 67, .9);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .48), inset 0 1px rgba(255, 255, 255, .035);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+}
+.modal-backdrop, .modal-backdrop.detail-backdrop { background: rgba(4, 8, 24, .72); backdrop-filter: blur(5px); }
+.choice-dialog::backdrop, .account-dialog::backdrop, .report-dialog::backdrop, .stock-dialog::backdrop, .patient-create-dialog::backdrop, .audit-detail-dialog::backdrop { background: rgba(4, 8, 24, .72); backdrop-filter: blur(5px); }
+.detail-grid > div { border-color: rgba(130, 160, 255, .14); }
+.detail-grid dt, .report-detail-grid span, .invoice-breakdown span { color: #a7b4d0; }
+.detail-grid dd, .account-profile-grid dd, .report-detail-grid strong { color: #eef3ff; }
+.account-dialog-heading p, .account-avatar-row p, .account-page .panel-head small { color: #a7b4d0; }
+.account-close, .dialog-close { color: #b5c5e6; border: 1px solid rgba(130, 160, 255, .18); background: rgba(65, 90, 150, .2); }
+.account-close:hover, .dialog-close:hover { color: #fff; background: rgba(57, 139, 255, .24); }
+.account-profile-grid > div, .report-detail-grid div, .invoice-detail-grid div, .invoice-breakdown div { border-color: rgba(130, 160, 255, .17); background: rgba(10, 19, 48, .48); }
+.invoice-breakdown .invoice-total { color: #a8cbff; border-color: rgba(57, 139, 255, .25); background: rgba(57, 139, 255, .13); }
+.audit-change { color: #dce5fa; background: rgba(10, 19, 48, .55); }
+.toast { color: #f8faff; border: 1px solid rgba(130, 160, 255, .22); background: rgba(17, 29, 67, .94); box-shadow: var(--glass-shadow); }
+.account-message, .account-inline-message { color: #5be2ae; }
+.api-error code { color: #ff9caf; background: rgba(255, 92, 130, .1); }
+.empty, .table-loading, .table-pagination, .report-empty { color: #a7b4d0; }
+.pharmacy-tabs { background: rgba(12, 22, 54, .7); }
+.pharmacy-tab { color: #a7b4d0; }
+.pharmacy-tab:hover { color: #e9f6ff; background: rgba(57, 139, 255, .13); }
+.pharmacy-tab.is-active { color: #fff; border-color: rgba(115, 155, 255, .25); background: linear-gradient(100deg, rgba(57, 139, 255, .24), rgba(121, 91, 255, .18)); box-shadow: 0 4px 14px rgba(57, 139, 255, .12); }
+.role-card, .staff-page .role-card { color: #eaf0ff; border-color: rgba(130, 160, 255, .2); background: rgba(25, 43, 85, .62); box-shadow: var(--glass-shadow); }
+.staff-page .role-card:hover, .staff-page .role-card.active { border-color: rgba(54, 215, 255, .4); box-shadow: 0 0 0 1px rgba(54, 215, 255, .15), var(--glass-shadow-hover); }
+.staff-page .role-card.active { background: rgba(57, 139, 255, .17); }
+.staff-page .role-card span { color: #a7b4d0; }
+.staff-page .staff-state { color: #65e8b4; background: rgba(49, 214, 154, .12); }
+.danger-text, .account-message.error, .account-inline-message.error { color: #ff829b; }
+.choice-dialog label, .audit-date-control, .account-page .field span { color: #bfcae2; }
+
+/* Module-specific glass surfaces whose original CSS has stronger selectors. */
+.patient-health-page .booking-form label, .patient-health-page .patient-profile dd,
+.encounter-confirm-fields label, .encounter-confirm-heading h2,
+.reports-page .report-dialog, .reports-page .report-invoice-table th,
+.reports-page .report-invoice-table td, .reports-page .invoice-detail-grid strong,
+.reports-page .invoice-detail-grid span, .encounter-confirm-summary,
+.encounter-patient-check, .encounter-confirm-summary.error { color: #eaf0ff; }
+.patient-health-page .booking-form input, .patient-health-page .booking-form textarea,
+.encounter-confirm-fields input, .encounter-confirm-fields textarea { color: #eaf0ff; background: rgba(10, 19, 48, .72); }
+.patient-health-page .booking-feedback { color: #ff9caf; border: 1px solid rgba(255, 92, 130, .2); background: rgba(255, 92, 130, .1); }
+.patient-health-page .encounter-details div { border-color: rgba(130, 160, 255, .17); background: rgba(10, 19, 48, .48); }
+.encounter-details dt, .patient-profile dt { color: #a7b4d0; }
+.encounter-confirm-dialog, .detail-dialog { color: #eaf0ff; border: 1px solid rgba(130, 160, 255, .23); border-radius: 18px; background: rgba(17, 29, 67, .94); box-shadow: 0 24px 70px rgba(0, 0, 0, .48); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+.encounter-confirm-dialog::backdrop, .detail-dialog::backdrop { background: rgba(4, 8, 24, .72); backdrop-filter: blur(5px); }
+.encounter-confirm-summary { border-color: rgba(54, 215, 255, .2); border-left-color: #36d7ff; background: rgba(54, 215, 255, .08); }
+.encounter-confirm-summary::before, .encounter-modal-icon { color: #8ce8ff; background: rgba(57, 139, 255, .17); }
+.encounter-confirm-heading h2 { color: #f8faff; }
+.encounter-patient-check { border-color: rgba(130, 160, 255, .18); background: rgba(10, 19, 48, .46); }
+.encounter-patient-check:has(input:checked) { border-color: rgba(49, 214, 154, .35); background: rgba(49, 214, 154, .1); }
+.encounter-confirm-summary.error { color: #ff9caf; border-color: rgba(255, 92, 130, .24); background: rgba(255, 92, 130, .1); }
+.encounter-confirm-actions { border-color: rgba(130, 160, 255, .16); }
+.encounter-confirm-actions .button { border-radius: var(--button-radius-md); }
+.encounter-create-dialog .dialog-close, .stock-dialog .dialog-close { color: #b5c5e6; border: 1px solid rgba(130, 160, 255, .18); background: rgba(65, 90, 150, .2); }
+.encounter-completed-label { color: #65e8b4; }
+.drug-suggestions { border-color: rgba(130, 160, 255, .24); background: rgba(17, 29, 67, .98); box-shadow: 0 14px 32px rgba(0, 0, 0, .36); }
+.drug-suggestion { color: #eaf0ff; border-bottom-color: rgba(130, 160, 255, .12); background: transparent; }
+.drug-suggestion:hover, .drug-suggestion:focus { color: #fff; background: rgba(57, 139, 255, .16); }
+.reports-page .report-dialog { border-color: rgba(130, 160, 255, .23); background: rgba(17, 29, 67, .94); }
+.reports-page .report-dialog::backdrop { background: rgba(4, 8, 24, .76); backdrop-filter: blur(5px); }
+.reports-page .report-invoice-table th { color: #b7c5e3; border-color: rgba(130, 160, 255, .14); background: rgba(24, 40, 82, .96); }
+.reports-page .report-invoice-table td { color: #dce5fa; border-color: rgba(130, 160, 255, .11); }
+.reports-page .report-invoice-table tbody tr:hover { background: rgba(57, 139, 255, .09); }
+.reports-page .invoice-detail-card, .reports-page .invoice-detail-grid div,
+.reports-page .report-detail-grid div { color: #eaf0ff; border-color: rgba(130, 160, 255, .17); background: rgba(10, 19, 48, .48); }
+.reports-page .doughnut-chart .pie-visual::after { border: 1px solid rgba(130, 160, 255, .2); background: #17264f; box-shadow: inset 0 0 0 1px rgba(130, 160, 255, .12); }
+.reports-page .line-point { border-color: #17264f; }
+.audit-detail-row b { color: #a7b4d0; }
+.audit-change { color: #dce5fa; border: 1px solid rgba(130, 160, 255, .14); background: rgba(10, 19, 48, .48); }
+.password-toggle { color: #9bcaff; border-color: rgba(130, 160, 255, .22); background: rgba(57, 139, 255, .12); }
+.account-password-form .field input { color: #eaf0ff; border-color: rgba(130, 160, 255, .23); background: rgba(10, 19, 48, .72); }
+.account-password-form .field input:focus { border-color: rgba(54, 215, 255, .62); background: rgba(13, 25, 60, .9); box-shadow: 0 0 0 3px rgba(54, 215, 255, .12); }
+.reports-page .report-chart .bar-value { color: #eaf0ff; text-shadow: 0 1px 4px rgba(4, 8, 24, .7); }
+.reports-page .report-chart .bar-month { color: #a7b4d0; }
+
+/* Authentication pages share the same visual language. */
+.home-layout { position: relative; isolation: isolate; color: #eaf0ff; background: transparent; }
+.home-intro { background: linear-gradient(145deg, rgba(11, 16, 38, .94), rgba(21, 27, 59, .82) 60%, rgba(70, 42, 134, .68)); }
+.home-copy h1 em, .home-features { color: #67dcff; }
+.home-footer, .home-logo small { color: #a7b4d0; }
+.home-login { background: transparent; }
+.login-card { color: #eaf0ff; border-color: rgba(130, 160, 255, .23); border-radius: 20px; background: rgba(20, 34, 72, .78); box-shadow: 0 24px 65px rgba(0, 0, 0, .32); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+.login-card h2 { color: #f3f6ff; }
+.login-card .field > span, .auth-switch, .auth-hint { color: #a7b4d0; }
+.input-with-icon { border-color: rgba(130, 160, 255, .22); background: rgba(10, 19, 48, .72); box-shadow: none; }
+.input-with-icon input { color: #eaf0ff; background: transparent; }
+.input-icon, .auth-switch button, .forgot-link, .password-toggle { color: #7bcaff; }
+.password-toggle { border-color: rgba(130, 160, 255, .22); background: rgba(57, 139, 255, .12); }
+.auth-message { color: #55e5b0; }
+.mobile-logo { color: #f8faff; }
+
+@media (max-width: 700px) {
+    .sidebar { border-right: 0; border-bottom: 1px solid rgba(130, 160, 255, .14); }
+    .side-nav { scrollbar-color: rgba(130, 160, 255, .3) transparent; }
+    .side-nav a { background: rgba(25, 43, 85, .34); }
+    .main { padding-top: 18px; }
+    .topbar { align-items: flex-start; }
+    .topbar h1 { color: #f8faff; }
+    .home-intro { background: transparent; }
+}
+@media (max-width: 800px) {
+    .patient-health-page .grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+    .btn-icon { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+    .actions, .invoice-modal-actions, .booking-actions { flex-wrap: wrap; }
+    .login-card { padding: 26px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@media print {
+    html, body { color: #111827 !important; background: #fff !important; }
+    body::before { display: none; }
+    .modal, .invoice-modal, .report-dialog { color: #111827 !important; background: #fff !important; box-shadow: none !important; }
+}
+
+/* YUNA Warm Coral Light — theme dùng chung cho toàn bộ giao diện. */
+:root {
+    color-scheme: light;
+    --nav: #fffaf7;
+    --nav-hover: #fce4da;
+    --primary: #e87550;
+    --primary-hover: #c95738;
+    --primary-light: #fce4da;
+    --primary-dark: #a9442e;
+    --secondary: #88766e;
+    --success: #3f9a73;
+    --success-hover: #2f7f5b;
+    --success-light: #e5f5ec;
+    --danger: #c9574d;
+    --danger-hover: #a9433a;
+    --danger-light: #fde9e5;
+    --warning: #b97836;
+    --warning-light: #fff1df;
+    --info: #c96f57;
+    --info-light: #fce4da;
+    --surface: #fffefc;
+    --border: #eadbd2;
+    --text-primary: #382a25;
+    --text-secondary: #88766e;
+    --text: #382a25;
+    --blue: #e87550;
+    --cyan: #f28b6d;
+    --ink: #382a25;
+    --muted: #88766e;
+    --line: #eadbd2;
+    --background: #fff8f2;
+    --white: #fffefc;
+    --green: #3f9a73;
+    --orange: #b97836;
+    --red: #c9574d;
+    --glass-bg: #fffefc;
+    --glass-bg-soft: #fff8f2;
+    --glass-border: #eadbd2;
+    --glass-shadow: 0 12px 35px rgba(120, 75, 50, .08);
+    --glass-shadow-hover: 0 16px 38px rgba(120, 75, 50, .14);
+}
+
+html { background: #fff8f2; }
+body { color: #382a25; background: linear-gradient(145deg, #fff8f2 0%, #fffdfb 52%, #fce4da 100%); }
+body::before {
+    background:
+        radial-gradient(ellipse at 7% 92%, rgba(242, 139, 109, .18), transparent 34%),
+        radial-gradient(ellipse at 94% 10%, rgba(252, 228, 218, .52), transparent 32%),
+        radial-gradient(ellipse at 65% 75%, rgba(232, 117, 80, .08), transparent 38%);
+}
+.sidebar { color: #88766e; border-color: #eadbd2; background: linear-gradient(180deg, #fffdfb, #fff5ee); box-shadow: 12px 0 38px rgba(120, 75, 50, .06); backdrop-filter: none; }
+.brand { color: #382a25; }
+.brand-mark { background: linear-gradient(135deg, #f28b6d, #c95738); box-shadow: 0 8px 18px rgba(201, 87, 56, .2); }
+.brand small, .nav-label { color: #b2a29a; }
+.side-nav a { color: #88766e; }
+.side-nav a:hover { color: #c95738; border-color: #f4c7b7; background: #fce4da; }
+.side-nav a.active { color: #c95738; border-color: #f4c7b7; background: linear-gradient(100deg, #fce4da, #fff4ed); box-shadow: inset 3px 0 #e87550, 0 5px 18px rgba(201, 87, 56, .08); }
+.nav-icon, .side-nav a.active .nav-icon, .side-nav a:hover .nav-icon { color: #e87550; }
+.side-bottom { border-color: #eadbd2; }
+.main { color: #382a25; }
+.topbar { border-color: #eadbd2; }
+.crumb, .account-section-kicker, .detail-eyebrow { color: #c95738; }
+.topbar h1, h1, h2, h3, h4 { color: #382a25; }
+.user-chip, .panel-head small, .muted, .account-page-intro { color: #88766e; }
+.avatar { color: #c95738; border-color: #f4c7b7; background: #fce4da; }
+.card, .panel, .quick-link, .account-profile-section, .account-avatar-card, .pharmacy-toolbar, .pharmacy-tabs, .report-detail-grid div, .invoice-detail-card, .invoice-breakdown div, .account-profile-grid > div, .report-invoice-grid div {
+    color: #382a25; border-color: #eadbd2; background: #fffefc; box-shadow: var(--glass-shadow); backdrop-filter: none;
+}
+.card:hover, .quick-link:hover { border-color: #efb8a6; box-shadow: var(--glass-shadow-hover); }
+.metric .label, .account-profile-grid dt, .detail-grid dt, .report-detail-grid span { color: #88766e; }
+.metric strong, .detail-grid dd, .account-profile-grid dd, .report-detail-grid strong { color: #382a25; }
+.trend { color: #3f9a73; }
+.trend.warn { color: #b97836; }
+.notice, .selected-account { color: #a9442e; border-color: #f4c7b7; background: #fce4da; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select, .search, .select, .field input, .field select, .field textarea, .invoice-date-filter input, .audit-date-control input {
+    color: #382a25; border-color: #e9dad2; background-color: #fffcf9; box-shadow: inset 0 1px rgba(255, 255, 255, .8);
+}
+input::placeholder, textarea::placeholder, .search::placeholder { color: #b2a29a; }
+input:focus, textarea:focus, select:focus, .select:focus, .field input:focus, .field select:focus, .field textarea:focus, .search:focus { color: #382a25; border-color: #e87550; background-color: #fff; box-shadow: 0 0 0 3px rgba(232, 117, 80, .13); }
+input[type="checkbox"], input[type="radio"] { accent-color: #e87550; }
+option { color: #382a25; background: #fffefc; }
+.field span, .field label, .patient-create-form label, .account-password-form .field > span, .choice-dialog label, .audit-date-control, .account-page .field span { color: #6e5147; }
+.table-wrap, .report-table-wrap { border-color: #eadbd2; background: #fffefc; }
+table { color: #382a25; }
+th, .report-invoice-table th { color: #6e5147; border-color: #eadbd2; background: #fcefe8; }
+td, .report-invoice-table td { color: #382a25; border-color: #f0e2da; }
+tbody tr:hover, .report-invoice-table tbody tr:hover { background: #fff4ed; }
+.status { color: #2f7f5b; border-color: #bfe6ce; background: #e5f5ec; }
+.status.blue { color: #a9442e; border-color: #f4c7b7; background: #fce4da; }
+.status.orange { color: #9d652b; border-color: #f1d1aa; background: #fff1df; }
+.status.red, .staff-state.inactive { color: #a9433a; border-color: #f1c2bc; background: #fde9e5; }
+.table-sort-button { color: #88766e; }
+.table-sort-button:hover { color: #c95738; background: #fce4da; }
+.chart, .report-visual, .line-chart { border-color: #eadbd2; }
+.chart .bar { background: linear-gradient(180deg, #f28b6d, #e87550 55%, #c95738); box-shadow: 0 6px 14px rgba(201, 87, 56, .16); }
+.modal, .choice-dialog, .account-dialog, .account-dialog-card, .report-dialog, .audit-detail-dialog, .stock-dialog, .patient-create-dialog, .invoice-modal, .prescription-modal, .encounter-dialog, .dialog-panel, .encounter-confirm-dialog, .detail-dialog {
+    color: #382a25; border-color: #eadbd2; background: #fffefc; box-shadow: 0 24px 70px rgba(120, 75, 50, .2); backdrop-filter: none;
+}
+.modal-backdrop, .modal-backdrop.detail-backdrop, .choice-dialog::backdrop, .account-dialog::backdrop, .report-dialog::backdrop, .stock-dialog::backdrop, .patient-create-dialog::backdrop, .audit-detail-dialog::backdrop, .encounter-confirm-dialog::backdrop, .detail-dialog::backdrop { background: rgba(82, 47, 35, .28); }
+.detail-grid > div, .patient-health-page .encounter-details div { border-color: #eadbd2; background: #fffaf7; }
+.detail-grid dt, .report-detail-grid span, .invoice-breakdown span, .encounter-details dt, .patient-profile dt { color: #88766e; }
+.account-close, .dialog-close { color: #c95738; border-color: #edc5b6; background: #fffaf7; }
+.account-close:hover, .dialog-close:hover { color: #a9442e; background: #fce4da; }
+.invoice-breakdown .invoice-total { color: #a9442e; border-color: #efb8a6; background: #fce4da; }
+.audit-change { color: #6e5147; border-color: #eadbd2; background: #fffaf7; }
+.toast { color: #382a25; border-color: #eadbd2; background: #fffefc; box-shadow: var(--glass-shadow); }
+.account-message, .account-inline-message { color: #2f7f5b; }
+.api-error code { color: #a9433a; background: #fde9e5; }
+.empty, .table-loading, .table-pagination, .report-empty { color: #a8958b; }
+.pharmacy-tabs { background: #fff5ee; }
+.pharmacy-tab { color: #88766e; }
+.pharmacy-tab:hover { color: #c95738; background: #fce4da; }
+.pharmacy-tab.is-active { color: #c95738; border-color: #f4c7b7; background: linear-gradient(100deg, #fce4da, #fff4ed); box-shadow: 0 4px 14px rgba(201, 87, 56, .1); }
+.role-card, .staff-page .role-card { color: #382a25; border-color: #eadbd2; background: #fffaf7; box-shadow: var(--glass-shadow); }
+.staff-page .role-card:hover, .staff-page .role-card.active { border-color: #efb8a6; box-shadow: 0 0 0 1px rgba(232, 117, 80, .15), var(--glass-shadow-hover); }
+.staff-page .role-card.active { background: #fce4da; }
+.staff-page .role-card span { color: #88766e; }
+.staff-page .staff-state { color: #2f7f5b; background: #e5f5ec; }
+.danger-text, .account-message.error, .account-inline-message.error { color: #a9433a; }
+.home-layout { color: #382a25; background: transparent; }
+.home-intro { background: linear-gradient(145deg, #fff8f2, #fffdfb 60%, #fce4da); }
+.home-copy h1 em, .home-features { color: #d9573a; }
+.home-footer, .home-logo small { color: #88766e; }
+.login-card { color: #382a25; border-color: #eadbd2; border-radius: 28px; background: rgba(255, 254, 252, .94); box-shadow: 0 20px 60px rgba(120, 75, 50, .12); backdrop-filter: blur(8px); }
+.login-card h2 { color: #382a25; }
+.login-card .field > span, .auth-switch, .auth-hint { color: #88766e; }
+.input-with-icon { border-color: #e9dad2; background: #fffcf9; }
+.input-with-icon input { color: #382a25; background: transparent; }
+.input-icon, .auth-switch button, .forgot-link, .password-toggle { color: #e87550; }
+.password-toggle { border-color: #edc5b6; background: #fce4da; }
+.auth-message { color: #3f9a73; }
+.mobile-logo { color: #382a25; }
+
+/* Final palette cleanup: remove the remaining blue accents from legacy module styles. */
+.btn.login-submit,
+.button-primary,
+.btn-primary {
+    color: #fff !important;
+    border-color: #e87550 !important;
+    background: linear-gradient(135deg, #f28b6d, #d9573a) !important;
+    box-shadow: 0 8px 18px rgba(201, 87, 56, .18) !important;
+}
+
+.btn.login-submit:hover,
+.button-primary:hover,
+.btn-primary:hover {
+    border-color: #c95738 !important;
+    background: linear-gradient(135deg, #f28b6d, #c95738) !important;
+}
+
+.invoices-page .invoice-breakdown div {
+    color: #382a25 !important;
+    border-color: #eadbd2 !important;
+    background: #fffaf7 !important;
+}
+
+.invoices-page .invoice-breakdown span { color: #88766e !important; }
+.invoices-page .invoice-breakdown strong { color: #382a25 !important; }
+.invoices-page .invoice-breakdown .invoice-total {
+    color: #a9442e !important;
+    border-color: #efb8a6 !important;
+    background: #fce4da !important;
+}
+.invoices-page .invoice-breakdown .invoice-total span { color: #a9442e !important; }
+.invoices-page .invoice-breakdown .invoice-total strong { color: #a9442e !important; }
+
+.patient-health-page .booking-form label { color: #6e5147 !important; }
+.patient-health-page .booking-form input,
+.patient-health-page .booking-form textarea {
+    color: #382a25 !important;
+    border-color: #e9dad2 !important;
+    background: #fffcf9 !important;
+}
+.patient-health-page .booking-form input:focus,
+.patient-health-page .booking-form textarea:focus {
+    border-color: #e87550 !important;
+    background: #fff !important;
+    box-shadow: 0 0 0 3px rgba(232, 117, 80, .13) !important;
+}
+.patient-health-page .booking-form textarea { min-height: 96px; }
+
+/* Reports, dialogs and controls use the same warm coral language. */
+.reports-page .bar,
+.chart .bar { background: linear-gradient(180deg, #f28b6d, #e87550 55%, #c95738) !important; }
+.reports-page .bar:hover,
+.reports-page .bar.selected { background: linear-gradient(180deg, #f6a083, #c95738) !important; }
+.reports-page .line-point { border-color: #c95738 !important; box-shadow: 0 0 10px rgba(232, 117, 80, .25) !important; }
+.reports-page .report-chart .bar-value { color: #6e5147 !important; text-shadow: none !important; }
+.reports-page .report-chart .bar-month { color: #88766e !important; }
+.reports-page .doughnut-chart .pie-visual::after { border-color: #eadbd2 !important; background: #fffaf7 !important; }
+
+.password-toggle,
+.input-icon,
+.forgot-link { color: #e87550 !important; }
+
+/* Login introduction text must remain readable on the light cream background. */
+.home-copy > p:not(.crumb) { color: #6e5147 !important; }
+.home-logo small, .home-footer { color: #88766e !important; }
+.home-copy h1 em, .home-features { color: #c95738 !important; }
+.auth-switch, .auth-hint { color: #6e5147 !important; }
+.auth-switch button { color: #c95738 !important; }

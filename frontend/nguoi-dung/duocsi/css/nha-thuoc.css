@@ -1,0 +1,37 @@
+.pharmacy-page .danger-text { font-size: 16px; }
+.pharmacy-toolbar { align-items: center; padding: 13px; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: 0 5px 18px #26374b08; }
+.pharmacy-toolbar input.search { min-width: 250px; min-height: 46px; }
+.pharmacy-toolbar .filter-select { width: auto; min-width: 165px; min-height: 46px; }
+.pharmacy-toolbar .btn { min-height: var(--button-height-md); padding-inline: 16px; white-space: nowrap; }
+.pharmacy-tabs { display: flex; gap: 5px; width: fit-content; max-width: 100%; margin: 4px 0 15px; padding: 5px; border: 1px solid var(--line); border-radius: 13px; background: #eaf0f6; }
+.pharmacy-tab { display: inline-flex; min-height: 41px; align-items: center; justify-content: center; gap: 8px; padding: 8px 17px; border: 1px solid transparent; border-radius: 9px; color: #536a80; background: transparent; font-size: 13px; font-weight: 700; cursor: pointer; transition: color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease; }
+.pharmacy-tab:hover { color: #1769aa; background: #ffffffa8; }
+.pharmacy-tab.is-active { color: #155f9b; border-color: #d6e7f6; background: #fff; box-shadow: 0 3px 10px #19324b12; }
+.pharmacy-tab:focus-visible { outline: 3px solid #287fd44a; outline-offset: 2px; }
+.pharmacy-panel { animation: pharmacy-panel-in .18s ease-out; }
+.pharmacy-panel[hidden] { display: none; }
+.pharmacy-panel .panel-head { margin-bottom: 13px; }
+.pharmacy-panel .panel-head p { margin: 6px 0 0; font-size: 12px; }
+.pharmacy-toolbar [hidden] { display: none !important; }
+@keyframes pharmacy-panel-in { from { opacity: .6; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+.stock-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.stock-actions .btn { min-height: 34px; padding: 6px 10px; white-space: nowrap; font-size: 12px; }
+.stock-dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: 90vh; overflow: auto; padding: 24px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--white); box-shadow: 0 24px 70px #12243b40; }
+.stock-dialog::backdrop { background: #12243b70; backdrop-filter: blur(2px); }
+.stock-dialog h2 { margin: 0 42px 8px 0; font-size: 20px; }
+.stock-dialog .dialog-close { float: right; width: 34px; height: 34px; border-radius: 9px; color: #61758a; background: #f2f6fa; font-size: 22px; }
+.stock-dialog .dialog-close:hover { color: var(--ink); background: #e8eef5; }
+.stock-form-message { min-height: 18px; margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.stock-form-message.error { color: var(--red); }
+
+@media (max-width: 700px) {
+    .pharmacy-toolbar { gap: 8px; padding: 10px; }
+    .pharmacy-toolbar input.search { min-width: 100%; flex-basis: 100%; }
+    .pharmacy-toolbar .filter-select { min-width: 100%; flex: 1 1 100%; }
+    .pharmacy-toolbar .btn { flex: 1 1 calc(50% - 8px); }
+    .pharmacy-tabs { width: 100%; }
+    .pharmacy-tab { flex: 1; padding-inline: 9px; }
+    .stock-actions { min-width: 150px; }
+    .stock-actions .btn-icon { width: 44px; min-width: 44px; min-height: 44px; padding: 0; }
+}
+

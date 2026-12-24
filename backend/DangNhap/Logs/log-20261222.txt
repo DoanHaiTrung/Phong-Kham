@@ -1,0 +1,279 @@
+2026-12-22 18:13:19.393 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-22 18:13:20.799 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-22 18:13:20.801 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-22 18:13:20.869 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-22 18:13:20.872 +07:00 [INF] Hosting environment: Development
+2026-12-22 18:13:20.874 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\DangNhap
+2026-12-22 18:13:21.688 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-22 18:13:22.077 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-22 18:13:22.158 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 473.7485ms
+2026-12-22 18:13:22.527 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-22 18:13:22.576 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 48.1049ms
+2026-12-22 18:13:29.819 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 49
+2026-12-22 18:13:29.841 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:29.912 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 49
+2026-12-22 18:13:29.920 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:30.821 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 49
+2026-12-22 18:13:30.825 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:31.036 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 49
+2026-12-22 18:13:31.039 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:31.237 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 49
+2026-12-22 18:13:31.241 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:31.520 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 49
+2026-12-22 18:13:31.523 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:32.155 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.155 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.155 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.155 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.155 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.155 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.175 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:32.175 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:32.175 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:32.175 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:32.175 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:32.175 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:32.489 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 18:13:32.489 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 18:13:32.489 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 18:13:32.489 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 18:13:32.489 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 18:13:32.489 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 18:13:32.505 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 313.9407ms
+2026-12-22 18:13:32.505 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 303.1751ms
+2026-12-22 18:13:32.505 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 315.5323ms
+2026-12-22 18:13:32.505 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 312.1768ms
+2026-12-22 18:13:32.505 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 306.2701ms
+2026-12-22 18:13:32.505 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 308.5623ms
+2026-12-22 18:13:32.507 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.508 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.510 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.511 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.515 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.517 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.520 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 2608.0881ms
+2026-12-22 18:13:32.521 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 1484.9469ms
+2026-12-22 18:13:32.522 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 1285.2696ms
+2026-12-22 18:13:32.526 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 1006.5441ms
+2026-12-22 18:13:32.525 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 1703.6175ms
+2026-12-22 18:13:32.524 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 2704.3488ms
+2026-12-22 18:13:32.547 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 49
+2026-12-22 18:13:32.558 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:32.560 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.561 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:32.683 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 18:13:32.685 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 120.0319ms
+2026-12-22 18:13:32.687 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 18:13:32.688 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 141.62ms
+2026-12-22 18:13:32.794 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 18:13:32.798 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:32.838 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:13:32.841 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:32.854 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 18:13:32.859 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 15.7272ms
+2026-12-22 18:13:32.861 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:13:32.863 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 26.294 ms; CredentialType=BearerToken; Subject=TK000003
+2026-12-22 18:13:32.865 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 71.2645ms
+2026-12-22 18:13:37.775 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 18:13:37.782 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:37.785 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:13:37.789 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:37.807 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 18:13:37.809 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 17.2649ms
+2026-12-22 18:13:37.811 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:13:37.813 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 28.545 ms; CredentialType=BearerToken; Subject=TK000003
+2026-12-22 18:13:37.816 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 40.9093ms
+2026-12-22 18:13:40.498 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 18:13:40.503 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:40.505 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:13:40.507 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:40.522 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 18:13:40.524 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 13.8762ms
+2026-12-22 18:13:40.526 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:13:40.529 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 24.467 ms; CredentialType=BearerToken; Subject=TK000003
+2026-12-22 18:13:40.532 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 33.9297ms
+2026-12-22 18:13:43.485 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 18:13:43.491 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:43.495 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:13:43.496 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:43.508 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 18:13:43.510 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 11.5882ms
+2026-12-22 18:13:43.512 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:13:43.513 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 18.837 ms; CredentialType=BearerToken; Subject=TK000003
+2026-12-22 18:13:43.515 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 30.427ms
+2026-12-22 18:13:47.253 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 18:13:47.258 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:13:47.260 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:13:47.262 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:13:47.266 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 18:13:47.269 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 3.6333ms
+2026-12-22 18:13:47.271 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:13:47.275 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 15.330 ms; CredentialType=BearerToken; Subject=TK000003
+2026-12-22 18:13:47.279 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 25.2314ms
+2026-12-22 18:14:02.619 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 18:14:02.625 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:14:02.629 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:14:02.632 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:14:02.654 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 18:14:02.657 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 17.0979ms
+2026-12-22 18:14:02.658 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 18:14:02.660 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 30.499 ms; CredentialType=BearerToken; Subject=TK000003
+2026-12-22 18:14:02.662 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 43.4182ms
+2026-12-22 18:14:23.124 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - application/json 29
+2026-12-22 18:14:23.127 +07:00 [INF] CORS policy execution successful.
+2026-12-22 18:14:23.128 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-22 18:14:23.129 +07:00 [INF] Route matched with {action = "ForgotPassword", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Object] ForgotPassword(PhongKham.Model.ClinicForgotPasswordRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 18:14:23.158 +07:00 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`1[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-12-22 18:14:23.161 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap) in 30.1883ms
+2026-12-22 18:14:23.163 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.ForgotPassword (PhongKham.DangNhap)'
+2026-12-22 18:14:23.164 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login/forgot-password - 200 null application/json; charset=utf-8 40.3219ms
+2026-12-22 22:29:20.877 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-22 22:29:21.662 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-22 22:29:21.665 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-22 22:29:21.736 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-22 22:29:21.738 +07:00 [INF] Hosting environment: Development
+2026-12-22 22:29:21.739 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\DangNhap
+2026-12-22 22:29:22.629 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-22 22:29:23.322 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-22 22:29:23.391 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 764.4865ms
+2026-12-22 22:29:23.487 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-22 22:29:23.534 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 47.225ms
+2026-12-22 22:29:28.947 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 45
+2026-12-22 22:29:28.970 +07:00 [INF] CORS policy execution successful.
+2026-12-22 22:29:30.259 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:29:30.283 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 22:29:30.497 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 22:29:30.512 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 223.2004ms
+2026-12-22 22:29:30.514 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:29:30.515 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 1568.4935ms
+2026-12-22 22:29:30.771 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 22:29:30.777 +07:00 [INF] CORS policy execution successful.
+2026-12-22 22:29:30.822 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 22:29:30.825 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 22:29:30.841 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 22:29:30.846 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 18.4225ms
+2026-12-22 22:29:30.848 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 22:29:30.850 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 31.549 ms; CredentialType=BearerToken; Subject=TK000002
+2026-12-22 22:29:30.853 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 81.3773ms
+2026-12-22 22:29:33.977 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 22:29:33.983 +07:00 [INF] CORS policy execution successful.
+2026-12-22 22:29:33.989 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 22:29:33.992 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 22:29:33.995 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 22:29:33.997 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 2.6365ms
+2026-12-22 22:29:33.999 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 22:29:34.001 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 13.381 ms; CredentialType=BearerToken; Subject=TK000002
+2026-12-22 22:29:34.003 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 26.1539ms
+2026-12-22 22:29:34.965 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 22:29:34.970 +07:00 [INF] CORS policy execution successful.
+2026-12-22 22:29:34.974 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 22:29:34.976 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 22:29:34.981 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 22:29:34.983 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 4.3557ms
+2026-12-22 22:29:34.985 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 22:29:34.987 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 12.955 ms; CredentialType=BearerToken; Subject=TK000002
+2026-12-22 22:29:34.989 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 24.1155ms
+2026-12-22 22:29:35.688 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 22:29:35.698 +07:00 [INF] CORS policy execution successful.
+2026-12-22 22:29:35.704 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 22:29:35.707 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 22:29:35.714 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 22:29:35.717 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 3.5371ms
+2026-12-22 22:29:35.719 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 22:29:35.720 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 15.947 ms; CredentialType=BearerToken; Subject=TK000002
+2026-12-22 22:29:35.724 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 35.3825ms
+2026-12-22 22:29:45.558 +07:00 [WRN] Unable to send notification to Mei1218@gmail.com
+System.Net.Mail.SmtpException: Failure sending mail.
+ ---> System.Net.Sockets.SocketException (10061): No connection could be made because the target machine actively refused it.
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)
+   at System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c.<.cctor>b__4_0(Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.TaskToAsyncResult.End(IAsyncResult asyncResult)
+   at System.Net.Sockets.TcpClient.EndConnect(IAsyncResult asyncResult)
+   at System.Net.Mail.SmtpConnection.ConnectAndHandshakeAsyncResult.InitializeConnectionCallback(IAsyncResult result)
+--- End of stack trace from previous location ---
+   at System.Net.Mail.SmtpClient.ConnectCallback(IAsyncResult result)
+   --- End of inner exception stack trace ---
+   at PhongKham.API.Services.NotificationWorker.SendEmailAsync(String recipient, String subject, String body, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\NguoiDung\Services\TacVuGuiThongBao.cs:line 110
+2026-12-22 22:40:19.480 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 55
+2026-12-22 22:40:19.483 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:40:19.484 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 22:40:19.581 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 22:40:19.583 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 95.7712ms
+2026-12-22 22:40:19.584 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:40:19.586 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 106.223ms
+2026-12-22 22:42:20.062 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 55
+2026-12-22 22:42:20.065 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:42:20.066 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 22:42:20.172 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 22:42:20.174 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 105.8297ms
+2026-12-22 22:42:20.175 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:42:20.177 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 114.3863ms
+2026-12-22 22:42:50.491 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 55
+2026-12-22 22:42:50.494 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:42:50.495 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 22:42:50.598 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 22:42:50.600 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 103.3915ms
+2026-12-22 22:42:50.602 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:42:50.604 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 112.5353ms
+2026-12-22 22:48:27.355 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 55
+2026-12-22 22:48:27.358 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:48:27.359 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 22:48:27.456 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 22:48:27.458 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 96.6936ms
+2026-12-22 22:48:27.459 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:48:27.461 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 106.1158ms
+2026-12-22 22:50:31.327 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 56
+2026-12-22 22:50:31.331 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:50:31.333 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 22:50:31.443 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 22:50:31.444 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 109.2705ms
+2026-12-22 22:50:31.446 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 22:50:31.448 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 121.2511ms
+2026-12-22 23:17:27.883 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-22 23:17:28.565 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-22 23:17:28.571 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-22 23:17:28.688 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-22 23:17:28.692 +07:00 [INF] Hosting environment: Development
+2026-12-22 23:17:28.694 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\DangNhap
+2026-12-22 23:17:29.562 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-22 23:17:30.265 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-22 23:17:30.354 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 795.0207ms
+2026-12-22 23:17:30.548 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-22 23:17:30.620 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 72.3305ms
+2026-12-22 23:21:35.755 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-22 23:21:36.549 +07:00 [INF] Now listening on: https://localhost:5103
+2026-12-22 23:21:36.562 +07:00 [INF] Now listening on: http://localhost:5003
+2026-12-22 23:21:36.649 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-22 23:21:36.651 +07:00 [INF] Hosting environment: Development
+2026-12-22 23:21:36.653 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\DangNhap
+2026-12-22 23:21:37.399 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/index.html - null null
+2026-12-22 23:21:37.680 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-22 23:21:37.727 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/index.html - 200 null text/html;charset=utf-8 329.8062ms
+2026-12-22 23:21:37.845 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - null null
+2026-12-22 23:21:37.921 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5103/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 75.3536ms
+2026-12-22 23:40:45.484 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 55
+2026-12-22 23:40:45.552 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 23:40:45.569 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 23:40:45.753 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 23:40:45.765 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 189.6675ms
+2026-12-22 23:40:45.766 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 23:40:45.768 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 284.0767ms
+2026-12-22 23:59:54.133 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5003/api/login - application/json 45
+2026-12-22 23:59:54.138 +07:00 [INF] CORS policy execution successful.
+2026-12-22 23:59:54.143 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 23:59:54.145 +07:00 [INF] Route matched with {action = "DangNhap", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicLoginResponse] DangNhap(PhongKham.Model.ClinicLoginRequest) on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 23:59:54.241 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicLoginResponse'.
+2026-12-22 23:59:54.244 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap) in 97.7801ms
+2026-12-22 23:59:54.245 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.DangNhap (PhongKham.DangNhap)'
+2026-12-22 23:59:54.247 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5003/api/login - 200 null application/json; charset=utf-8 113.7491ms
+2026-12-22 23:59:54.288 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - null null
+2026-12-22 23:59:54.294 +07:00 [INF] CORS policy execution successful.
+2026-12-22 23:59:54.349 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 23:59:54.354 +07:00 [INF] Route matched with {action = "Me", controller = "DangNhap"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicCurrentUserResponse] Me() on controller PhongKham.API.Controllers.DangNhapController (PhongKham.DangNhap).
+2026-12-22 23:59:54.368 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicCurrentUserResponse'.
+2026-12-22 23:59:54.373 +07:00 [INF] Executed action PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap) in 16.5279ms
+2026-12-22 23:59:54.374 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DangNhapController.Me (PhongKham.DangNhap)'
+2026-12-22 23:59:54.376 +07:00 [INF] API request GET /api/taikhoan/toi completed with 200 in 29.115 ms; CredentialType=BearerToken; Subject=TK000002
+2026-12-22 23:59:54.378 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5003/api/taikhoan/toi - 200 null application/json; charset=utf-8 90.2841ms

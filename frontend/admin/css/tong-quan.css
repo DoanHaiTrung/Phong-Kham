@@ -1,0 +1,12 @@
+.dashboard-page .quick-link { transition: transform .2s ease, box-shadow .2s ease; }
+.dashboard-page .quick-link:hover { transform: translateY(-2px); box-shadow: 0 8px 20px #26374b16; }
+.dashboard-queue-actions, .patient-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dashboard-page .main { width: 0; min-width: 0; max-width: none; flex: 1 1 0; }
+.dashboard-page #pageContent, .dashboard-page #dashboardQueuePanel, .dashboard-page .table-wrap { width: 100%; min-width: 0; max-width: 100%; }
+.dashboard-page .table-wrap { overflow-x: auto; }
+@media (max-width: 700px) {
+    .dashboard-page .main { width: 100%; }
+    .dashboard-page .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-page .panel { padding: 15px; }
+}
+

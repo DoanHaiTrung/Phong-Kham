@@ -1,0 +1,14 @@
+.users-page .status { white-space: nowrap; }
+.users-page .permission-toolbar { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(220px, .8fr); align-items: end; gap: 16px; margin-bottom: 20px; }
+.users-page .permission-toolbar .field { margin: 0; }
+@media (max-width: 700px) { .users-page .permission-toolbar { grid-template-columns: 1fr; } .users-page table { min-width: 680px; } }
+
+.account-list-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.account-list-actions .btn { white-space: nowrap; }
+.account-list-panel { margin-top: 18px; }
+.account-pagination { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 24px; margin-top: 14px; }
+.account-pagination-summary { color: var(--muted, #64748b); font-size: 13px; }
+.account-pagination-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 14px; margin-left: auto; }
+.account-pagination-controls .btn { min-width: 42px; padding-inline: 14px; }
+.account-pagination-ellipsis { align-self: center; color: var(--muted, #64748b); }
+@media (max-width: 600px) { .account-pagination { align-items: stretch; flex-direction: column; } }

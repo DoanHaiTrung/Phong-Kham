@@ -1,0 +1,106 @@
+2026-12-17 16:01:22.227 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-17 16:01:22.975 +07:00 [INF] Now listening on: https://localhost:5102
+2026-12-17 16:01:22.980 +07:00 [INF] Now listening on: http://localhost:5002
+2026-12-17 16:01:23.048 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-17 16:01:23.069 +07:00 [INF] Hosting environment: Development
+2026-12-17 16:01:23.072 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\QuanTri
+2026-12-17 16:01:23.805 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5102/swagger - null null
+2026-12-17 16:01:24.027 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5102/swagger - 301 0 null 224.2998ms
+2026-12-17 16:01:24.033 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5102/swagger/index.html - null null
+2026-12-17 16:01:24.123 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-17 16:01:24.125 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5102/swagger/swagger-ui-bundle.js - null null
+2026-12-17 16:01:24.125 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5102/swagger/swagger-ui.css - null null
+2026-12-17 16:01:24.125 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5102/swagger/swagger-ui-standalone-preset.js - null null
+2026-12-17 16:01:24.131 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5102/swagger/index.html - 200 null text/html;charset=utf-8 96.9753ms
+2026-12-17 16:01:24.167 +07:00 [INF] Sending file. Request path: '/swagger-ui.css'. Physical path: 'N/A'
+2026-12-17 16:01:24.167 +07:00 [INF] Sending file. Request path: '/swagger-ui-standalone-preset.js'. Physical path: 'N/A'
+2026-12-17 16:01:24.171 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5102/swagger/swagger-ui-standalone-preset.js - 200 null text/javascript 45.87ms
+2026-12-17 16:01:24.171 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5102/swagger/swagger-ui.css - 200 null text/css 46.0036ms
+2026-12-17 16:01:24.173 +07:00 [INF] Sending file. Request path: '/swagger-ui-bundle.js'. Physical path: 'N/A'
+2026-12-17 16:01:24.180 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5102/swagger/swagger-ui-bundle.js - 200 null text/javascript 55.3595ms
+2026-12-17 16:01:24.453 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5102/swagger/v1/swagger.json - null null
+2026-12-17 16:01:24.477 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5102/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 25.207ms
+2026-12-17 16:01:24.635 +07:00 [INF] Request starting HTTP/2 GET https://localhost:5102/swagger/favicon-32x32.png - null null
+2026-12-17 16:01:24.640 +07:00 [INF] Sending file. Request path: '/favicon-32x32.png'. Physical path: 'N/A'
+2026-12-17 16:01:24.643 +07:00 [INF] Request finished HTTP/2 GET https://localhost:5102/swagger/favicon-32x32.png - 200 628 image/png 8.1097ms
+2026-12-17 16:02:05.576 +07:00 [INF] Request starting HTTP/1.1 OPTIONS http://localhost:5002/api/reports/daily-summary - null null
+2026-12-17 16:02:05.603 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:05.608 +07:00 [INF] Request finished HTTP/1.1 OPTIONS http://localhost:5002/api/reports/daily-summary - 204 null null 31.4054ms
+2026-12-17 16:02:05.614 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5002/api/reports/daily-summary - null null
+2026-12-17 16:02:05.622 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:09.772 +07:00 [INF] Request starting HTTP/1.1 OPTIONS http://localhost:5002/api/permissions/accounts - null null
+2026-12-17 16:02:09.780 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:09.782 +07:00 [INF] Request finished HTTP/1.1 OPTIONS http://localhost:5002/api/permissions/accounts - 204 null null 10.7459ms
+2026-12-17 16:02:09.789 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5002/api/permissions/accounts - null null
+2026-12-17 16:02:09.798 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:10.432 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.QuanTriController.GetPermissionAccounts (PhongKham.QuanTri)'
+2026-12-17 16:02:10.432 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.BaoCaoController.GetDailySummary (PhongKham.QuanTri)'
+2026-12-17 16:02:10.486 +07:00 [INF] Route matched with {action = "GetPermissionAccounts", controller = "QuanTri"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicAccountModel]] GetPermissionAccounts() on controller PhongKham.API.Controllers.QuanTriController (PhongKham.QuanTri).
+2026-12-17 16:02:10.492 +07:00 [INF] Route matched with {action = "GetDailySummary", controller = "BaoCao"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicDailyReportModel]] GetDailySummary(System.Nullable`1[System.DateOnly], System.Nullable`1[System.DateOnly]) on controller PhongKham.API.Controllers.BaoCaoController (PhongKham.QuanTri).
+2026-12-17 16:02:10.722 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicAccountModel, PhongKham.Model, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-17 16:02:10.753 +07:00 [INF] Executed action PhongKham.API.Controllers.QuanTriController.GetPermissionAccounts (PhongKham.QuanTri) in 245.739ms
+2026-12-17 16:02:10.756 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.QuanTriController.GetPermissionAccounts (PhongKham.QuanTri)'
+2026-12-17 16:02:10.758 +07:00 [INF] API request GET /api/permissions/accounts completed with 200 in 343.903 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-17 16:02:10.762 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5002/api/permissions/accounts - 200 null application/json; charset=utf-8 972.9616ms
+2026-12-17 16:02:10.782 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicDailyReportModel, PhongKham.Model, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-17 16:02:10.785 +07:00 [INF] Executed action PhongKham.API.Controllers.BaoCaoController.GetDailySummary (PhongKham.QuanTri) in 267.3043ms
+2026-12-17 16:02:10.788 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.BaoCaoController.GetDailySummary (PhongKham.QuanTri)'
+2026-12-17 16:02:10.790 +07:00 [INF] API request GET /api/reports/daily-summary completed with 200 in 375.766 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-17 16:02:10.792 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5002/api/reports/daily-summary - 200 null application/json; charset=utf-8 5177.4997ms
+2026-12-17 16:02:12.037 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5002/api/permissions/accounts - null null
+2026-12-17 16:02:12.043 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:12.055 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.QuanTriController.GetPermissionAccounts (PhongKham.QuanTri)'
+2026-12-17 16:02:12.062 +07:00 [INF] Route matched with {action = "GetPermissionAccounts", controller = "QuanTri"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicAccountModel]] GetPermissionAccounts() on controller PhongKham.API.Controllers.QuanTriController (PhongKham.QuanTri).
+2026-12-17 16:02:12.136 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicAccountModel, PhongKham.Model, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-17 16:02:12.153 +07:00 [INF] Executed action PhongKham.API.Controllers.QuanTriController.GetPermissionAccounts (PhongKham.QuanTri) in 84.4577ms
+2026-12-17 16:02:12.156 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.QuanTriController.GetPermissionAccounts (PhongKham.QuanTri)'
+2026-12-17 16:02:12.157 +07:00 [INF] API request GET /api/permissions/accounts completed with 200 in 103.883 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-17 16:02:12.161 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5002/api/permissions/accounts - 200 null application/json; charset=utf-8 123.42ms
+2026-12-17 16:02:12.177 +07:00 [INF] Request starting HTTP/1.1 OPTIONS http://localhost:5002/api/permissions/TK000001 - null null
+2026-12-17 16:02:12.180 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:12.181 +07:00 [INF] Request finished HTTP/1.1 OPTIONS http://localhost:5002/api/permissions/TK000001 - 204 null null 4.9265ms
+2026-12-17 16:02:12.185 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5002/api/permissions/TK000001 - null null
+2026-12-17 16:02:12.187 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:12.188 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.QuanTriController.GetPermissions (PhongKham.QuanTri)'
+2026-12-17 16:02:12.191 +07:00 [INF] Route matched with {action = "GetPermissions", controller = "QuanTri"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicPermissionModel]] GetPermissions(System.String) on controller PhongKham.API.Controllers.QuanTriController (PhongKham.QuanTri).
+2026-12-17 16:02:12.202 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicPermissionModel, PhongKham.Model, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-17 16:02:12.205 +07:00 [INF] Executed action PhongKham.API.Controllers.QuanTriController.GetPermissions (PhongKham.QuanTri) in 11.4896ms
+2026-12-17 16:02:12.209 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.QuanTriController.GetPermissions (PhongKham.QuanTri)'
+2026-12-17 16:02:12.210 +07:00 [INF] API request GET /api/permissions/TK000001 completed with 200 in 22.359 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-17 16:02:12.213 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5002/api/permissions/TK000001 - 200 null application/json; charset=utf-8 28.0451ms
+2026-12-17 16:02:12.694 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5002/api/permissions/accounts - null null
+2026-12-17 16:02:12.699 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:12.701 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.QuanTriController.GetPermissionAccounts (PhongKham.QuanTri)'
+2026-12-17 16:02:12.702 +07:00 [INF] Route matched with {action = "GetPermissionAccounts", controller = "QuanTri"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicAccountModel]] GetPermissionAccounts() on controller PhongKham.API.Controllers.QuanTriController (PhongKham.QuanTri).
+2026-12-17 16:02:12.758 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicAccountModel, PhongKham.Model, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-17 16:02:12.767 +07:00 [INF] Executed action PhongKham.API.Controllers.QuanTriController.GetPermissionAccounts (PhongKham.QuanTri) in 57.1162ms
+2026-12-17 16:02:12.769 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.QuanTriController.GetPermissionAccounts (PhongKham.QuanTri)'
+2026-12-17 16:02:12.770 +07:00 [INF] API request GET /api/permissions/accounts completed with 200 in 69.674 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-17 16:02:12.773 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5002/api/permissions/accounts - 200 null application/json; charset=utf-8 79.3824ms
+2026-12-17 16:02:16.072 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5002/api/reports/daily-summary - null null
+2026-12-17 16:02:16.079 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:16.081 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.BaoCaoController.GetDailySummary (PhongKham.QuanTri)'
+2026-12-17 16:02:16.083 +07:00 [INF] Route matched with {action = "GetDailySummary", controller = "BaoCao"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicDailyReportModel]] GetDailySummary(System.Nullable`1[System.DateOnly], System.Nullable`1[System.DateOnly]) on controller PhongKham.API.Controllers.BaoCaoController (PhongKham.QuanTri).
+2026-12-17 16:02:16.108 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicDailyReportModel, PhongKham.Model, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-17 16:02:16.111 +07:00 [INF] Executed action PhongKham.API.Controllers.BaoCaoController.GetDailySummary (PhongKham.QuanTri) in 23.4941ms
+2026-12-17 16:02:16.114 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.BaoCaoController.GetDailySummary (PhongKham.QuanTri)'
+2026-12-17 16:02:16.115 +07:00 [INF] API request GET /api/reports/daily-summary completed with 200 in 34.486 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-17 16:02:16.119 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5002/api/reports/daily-summary - 200 null application/json; charset=utf-8 46.5831ms
+2026-12-17 16:02:16.133 +07:00 [INF] Request starting HTTP/1.1 OPTIONS http://localhost:5002/api/reports/revenue-by-doctor?from=2026-08-18&to=2026-12-16 - null null
+2026-12-17 16:02:16.139 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:16.140 +07:00 [INF] Request finished HTTP/1.1 OPTIONS http://localhost:5002/api/reports/revenue-by-doctor?from=2026-08-18&to=2026-12-16 - 204 null null 6.776ms
+2026-12-17 16:02:16.147 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5002/api/reports/revenue-by-doctor?from=2026-08-18&to=2026-12-16 - null null
+2026-12-17 16:02:16.152 +07:00 [INF] CORS policy execution successful.
+2026-12-17 16:02:16.154 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.BaoCaoController.GetDoctorRevenue (PhongKham.QuanTri)'
+2026-12-17 16:02:16.158 +07:00 [INF] Route matched with {action = "GetDoctorRevenue", controller = "BaoCao"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicDoctorRevenueModel]] GetDoctorRevenue(System.DateOnly, System.DateOnly) on controller PhongKham.API.Controllers.BaoCaoController (PhongKham.QuanTri).
+2026-12-17 16:02:16.198 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicDoctorRevenueModel, PhongKham.Model, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-17 16:02:16.203 +07:00 [INF] Executed action PhongKham.API.Controllers.BaoCaoController.GetDoctorRevenue (PhongKham.QuanTri) in 41.856ms
+2026-12-17 16:02:16.205 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.BaoCaoController.GetDoctorRevenue (PhongKham.QuanTri)'
+2026-12-17 16:02:16.207 +07:00 [INF] API request GET /api/reports/revenue-by-doctor completed with 200 in 53.472 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-17 16:02:16.210 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5002/api/reports/revenue-by-doctor?from=2026-08-18&to=2026-12-16 - 200 null application/json; charset=utf-8 63.5576ms
+2026-12-17 19:52:43.725 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-17 19:52:44.443 +07:00 [INF] Now listening on: https://localhost:5102
+2026-12-17 19:52:44.443 +07:00 [INF] Now listening on: http://localhost:5002
+2026-12-17 19:52:44.445 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-17 19:52:44.446 +07:00 [INF] Hosting environment: Development
+2026-12-17 19:52:44.446 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Bài Làm\backend\QuanTri
