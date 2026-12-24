@@ -4,11 +4,15 @@
     angular.module("MedCareCore", []).factory("ApiClient", ["$http", "$q", function ($http, $q) {
         function request(path, options = {}) {
             const method = String(options.method || "GET").toUpperCase();
+            const apiBase = String(window.MEDCARE_API_BASE || "").replace(/\/+$/, "");
+            if (!apiBase) return $q.reject(new Error("Chưa cấu hình địa chỉ Gateway/API. Hãy kiểm tra api-config.js."));
             const value = String(path);
             const queryIndex = value.indexOf("?");
             const route = queryIndex < 0 ? value : value.slice(0, queryIndex);
             const query = queryIndex < 0 ? "" : value.slice(queryIndex);
-            const translated = typeof translateApiPath === "function" ? translateApiPath(route, method) : route;
+            const translated = typeof window.translateApiPath === "function"
+                ? window.translateApiPath(route, method)
+                : route;
             const token = localStorage.getItem("token");
             if (!token) {
                 const loginPage = window.MEDCARE_FRONTEND_ROOT ? new URL("index.html", window.MEDCARE_FRONTEND_ROOT).href : "../../index.html";
@@ -20,7 +24,7 @@
             const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
             const config = {
                 method,
-                url: `${window.MEDCARE_API_BASE}${translated}${query}`,
+                url: `${apiBase}${translated}${query}`,
                 headers: {
                     ...(apiKey ? { "X-API-Key": apiKey } : {}),
                     Authorization: `Bearer ${token}`,
@@ -40,7 +44,21 @@
                 config.timeout = canceler.promise;
             }
 
-            return $http(config).then((response) => response.status === 204 ? null : response.data).catch((response) => {
+            return $http(config).then((response) => {
+                const data = response.status === 204 ? null : response.data;
+                if (method !== "GET") {
+                    const fallback = method === "DELETE"
+                        ? "Đã xóa dữ liệu thành công."
+                        : method === "PUT" || method === "PATCH"
+                            ? "Cập nhật thành công."
+                            : "Thao tác thành công.";
+                    const message = data && typeof data === "object" ? data.message : null;
+                    window.dispatchEvent(new CustomEvent("medcare:api-success", {
+                        detail: { message: message || options.successMessage || fallback }
+                    }));
+                }
+                return data;
+            }).catch((response) => {
                 response = response || {};
                 if (options.signal?.aborted) {
                     const cancelled = new Error("Yêu cầu đã bị hủy.");

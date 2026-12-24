@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Hồ sơ sức khỏe</title>
-    <link rel="stylesheet" href="../../dungchung/app-shell.css?v=20261224-orange-nav">
+    <link rel="stylesheet" href="../../dangnhap/app-shell.css?v=20261224-orange-nav">
     <link rel="stylesheet" href="../css/ho-so-suc-khoe.css?v=20261224-patient-ui">
 </head>
 <body class="patient-portal" data-patient-page="dashboard" data-angular-api="PatientApi" ng-controller="PatientHealthController as vm" ng-cloak>
@@ -20,7 +20,7 @@
                 <a data-page="prescriptions" href="don-thuoc.html">Đơn thuốc</a>
                 <a data-page="invoices" href="hoa-don.html">Hóa đơn</a>
             </nav>
-            <div class="side-bottom"><a href="../../dungchung/account.html">Tài khoản</a><a href="../../index.html">Đăng xuất</a></div>
+            <div class="side-bottom"><a href="../../dangnhap/account.html">Tài khoản</a><a href="../../index.html">Đăng xuất</a></div>
         </aside>
 
         <main class="main">
@@ -30,7 +30,7 @@
                     <h1>Hồ sơ sức khỏe</h1>
                     <p class="page-subtitle">Theo dõi thông tin và lịch sử chăm sóc sức khỏe của bạn</p>
                 </div>
-                <a class="account-shortcut" href="../../dungchung/account.html"><span class="account-avatar" ng-bind="vm.avatar || 'BN'"></span><span><b>Tài khoản</b><small>Quản lý thông tin</small></span></a>
+                <a class="account-shortcut" href="../../dangnhap/account.html"><span class="account-avatar" ng-bind="vm.avatar || 'BN'"></span><span><b>Tài khoản</b><small>Quản lý thông tin</small></span></a>
             </header>
 
             <div class="panel api-error" ng-if="vm.error" role="alert" ng-bind="vm.error"></div>
@@ -140,10 +140,10 @@
         </main>
     </div>
 
-    <script src="../../dungchung/api-config.js?v=20261224-gateway"></script>
-    <script src="../../dungchung/app-shell.js?v=20261224-home-permissions-2"></script>
+    <script src="../../dangnhap/api-config.js?v=20261225-direct-api"></script>
+    <script src="../../dangnhap/app-shell.js?v=20261225-direct-api"></script>
     <script src="../../angular/angular-1.8.2.min.js"></script>
-    <script src="../../angular/global.js?v=20261224-home-permissions-2"></script><script src="../../angular/home.js?v=20261224-home-permissions-2"></script>
+    <script src="../../angular/global.js?v=20261225-direct-api"></script><script src="../../angular/home.js?v=20261224-home-permissions-2"></script>
     <script src="../../angular/benhnhan.js?v=20261224-flat-angular"></script>
         <script src="../js/ho-so-suc-khoe.js?v=20261224-angular-controller"></script>
     <script>angular.bootstrap(document, ["MedCareShell", "MedCarePatient"]);</script>

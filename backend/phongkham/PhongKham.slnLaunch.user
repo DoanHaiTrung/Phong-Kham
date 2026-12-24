@@ -1,8 +1,0 @@
-[
-  {
-    "Name": "PhongKham API",
-    "Projects": [
-      { "Path": "PhongKham\\PhongKham.csproj", "Action": "Start", "DebugTarget": "API" }
-    ]
-  }
-]

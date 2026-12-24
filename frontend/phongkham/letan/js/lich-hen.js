@@ -107,8 +107,8 @@ async function handleReceptionConfirmation(item, button) {
     if (!id) return;
     button.disabled = true;
     try {
-        await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/xac-nhan`, { method: "POST" });
-        showToast("Đã xác nhận tiếp nhận lịch hẹn.");
+        const result = await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/xac-nhan`, { method: "POST" });
+        showToast(result?.message || "Đã xác nhận tiếp nhận lịch hẹn.");
         appointmentItems = await requestApi(appointmentListPath);
         fillAppointmentStatuses();
         renderAppointments();
@@ -124,8 +124,8 @@ async function handleReceptionRejection(item, button) {
     if (!id) return;
     button.disabled = true;
     try {
-        await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/tu-choi`, { method: "POST" });
-        showToast("Đã từ chối lịch hẹn.");
+        const result = await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/tu-choi`, { method: "POST" });
+        showToast(result?.message || "Đã từ chối lịch hẹn.");
         appointmentItems = await requestApi(appointmentListPath);
         fillAppointmentStatuses();
         renderAppointments();
@@ -210,7 +210,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const values = new FormData(bookingForm);
         submitButton.disabled = true;
         try {
-            await requestApi(`/appointments/${encodeURIComponent(appointmentValue(editingAppointment, "id", "Id"))}`, {
+            const result = await requestApi(`/appointments/${encodeURIComponent(appointmentValue(editingAppointment, "id", "Id"))}`, {
                 method: "PUT",
                 body: JSON.stringify({
                     patientId: String(values.get("patientId")).trim(),
@@ -222,7 +222,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
             closeBookingModal();
             bookingForm.reset();
-            showToast("Đã cập nhật lịch hẹn.");
+            showToast(result?.message || "Đã cập nhật lịch hẹn.");
             editingAppointment = null;
             appointmentItems = await requestApi(appointmentListPath);
             fillAppointmentStatuses();

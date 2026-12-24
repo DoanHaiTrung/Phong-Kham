@@ -587,6 +587,7 @@ IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(
     ALTER TABLE dbo.HoaDonChiTiet DROP CONSTRAINT CK_HoaDonChiTiet_Loai;
 IF COL_LENGTH(N'dbo.HoaDonChiTiet',N'LoaiKhoanThu') IS NULL
     ALTER TABLE dbo.HoaDonChiTiet ADD LoaiKhoanThu NVARCHAR(30) NOT NULL CONSTRAINT DF_HoaDonChiTiet_LoaiKhoanThu DEFAULT N'DICH_VU';
+GO
 UPDATE dbo.HoaDonChiTiet SET LoaiKhoanThu=CASE WHEN MaThuoc IS NOT NULL THEN N'THUOC' ELSE N'DICH_VU' END;
 ALTER TABLE dbo.HoaDonChiTiet WITH CHECK ADD CONSTRAINT CK_HoaDonChiTiet_Loai
     CHECK ((LoaiKhoanThu=N'THUOC' AND MaThuoc IS NOT NULL AND MaDichVu IS NULL)

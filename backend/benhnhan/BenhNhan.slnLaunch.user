@@ -1,8 +1,0 @@
-[
-  {
-    "Name": "BenhNhan API",
-    "Projects": [
-      { "Path": "BenhNhan\\BenhNhan.csproj", "Action": "Start", "DebugTarget": "API" }
-    ]
-  }
-]

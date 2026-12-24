@@ -1,8 +1,0 @@
-[
-  {
-    "Name": "Admin API",
-    "Projects": [
-      { "Path": "Admin\\Admin.csproj", "Action": "Start", "DebugTarget": "API" }
-    ]
-  }
-]

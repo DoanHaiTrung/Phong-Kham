@@ -429,10 +429,15 @@ GO
 DECLARE @BaseExamFee DECIMAL(18,2);
 SELECT TOP(1) @BaseExamFee=DonGia FROM dbo.DichVu WHERE TenDichVu=N'Khám tổng quát' AND DangHoatDong=1 ORDER BY MaDichVu;
 IF @BaseExamFee IS NOT NULL
+BEGIN
     INSERT dbo.BangGiaKham(ChuyenKhoa,DonGia)
     SELECT DISTINCT l.ChuyenKhoa,@BaseExamFee FROM dbo.LichHen l
     WHERE NULLIF(LTRIM(RTRIM(l.ChuyenKhoa)),N'') IS NOT NULL
       AND NOT EXISTS(SELECT 1 FROM dbo.BangGiaKham g WHERE g.BacSi IS NULL AND g.ChuyenKhoa=l.ChuyenKhoa AND g.DangApDung=1);
+    IF NOT EXISTS(SELECT 1 FROM dbo.BangGiaKham
+                  WHERE BacSi IS NULL AND ChuyenKhoa=N'Khách vãng lai' AND DangApDung=1)
+        INSERT dbo.BangGiaKham(ChuyenKhoa,DonGia) VALUES(N'Khách vãng lai',@BaseExamFee);
+END;
 GO
 
 /* Keep names realistic on synthetic demo profiles from older seed versions; never touch non-demo patients. */
