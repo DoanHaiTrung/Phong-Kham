@@ -406,13 +406,13 @@ GO
  FROM dbo.DonThuoc d JOIN dbo.BenhNhan b ON b.MaBenhNhan=d.MaBenhNhan LEFT JOIN dbo.ChiTietDonThuoc c ON c.MaDonThuoc=d.MaDonThuoc LEFT JOIN dbo.Thuoc t ON t.MaThuoc=c.MaThuoc
  WHERE b.SoDienThoai LIKE '0999%' AND d.DaXoa=0 GROUP BY d.MaDonThuoc,d.MaBenhNhan,d.MaLanKham)
 INSERT dbo.HoaDon(MaBenhNhan,MaLanKham,TienKham,TienThuoc,TienDichVu,PhuongThucThanhToan,TrangThai)
-SELECT k.MaBenhNhan,k.MaLanKham,150000,k.TienThuoc,0,
+SELECT k.MaBenhNhan,k.MaLanKham,COALESCE((SELECT TOP(1) DonGia FROM dbo.DichVu WHERE TenDichVu=N'Khám tổng quát' AND DangHoatDong=1 ORDER BY MaDichVu),0),k.TienThuoc,0,
        IIF(k.So%4=0,N'Tiền mặt',NULL),
        IIF(k.So%4=0,N'Đã thanh toán',N'Chưa thanh toán')
 FROM K k WHERE k.So%2=0 AND NOT EXISTS(SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=k.MaLanKham AND h.DaXoa=0);
 GO
-INSERT dbo.HoaDonChiTiet(MaHoaDon,MaThuoc,NoiDung,SoLuong,DonGia)
-SELECT h.MaHoaDon,c.MaThuoc,LEFT(CONCAT(t.TenThuoc,N' ',t.HamLuong,N' · ',c.LieuDung,N' · ',c.DuongDung),300),c.SoLuong,t.DonGia
+INSERT dbo.HoaDonChiTiet(MaHoaDon,MaThuoc,LoaiKhoanThu,NoiDung,SoLuong,DonGia)
+SELECT h.MaHoaDon,c.MaThuoc,N'THUOC',LEFT(CONCAT(t.TenThuoc,N' ',t.HamLuong,N' · ',c.LieuDung,N' · ',c.DuongDung),300),c.SoLuong,t.DonGia
 FROM dbo.HoaDon h
 JOIN dbo.DonThuoc d ON d.MaLanKham=h.MaLanKham AND d.DaXoa=0
 JOIN dbo.BenhNhan b ON b.MaBenhNhan=d.MaBenhNhan AND b.SoDienThoai LIKE '0999%'
@@ -423,6 +423,16 @@ GO
 
 IF NOT EXISTS(SELECT 1 FROM dbo.DichVu)
     INSERT dbo.DichVu(TenDichVu,NhomDichVu,DonGia) VALUES (N'Khám tổng quát',N'Khám bệnh',150000),(N'Xét nghiệm máu',N'Cận lâm sàng',120000),(N'Điện tim',N'Cận lâm sàng',90000),(N'Siêu âm ổ bụng',N'Chẩn đoán hình ảnh',250000);
+GO
+
+/* Seed specialty tariffs from the configurable consultation service price. */
+DECLARE @BaseExamFee DECIMAL(18,2);
+SELECT TOP(1) @BaseExamFee=DonGia FROM dbo.DichVu WHERE TenDichVu=N'Khám tổng quát' AND DangHoatDong=1 ORDER BY MaDichVu;
+IF @BaseExamFee IS NOT NULL
+    INSERT dbo.BangGiaKham(ChuyenKhoa,DonGia)
+    SELECT DISTINCT l.ChuyenKhoa,@BaseExamFee FROM dbo.LichHen l
+    WHERE NULLIF(LTRIM(RTRIM(l.ChuyenKhoa)),N'') IS NOT NULL
+      AND NOT EXISTS(SELECT 1 FROM dbo.BangGiaKham g WHERE g.BacSi IS NULL AND g.ChuyenKhoa=l.ChuyenKhoa AND g.DangApDung=1);
 GO
 
 /* Keep names realistic on synthetic demo profiles from older seed versions; never touch non-demo patients. */
@@ -931,6 +941,19 @@ WHERE k.DaXoa = 0 AND k.TrangThai = N'Hoàn thành'
 COMMIT TRANSACTION;
 GO
 
+/* Create auditable opening lots for demo inventory that predates lot tracking. */
+DECLARE @OpeningLots TABLE(MaLo BIGINT,MaThuoc NVARCHAR(30),SoLuong INT);
+INSERT dbo.ThuocLo(MaThuoc,SoLo,HanSuDung,SoLuongTon,DonGiaNhap)
+OUTPUT inserted.MaLo,inserted.MaThuoc,inserted.SoLuongTon INTO @OpeningLots
+SELECT t.MaThuoc,CONCAT(N'DEMO-',t.MaThuoc),t.HanSuDung,t.SoLuongTon,0
+FROM dbo.Thuoc t
+WHERE t.SoLuongTon>0
+  AND NOT EXISTS(SELECT 1 FROM dbo.ThuocLo l WHERE l.MaThuoc=t.MaThuoc AND l.SoLuongTon>0);
+INSERT dbo.KhoGiaoDich(MaThuoc,MaLo,LoaiGiaoDich,SoLuong,TonTruoc,TonSau,LyDo,NguoiThucHien)
+SELECT MaThuoc,MaLo,N'NHAP',SoLuong,0,SoLuong,N'Nạp tồn ban đầu cho dữ liệu demo',N'Demo seed'
+FROM @OpeningLots;
+GO
+
 /* Ensure every completed encounter has a paid invoice for patient viewing. */
 BEGIN TRANSACTION;
 
@@ -967,8 +990,8 @@ WHERE k.DaXoa = 0 AND k.TrangThai = N'Hoàn thành'
   AND NOT EXISTS
   (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham = k.MaLanKham AND h.DaXoa = 0);
 
-INSERT dbo.HoaDonChiTiet (MaHoaDon, MaThuoc, NoiDung, SoLuong, DonGia)
-SELECT h.MaHoaDon, c.MaThuoc, t.TenThuoc, c.SoLuong, t.DonGia
+INSERT dbo.HoaDonChiTiet (MaHoaDon, MaThuoc, LoaiKhoanThu, NoiDung, SoLuong, DonGia)
+SELECT h.MaHoaDon, c.MaThuoc, N'THUOC', t.TenThuoc, c.SoLuong, t.DonGia
 FROM dbo.HoaDon h
 INNER JOIN dbo.DonThuoc d ON d.MaLanKham = h.MaLanKham AND d.DaXoa = 0
 INNER JOIN dbo.ChiTietDonThuoc c ON c.MaDonThuoc = d.MaDonThuoc

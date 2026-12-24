@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dayStart = new Date(year, month - 1, day);
     const nextDayStart = new Date(year, month - 1, day + 1);
     const countRequests = [
-        ...(!isDoctor ? [["patients", "/patients", "#patientCount"]] : []),
+        ...(!isDoctor ? [["patients", "/patients?pageSize=1", "#patientCount"]] : []),
         ...(!isPharmacist ? [["prescriptions", "/prescriptions/count", "#prescriptionCount"]] : []),
         ["pharmacy", "/drugs/count", "#drugCount"]
     ];
@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.querySelector("#prescriptionCountNote").textContent = "Chờ thanh toán hoặc cấp phát";
         document.querySelector("#dashboardQueueTitle").textContent = "Đơn thuốc chờ xử lý";
         document.querySelector("#dashboardQueueNote").textContent = "Các đơn đang chờ dược sĩ tiếp nhận";
-        document.querySelector("#dashboardQueueLink").href = "../../nguoi-dung/bacsi/pages/don-thuoc.html";
+        document.querySelector("#dashboardQueueLink").href = "../../phongkham/bacsi/pages/don-thuoc.html";
         document.querySelector("#dashboardQueueLink").textContent = "Mở danh sách đơn thuốc";
     }
     let apiErrorShown = false;

@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Gateway",
+    "Projects": [
+      { "Path": "Gateway.csproj", "Action": "Start", "DebugTarget": "Gateway" }
+    ]
+  },
+  {
+    "Name": "Gateway + tất cả API",
+    "Projects": [
+      { "Path": "../admin/api/Admin.csproj", "Action": "Start", "DebugTarget": "API" },
+      { "Path": "../phongkham/api/PhongKham.csproj", "Action": "Start", "DebugTarget": "API" },
+      { "Path": "../benhnhan/api/BenhNhan.csproj", "Action": "Start", "DebugTarget": "API" },
+      { "Path": "Gateway.csproj", "Action": "Start", "DebugTarget": "Gateway" }
+    ]
+  }
+]

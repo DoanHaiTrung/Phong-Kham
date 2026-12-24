@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yuna | Hồ sơ sức khỏe</title>
+    <link rel="stylesheet" href="../../dungchung/app-shell.css?v=20261224-orange-nav">
+    <link rel="stylesheet" href="../css/ho-so-suc-khoe.css?v=20261224-patient-ui">
+</head>
+<body class="patient-portal" data-patient-page="dashboard" data-angular-api="PatientApi" ng-controller="PatientHealthController as vm" ng-cloak>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../index.html"><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></a>
+            <div class="nav-label">CỔNG BỆNH NHÂN</div>
+            <nav class="side-nav">
+                <a class="active" data-page="dashboard" href="ho-so-suc-khoe.html">Tổng quan</a>
+                <a data-page="appointments" href="lich-hen.html">Lịch hẹn</a>
+                <a data-page="encounters" href="lich-su-kham.html">Lịch sử khám</a>
+                <a data-page="clinical" href="can-lam-sang.html">Cận lâm sàng</a>
+                <a data-page="prescriptions" href="don-thuoc.html">Đơn thuốc</a>
+                <a data-page="invoices" href="hoa-don.html">Hóa đơn</a>
+            </nav>
+            <div class="side-bottom"><a href="../../dungchung/account.html">Tài khoản</a><a href="../../index.html">Đăng xuất</a></div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar patient-topbar">
+                <div>
+                    <p class="crumb">YUNA · BỆNH NHÂN</p>
+                    <h1>Hồ sơ sức khỏe</h1>
+                    <p class="page-subtitle">Theo dõi thông tin và lịch sử chăm sóc sức khỏe của bạn</p>
+                </div>
+                <a class="account-shortcut" href="../../dungchung/account.html"><span class="account-avatar" ng-bind="vm.avatar || 'BN'"></span><span><b>Tài khoản</b><small>Quản lý thông tin</small></span></a>
+            </header>
+
+            <div class="panel api-error" ng-if="vm.error" role="alert" ng-bind="vm.error"></div>
+
+            <div class="patient-content">
+                <section class="profile-hero panel" id="overview">
+                    <div class="profile-identity">
+                        <div class="profile-avatar" ng-bind="vm.avatar || 'BN'"></div>
+                        <div>
+                            <p class="eyebrow">HỒ SƠ CÁ NHÂN</p>
+                            <h2 ng-bind="(vm.profile.name || vm.profile.Name) || 'Đang tải...' "></h2>
+                            <p class="muted" ng-bind="vm.contact || 'Đang tải thông tin liên hệ...'"></p>
+                        </div>
+                    </div>
+                    <div class="profile-health">
+                        <div><span>Mã bệnh nhân</span><b ng-bind="(vm.profile.code || vm.profile.Code) || '—'"></b></div>
+                        <div><span>Giới tính</span><b ng-bind="(vm.profile.gender || vm.profile.Gender) || '—'"></b></div>
+                        <div><span>Ngày sinh</span><b ng-bind="vm.birthDate || '—'"></b></div>
+                    </div>
+                </section>
+
+                <section class="overview-grid" aria-label="Tóm tắt hồ sơ">
+                    <a class="summary-card summary-blue" href="lich-hen.html"><span class="summary-icon">↗</span><span><small>Lịch hẹn</small><strong ng-bind="vm.counts.appointments"></strong><em>Sắp tới và đã đặt</em></span></a>
+                    <a class="summary-card summary-green" href="lich-su-kham.html"><span class="summary-icon">✓</span><span><small>Lượt khám</small><strong ng-bind="vm.counts.encounters"></strong><em>Lịch sử khám bệnh</em></span></a>
+                    <a class="summary-card summary-purple" href="don-thuoc.html"><span class="summary-icon">▤</span><span><small>Đơn thuốc</small><strong ng-bind="vm.counts.prescriptions"></strong><em>Đơn thuốc đã kê</em></span></a>
+                    <a class="summary-card summary-orange" href="hoa-don.html"><span class="summary-icon">₫</span><span><small>Hóa đơn</small><strong ng-bind="vm.counts.invoices"></strong><em>Chi phí khám chữa bệnh</em></span></a>
+                </section>
+
+                <section class="panel profile-details">
+                    <div class="panel-head"><div><p class="eyebrow">THÔNG TIN</p><h2>Thông tin hồ sơ</h2></div><span class="section-note">Thông tin được bảo mật</span></div>
+                    <div class="patient-profile-grid">
+                        <div class="patient-profile-item" ng-repeat="field in vm.profileFields track by field.label"><b ng-bind="field.label"></b><span ng-bind="field.value"></span></div>
+                    </div>
+                </section>
+
+                <section class="panel data-section" id="appointments">
+                    <div class="panel-head"><div><p class="eyebrow">LỊCH TRÌNH</p><h2>Lịch hẹn</h2></div><span class="section-count">{{ vm.tables.appointments.rows.length }} mục</span></div>
+                    <p class="muted section-description">Các lịch hẹn sắp tới và trạng thái xác nhận của phòng khám.</p>
+                    <div class="patient-table-wrap"><table class="patient-table">
+                        <thead><tr><th ng-repeat="header in vm.tables.appointments.headers track by $index" ng-bind="header"></th></tr></thead>
+                        <tbody>
+                            <tr ng-if="vm.tables.appointments.loading"><td ng-attr-colspan="{{ vm.tables.appointments.headers.length }}" class="patient-empty">Đang tải dữ liệu…</td></tr>
+                            <tr ng-if="vm.tables.appointments.error"><td ng-attr-colspan="{{ vm.tables.appointments.headers.length }}" class="patient-empty">{{ vm.tables.appointments.error }} <button class="patient-retry-button" type="button" ng-click="vm.loadTable('appointments')">Thử lại</button></td></tr>
+                            <tr ng-if="!vm.tables.appointments.loading && !vm.tables.appointments.error && !vm.tables.appointments.rows.length"><td ng-attr-colspan="{{ vm.tables.appointments.headers.length }}" class="patient-empty">Chưa có dữ liệu.</td></tr>
+                            <tr ng-repeat="row in vm.tables.appointments.rows track by $index"><td ng-repeat="cell in row track by $index" ng-bind="cell"></td></tr>
+                        </tbody>
+                    </table></div>
+                    <div class="patient-table-pager" ng-if="!vm.tables.appointments.loading && (vm.tables.appointments.page > 1 || vm.tables.appointments.hasMore)"><button type="button" ng-disabled="vm.tables.appointments.page <= 1" ng-click="vm.changePage('appointments', -1)">← Trước</button><span>Trang {{ vm.tables.appointments.page }}</span><button type="button" ng-disabled="!vm.tables.appointments.hasMore" ng-click="vm.changePage('appointments', 1)">Tiếp →</button></div>
+                </section>
+
+                <section class="panel data-section" id="encounters">
+                    <div class="panel-head"><div><p class="eyebrow">ĐIỀU TRỊ</p><h2>Lịch sử khám</h2></div><span class="section-count">{{ vm.tables.encounters.rows.length }} mục</span></div>
+                    <div class="patient-table-wrap"><table class="patient-table">
+                        <thead><tr><th ng-repeat="header in vm.tables.encounters.headers track by $index" ng-bind="header"></th></tr></thead>
+                        <tbody>
+                            <tr ng-if="vm.tables.encounters.loading"><td ng-attr-colspan="{{ vm.tables.encounters.headers.length }}" class="patient-empty">Đang tải dữ liệu…</td></tr>
+                            <tr ng-if="vm.tables.encounters.error"><td ng-attr-colspan="{{ vm.tables.encounters.headers.length }}" class="patient-empty">{{ vm.tables.encounters.error }} <button class="patient-retry-button" type="button" ng-click="vm.loadTable('encounters')">Thử lại</button></td></tr>
+                            <tr ng-if="!vm.tables.encounters.loading && !vm.tables.encounters.error && !vm.tables.encounters.rows.length"><td ng-attr-colspan="{{ vm.tables.encounters.headers.length }}" class="patient-empty">Chưa có dữ liệu.</td></tr>
+                            <tr ng-repeat="row in vm.tables.encounters.rows track by $index"><td ng-repeat="cell in row track by $index" ng-bind="cell"></td></tr>
+                        </tbody>
+                    </table></div>
+                    <div class="patient-table-pager" ng-if="!vm.tables.encounters.loading && (vm.tables.encounters.page > 1 || vm.tables.encounters.hasMore)"><button type="button" ng-disabled="vm.tables.encounters.page <= 1" ng-click="vm.changePage('encounters', -1)">← Trước</button><span>Trang {{ vm.tables.encounters.page }}</span><button type="button" ng-disabled="!vm.tables.encounters.hasMore" ng-click="vm.changePage('encounters', 1)">Tiếp →</button></div>
+                </section>
+
+                <section class="panel data-section" id="clinical">
+                    <div class="panel-head"><div><p class="eyebrow">KẾT QUẢ</p><h2>Tiền sử và cận lâm sàng</h2></div><span class="section-count">{{ vm.tables.clinicalTests.rows.length }} mục</span></div>
+                    <div class="patient-table-wrap"><table class="patient-table">
+                        <thead><tr><th ng-repeat="header in vm.tables.clinicalTests.headers track by $index" ng-bind="header"></th></tr></thead>
+                        <tbody>
+                            <tr ng-if="vm.tables.clinicalTests.loading"><td ng-attr-colspan="{{ vm.tables.clinicalTests.headers.length }}" class="patient-empty">Đang tải dữ liệu…</td></tr>
+                            <tr ng-if="vm.tables.clinicalTests.error"><td ng-attr-colspan="{{ vm.tables.clinicalTests.headers.length }}" class="patient-empty">{{ vm.tables.clinicalTests.error }} <button class="patient-retry-button" type="button" ng-click="vm.loadTable('clinicalTests')">Thử lại</button></td></tr>
+                            <tr ng-if="!vm.tables.clinicalTests.loading && !vm.tables.clinicalTests.error && !vm.tables.clinicalTests.rows.length"><td ng-attr-colspan="{{ vm.tables.clinicalTests.headers.length }}" class="patient-empty">Chưa có dữ liệu.</td></tr>
+                            <tr ng-repeat="row in vm.tables.clinicalTests.rows track by $index"><td ng-repeat="cell in row track by $index" ng-bind="cell"></td></tr>
+                        </tbody>
+                    </table></div>
+                    <div class="patient-table-pager" ng-if="!vm.tables.clinicalTests.loading && (vm.tables.clinicalTests.page > 1 || vm.tables.clinicalTests.hasMore)"><button type="button" ng-disabled="vm.tables.clinicalTests.page <= 1" ng-click="vm.changePage('clinicalTests', -1)">← Trước</button><span>Trang {{ vm.tables.clinicalTests.page }}</span><button type="button" ng-disabled="!vm.tables.clinicalTests.hasMore" ng-click="vm.changePage('clinicalTests', 1)">Tiếp →</button></div>
+                </section>
+
+                <section class="panel data-section" id="prescriptions">
+                    <div class="panel-head"><div><p class="eyebrow">THUỐC</p><h2>Đơn thuốc</h2></div><span class="section-count">{{ vm.tables.prescriptions.rows.length }} mục</span></div>
+                    <div class="patient-table-wrap"><table class="patient-table">
+                        <thead><tr><th ng-repeat="header in vm.tables.prescriptions.headers track by $index" ng-bind="header"></th></tr></thead>
+                        <tbody>
+                            <tr ng-if="vm.tables.prescriptions.loading"><td ng-attr-colspan="{{ vm.tables.prescriptions.headers.length }}" class="patient-empty">Đang tải dữ liệu…</td></tr>
+                            <tr ng-if="vm.tables.prescriptions.error"><td ng-attr-colspan="{{ vm.tables.prescriptions.headers.length }}" class="patient-empty">{{ vm.tables.prescriptions.error }} <button class="patient-retry-button" type="button" ng-click="vm.loadTable('prescriptions')">Thử lại</button></td></tr>
+                            <tr ng-if="!vm.tables.prescriptions.loading && !vm.tables.prescriptions.error && !vm.tables.prescriptions.rows.length"><td ng-attr-colspan="{{ vm.tables.prescriptions.headers.length }}" class="patient-empty">Chưa có dữ liệu.</td></tr>
+                            <tr ng-repeat="row in vm.tables.prescriptions.rows track by $index"><td ng-repeat="cell in row track by $index" ng-bind="cell"></td></tr>
+                        </tbody>
+                    </table></div>
+                    <div class="patient-table-pager" ng-if="!vm.tables.prescriptions.loading && (vm.tables.prescriptions.page > 1 || vm.tables.prescriptions.hasMore)"><button type="button" ng-disabled="vm.tables.prescriptions.page <= 1" ng-click="vm.changePage('prescriptions', -1)">← Trước</button><span>Trang {{ vm.tables.prescriptions.page }}</span><button type="button" ng-disabled="!vm.tables.prescriptions.hasMore" ng-click="vm.changePage('prescriptions', 1)">Tiếp →</button></div>
+                </section>
+
+                <section class="panel data-section" id="invoices">
+                    <div class="panel-head"><div><p class="eyebrow">THANH TOÁN</p><h2>Hóa đơn</h2></div><span class="section-count">{{ vm.tables.invoices.rows.length }} mục</span></div>
+                    <div class="patient-table-wrap"><table class="patient-table">
+                        <thead><tr><th ng-repeat="header in vm.tables.invoices.headers track by $index" ng-bind="header"></th></tr></thead>
+                        <tbody>
+                            <tr ng-if="vm.tables.invoices.loading"><td ng-attr-colspan="{{ vm.tables.invoices.headers.length }}" class="patient-empty">Đang tải dữ liệu…</td></tr>
+                            <tr ng-if="vm.tables.invoices.error"><td ng-attr-colspan="{{ vm.tables.invoices.headers.length }}" class="patient-empty">{{ vm.tables.invoices.error }} <button class="patient-retry-button" type="button" ng-click="vm.loadTable('invoices')">Thử lại</button></td></tr>
+                            <tr ng-if="!vm.tables.invoices.loading && !vm.tables.invoices.error && !vm.tables.invoices.rows.length"><td ng-attr-colspan="{{ vm.tables.invoices.headers.length }}" class="patient-empty">Chưa có dữ liệu.</td></tr>
+                            <tr ng-repeat="row in vm.tables.invoices.rows track by $index"><td ng-repeat="cell in row track by $index" ng-bind="cell"></td></tr>
+                        </tbody>
+                    </table></div>
+                    <div class="patient-table-pager" ng-if="!vm.tables.invoices.loading && (vm.tables.invoices.page > 1 || vm.tables.invoices.hasMore)"><button type="button" ng-disabled="vm.tables.invoices.page <= 1" ng-click="vm.changePage('invoices', -1)">← Trước</button><span>Trang {{ vm.tables.invoices.page }}</span><button type="button" ng-disabled="!vm.tables.invoices.hasMore" ng-click="vm.changePage('invoices', 1)">Tiếp →</button></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../dungchung/api-config.js?v=20261224-gateway"></script>
+    <script src="../../dungchung/app-shell.js?v=20261224-home-permissions-2"></script>
+    <script src="../../angular/angular-1.8.2.min.js"></script>
+    <script src="../../angular/global.js?v=20261224-home-permissions-2"></script><script src="../../angular/home.js?v=20261224-home-permissions-2"></script>
+    <script src="../../angular/benhnhan.js?v=20261224-flat-angular"></script>
+        <script src="../js/ho-so-suc-khoe.js?v=20261224-angular-controller"></script>
+    <script>angular.bootstrap(document, ["MedCareShell", "MedCarePatient"]);</script>
+</body>
+</html>

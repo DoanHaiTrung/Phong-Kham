@@ -1,0 +1,8 @@
+[
+  {
+    "Name": "PhongKham API",
+    "Projects": [
+      { "Path": "api\\PhongKham.csproj", "Action": "Start", "DebugTarget": "API" }
+    ]
+  }
+]

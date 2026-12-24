@@ -45,6 +45,12 @@ CREATE TABLE dbo.BenhNhan
     DaXoa BIT NOT NULL DEFAULT 0
 );
 GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.BenhNhan') AND name = N'IX_BenhNhan_ActivePage')
+    CREATE NONCLUSTERED INDEX IX_BenhNhan_ActivePage
+        ON dbo.BenhNhan(MaBenhNhan)
+        INCLUDE (HoTen, NgaySinh, GioiTinh, SoDienThoai, Email, DiaChi, TienSu, DiUng)
+        WHERE DaXoa = 0;
+GO
 IF OBJECT_ID(N'dbo.BenhNhanLichSu', N'U') IS NULL
 CREATE TABLE dbo.BenhNhanLichSu
 (
@@ -62,6 +68,11 @@ CREATE TABLE dbo.BenhNhanLichSu
     NguoiThayDoi NVARCHAR(150) NULL,
     ThoiGian DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.BenhNhanLichSu') AND name = N'IX_BenhNhanLichSu_BenhNhan_ThoiGian')
+    CREATE NONCLUSTERED INDEX IX_BenhNhanLichSu_BenhNhan_ThoiGian
+        ON dbo.BenhNhanLichSu(MaBenhNhan, ThoiGian DESC, MaLichSu DESC)
+        INCLUDE (HanhDong, HoTen, NguoiThayDoi);
 GO
 CREATE OR ALTER TRIGGER dbo.trg_BenhNhan_LuuLichSu
 ON dbo.BenhNhan
@@ -481,5 +492,134 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_LichHenNhac_ChoGui' A
         INCLUDE (MaLichHen, Kenh, DiaChiNhan, NoiDung) WHERE TrangThai = N'CHO_GUI';
 GO
 
-
-
+/* Inventory lots, configurable consultation fees, and auditable invoice settlement. */
+IF OBJECT_ID(N'dbo.ThuocLo', N'U') IS NULL
+CREATE TABLE dbo.ThuocLo
+(
+    MaLo BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MaThuoc NVARCHAR(30) NOT NULL REFERENCES dbo.Thuoc(MaThuoc),
+    SoLo NVARCHAR(60) NOT NULL,
+    HanSuDung DATE NULL,
+    SoLuongTon INT NOT NULL CONSTRAINT DF_ThuocLo_SoLuongTon DEFAULT 0,
+    DonGiaNhap DECIMAL(18,2) NOT NULL CONSTRAINT DF_ThuocLo_DonGiaNhap DEFAULT 0,
+    NgayNhap DATETIME2 NOT NULL CONSTRAINT DF_ThuocLo_NgayNhap DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT CK_ThuocLo_SoLuongTon CHECK (SoLuongTon >= 0),
+    CONSTRAINT CK_ThuocLo_DonGiaNhap CHECK (DonGiaNhap >= 0)
+);
+GO
+IF COL_LENGTH(N'dbo.KhoGiaoDich', N'MaLo') IS NULL
+    ALTER TABLE dbo.KhoGiaoDich ADD MaLo BIGINT NULL;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name=N'FK_KhoGiaoDich_ThuocLo')
+    ALTER TABLE dbo.KhoGiaoDich ADD CONSTRAINT FK_KhoGiaoDich_ThuocLo FOREIGN KEY(MaLo) REFERENCES dbo.ThuocLo(MaLo);
+GO
+IF NOT EXISTS (SELECT 1 FROM dbo.ThuocLo)
+BEGIN
+    INSERT dbo.ThuocLo(MaThuoc,SoLo,HanSuDung,SoLuongTon,DonGiaNhap)
+    SELECT MaThuoc,CONCAT(N'LEGACY-',MaThuoc),HanSuDung,SoLuongTon,0
+    FROM dbo.Thuoc WHERE SoLuongTon>0;
+END;
+GO
+INSERT dbo.KhoGiaoDich(MaThuoc,MaLo,LoaiGiaoDich,SoLuong,TonTruoc,TonSau,LyDo,NguoiThucHien)
+SELECT l.MaThuoc,l.MaLo,N'NHAP',l.SoLuongTon,0,l.SoLuongTon,N'Ghi nhận tồn hiện có khi chuyển sang quản lý theo lô',N'System migration'
+FROM dbo.ThuocLo l
+WHERE l.SoLo LIKE N'LEGACY-%' AND l.SoLuongTon>0
+  AND NOT EXISTS(SELECT 1 FROM dbo.KhoGiaoDich g WHERE g.MaLo=l.MaLo AND g.LoaiGiaoDich=N'NHAP');
+GO
+IF OBJECT_ID(N'dbo.BangGiaKham', N'U') IS NULL
+CREATE TABLE dbo.BangGiaKham
+(
+    MaBangGia INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    BacSi NVARCHAR(150) NULL,
+    ChuyenKhoa NVARCHAR(150) NULL,
+    DonGia DECIMAL(18,2) NOT NULL,
+    DangApDung BIT NOT NULL CONSTRAINT DF_BangGiaKham_DangApDung DEFAULT 1,
+    CONSTRAINT CK_BangGiaKham_DonGia CHECK (DonGia>=0),
+    CONSTRAINT CK_BangGiaKham_PhamVi CHECK (BacSi IS NOT NULL OR ChuyenKhoa IS NOT NULL)
+);
+GO
+IF OBJECT_ID(N'dbo.LanKhamDichVu', N'U') IS NULL
+CREATE TABLE dbo.LanKhamDichVu
+(
+    MaLanKhamDichVu BIGINT IDENTITY(1,1) PRIMARY KEY,
+    MaLanKham NVARCHAR(30) NOT NULL REFERENCES dbo.LanKham(MaLanKham),
+    MaDichVu NVARCHAR(30) NOT NULL REFERENCES dbo.DichVu(MaDichVu),
+    SoLuong INT NOT NULL DEFAULT 1,
+    DonGia DECIMAL(18,2) NOT NULL,
+    TrangThai NVARCHAR(30) NOT NULL DEFAULT N'Đã thực hiện',
+    CONSTRAINT CK_LanKhamDichVu_SoLuong CHECK(SoLuong>0),
+    CONSTRAINT CK_LanKhamDichVu_DonGia CHECK(DonGia>=0)
+);
+GO
+IF COL_LENGTH(N'dbo.HoaDon',N'TienGiam') IS NULL
+    ALTER TABLE dbo.HoaDon ADD TienGiam DECIMAL(18,2) NOT NULL CONSTRAINT DF_HoaDon_TienGiam DEFAULT 0;
+IF COL_LENGTH(N'dbo.HoaDon',N'TienGiamYeuCau') IS NULL
+    ALTER TABLE dbo.HoaDon ADD TienGiamYeuCau DECIMAL(18,2) NOT NULL CONSTRAINT DF_HoaDon_TienGiamYeuCau DEFAULT 0;
+IF COL_LENGTH(N'dbo.HoaDon',N'LyDoGiam') IS NULL ALTER TABLE dbo.HoaDon ADD LyDoGiam NVARCHAR(300) NULL;
+IF COL_LENGTH(N'dbo.HoaDon',N'NguoiDuyetGiam') IS NULL ALTER TABLE dbo.HoaDon ADD NguoiDuyetGiam NVARCHAR(150) NULL;
+IF COL_LENGTH(N'dbo.HoaDon',N'ThoiGianDuyetGiam') IS NULL ALTER TABLE dbo.HoaDon ADD ThoiGianDuyetGiam DATETIME2 NULL;
+IF EXISTS (SELECT 1 FROM sys.computed_columns WHERE object_id=OBJECT_ID(N'dbo.HoaDon') AND name=N'TongTien')
+BEGIN
+    DECLARE @DropTongTienIndexes NVARCHAR(MAX)=N'';
+    SELECT @DropTongTienIndexes += N'DROP INDEX '+QUOTENAME(i.name)+N' ON dbo.HoaDon;'
+    FROM sys.indexes i
+    JOIN sys.index_columns ic ON ic.object_id=i.object_id AND ic.index_id=i.index_id
+    JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
+    WHERE i.object_id=OBJECT_ID(N'dbo.HoaDon') AND i.index_id>0 AND c.name=N'TongTien';
+    IF @DropTongTienIndexes<>N'' EXEC sys.sp_executesql @DropTongTienIndexes;
+    ALTER TABLE dbo.HoaDon DROP COLUMN TongTien;
+    ALTER TABLE dbo.HoaDon ADD TongTien AS (TienKham+TienThuoc+TienDichVu-TienGiam) PERSISTED;
+END;
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.HoaDon') AND name=N'IX_HoaDon_NgayLap')
+    CREATE INDEX IX_HoaDon_NgayLap ON dbo.HoaDon(NgayLap) INCLUDE(DaXoa,MaLanKham,TongTien);
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.HoaDon') AND name=N'IX_HoaDon_Active_NgayLap')
+    CREATE INDEX IX_HoaDon_Active_NgayLap ON dbo.HoaDon(NgayLap DESC,MaHoaDon DESC) INCLUDE(MaBenhNhan,MaLanKham,TongTien,TrangThai,TienKham,TienThuoc,TienDichVu,PhuongThucThanhToan) WHERE DaXoa=0;
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.HoaDon') AND name=N'IX_HoaDon_Active_BenhNhan_NgayLap')
+    CREATE INDEX IX_HoaDon_Active_BenhNhan_NgayLap ON dbo.HoaDon(MaBenhNhan,NgayLap DESC,MaHoaDon DESC) INCLUDE(MaLanKham,TongTien,TrangThai,TienKham,TienThuoc,TienDichVu,PhuongThucThanhToan) WHERE DaXoa=0;
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.HoaDon') AND name=N'IX_HoaDon_Active_TrangThai_NgayLap')
+    CREATE INDEX IX_HoaDon_Active_TrangThai_NgayLap ON dbo.HoaDon(TrangThai,NgayLap DESC,MaHoaDon DESC) INCLUDE(MaBenhNhan,MaLanKham,TongTien,TienKham,TienThuoc,TienDichVu,PhuongThucThanhToan) WHERE DaXoa=0;
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.HoaDon') AND name=N'IX_HoaDon_Paid_NgayLap')
+    CREATE INDEX IX_HoaDon_Paid_NgayLap ON dbo.HoaDon(NgayLap,MaLanKham) INCLUDE(TienKham,TienThuoc,TienDichVu,TongTien) WHERE DaXoa=0 AND TrangThai=N'Đã thanh toán';
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.HoaDon') AND name=N'IX_HoaDon_Active_NgayThanhToan')
+    CREATE INDEX IX_HoaDon_Active_NgayThanhToan ON dbo.HoaDon(NgayThanhToan) INCLUDE(MaLanKham,TongTien,TienKham,TienThuoc,TienDichVu) WHERE DaXoa=0 AND TrangThai=N'Đã thanh toán';
+GO
+IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.HoaDonChiTiet') AND name=N'CK_HoaDonChiTiet_Loai')
+    ALTER TABLE dbo.HoaDonChiTiet DROP CONSTRAINT CK_HoaDonChiTiet_Loai;
+IF COL_LENGTH(N'dbo.HoaDonChiTiet',N'LoaiKhoanThu') IS NULL
+    ALTER TABLE dbo.HoaDonChiTiet ADD LoaiKhoanThu NVARCHAR(30) NOT NULL CONSTRAINT DF_HoaDonChiTiet_LoaiKhoanThu DEFAULT N'DICH_VU';
+UPDATE dbo.HoaDonChiTiet SET LoaiKhoanThu=CASE WHEN MaThuoc IS NOT NULL THEN N'THUOC' ELSE N'DICH_VU' END;
+ALTER TABLE dbo.HoaDonChiTiet WITH CHECK ADD CONSTRAINT CK_HoaDonChiTiet_Loai
+    CHECK ((LoaiKhoanThu=N'THUOC' AND MaThuoc IS NOT NULL AND MaDichVu IS NULL)
+        OR (LoaiKhoanThu=N'DICH_VU' AND MaDichVu IS NOT NULL AND MaThuoc IS NULL)
+        OR (LoaiKhoanThu IN (N'TIEN_KHAM',N'CAN_LAM_SANG') AND MaDichVu IS NULL AND MaThuoc IS NULL));
+GO
+IF OBJECT_ID(N'dbo.HoaDonThanhToan',N'U') IS NULL
+CREATE TABLE dbo.HoaDonThanhToan
+(
+    MaThanhToan BIGINT IDENTITY(1,1) PRIMARY KEY,
+    MaHoaDon NVARCHAR(30) NOT NULL REFERENCES dbo.HoaDon(MaHoaDon),
+    LoaiGiaoDich NVARCHAR(20) NOT NULL,
+    SoTien DECIMAL(18,2) NOT NULL,
+    PhuongThuc NVARCHAR(50) NOT NULL,
+    MaGiaoDichNgoai NVARCHAR(100) NULL,
+    LyDo NVARCHAR(300) NULL,
+    NguoiThucHien NVARCHAR(150) NOT NULL,
+    ThoiGian DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT CK_HoaDonThanhToan_Loai CHECK(LoaiGiaoDich IN (N'THU',N'HOAN')),
+    CONSTRAINT CK_HoaDonThanhToan_SoTien CHECK(SoTien>0)
+);
+GO
+IF OBJECT_ID(N'dbo.ThanhToanSandboxWebhook',N'U') IS NULL
+CREATE TABLE dbo.ThanhToanSandboxWebhook
+(
+    EventId NVARCHAR(100) NOT NULL PRIMARY KEY,
+    PaymentId NVARCHAR(100) NOT NULL UNIQUE,
+    MaHoaDon NVARCHAR(30) NOT NULL REFERENCES dbo.HoaDon(MaHoaDon),
+    SoTien DECIMAL(18,2) NOT NULL,
+    TrangThai NVARCHAR(30) NOT NULL,
+    ThoiGian DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+);
+GO
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.ThuocLo') AND name=N'IX_ThuocLo_FEFO')
+    CREATE INDEX IX_ThuocLo_FEFO ON dbo.ThuocLo(MaThuoc,HanSuDung,MaLo) INCLUDE(SoLuongTon,SoLo);
+GO

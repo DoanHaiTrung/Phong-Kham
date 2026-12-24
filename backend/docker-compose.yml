@@ -1,4 +1,5 @@
-# Run from repository root with: docker compose -f backend/docker-compose.yml up --build
+# Run all APIs behind the Gateway: docker compose -f backend/docker-compose.yml --profile full-stack up --build
+# Run a single API independently with its own profile, e.g. --profile phongkham up --build api-phongkham
 # Put local secrets in backend/.env (ignored by git).
 services:
   mailhog:
@@ -47,18 +48,66 @@ services:
       /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -i /scripts/01-bang.sql
       && /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -i /scripts/02-thu-tuc-ham.sql
       && /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -i /scripts/03-du-lieu-demo.sql
+      && /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -i /scripts/04-kho-vien-phi.sql
       && /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "$${MSSQL_SA_PASSWORD}" -C -b -Q "USE master; IF NOT EXISTS (SELECT 1 FROM sys.sql_logins WHERE name=N'medcare_app') EXEC(N'CREATE LOGIN [medcare_app] WITH PASSWORD = N''$${APP_DB_PASSWORD}'', CHECK_POLICY = ON;'); ELSE EXEC(N'ALTER LOGIN [medcare_app] WITH PASSWORD = N''$${APP_DB_PASSWORD}'', CHECK_POLICY = ON;'); USE PhongKhamm; IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name=N'medcare_app') CREATE USER [medcare_app] FOR LOGIN [medcare_app]; GRANT EXECUTE ON SCHEMA::dbo TO [medcare_app];"
     environment:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
     restart: "no"
 
-  clinic-api:
+  api-phongkham:
+    profiles: ["phongkham", "full-stack"]
     build:
       context: ..
-      dockerfile: backend/NguoiDung/Dockerfile
+      dockerfile: backend/phongkham/api/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
+      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
+      Jwt__Issuer: MedCare
+      Jwt__Audience: MedCare.UI
+      Payments__SandboxWebhookSecret: ${PAYMENT_SANDBOX_SECRET:-local-only-sandbox-secret-change-before-use}
+      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:5500}
+      Redis__ConnectionString: redis:6379,abortConnect=false
+      Notifications__SmtpHost: mailhog
+      Notifications__SmtpPort: 1025
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    ports:
+      - "5001:8080"
+
+  api-admin:
+    profiles: ["admin", "full-stack"]
+    build:
+      context: ..
+      dockerfile: backend/admin/api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
+      ASPNETCORE_URLS: http://+:8080
+      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
+      Jwt__Issuer: MedCare
+      Jwt__Audience: MedCare.UI
+      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:5500}
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    ports:
+      - "5002:8080"
+
+  api-benhnhan:
+    profiles: ["benhnhan", "full-stack"]
+    build:
+      context: ..
+      dockerfile: backend/benhnhan/api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
       Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
       Jwt__Issuer: MedCare
@@ -75,39 +124,10 @@ services:
       mailhog:
         condition: service_started
     ports:
-      - "5001:8080"
-
-  api-quan-tri:
-    build:
-      context: ..
-      dockerfile: backend/QuanTri/Dockerfile
-    environment:
-      ASPNETCORE_URLS: http://+:8080
-      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
-      Jwt__Issuer: MedCare
-      Jwt__Audience: MedCare.UI
-    depends_on:
-      db-init:
-        condition: service_completed_successfully
-    ports:
-      - "5002:8080"
-
-  api-dang-nhap:
-    build:
-      context: ..
-      dockerfile: backend/DangNhap/Dockerfile
-    environment:
-      ASPNETCORE_URLS: http://+:8080
-      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
-      Jwt__Issuer: MedCare
-      Jwt__Audience: MedCare.UI
-    depends_on:
-      db-init:
-        condition: service_completed_successfully
-    ports:
       - "5003:8080"
 
   gateway:
+    profiles: ["gateway", "full-stack"]
     build:
       context: ..
       dockerfile: backend/Gateway/Dockerfile
@@ -116,28 +136,50 @@ services:
       Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
       Jwt__Issuer: MedCare
       Jwt__Audience: MedCare.UI
-      Routes__0__DownstreamHostAndPorts__0__Host: api-dang-nhap
+      Routes__0__DownstreamHostAndPorts__0__Host: api-benhnhan
       Routes__0__DownstreamHostAndPorts__0__Port: 8080
-      Routes__1__DownstreamHostAndPorts__0__Host: api-dang-nhap
+      Routes__1__DownstreamHostAndPorts__0__Host: api-benhnhan
       Routes__1__DownstreamHostAndPorts__0__Port: 8080
-      Routes__2__DownstreamHostAndPorts__0__Host: api-dang-nhap
+      Routes__2__DownstreamHostAndPorts__0__Host: api-benhnhan
       Routes__2__DownstreamHostAndPorts__0__Port: 8080
-      Routes__3__DownstreamHostAndPorts__0__Host: api-quan-tri
+      Routes__3__DownstreamHostAndPorts__0__Host: api-admin
       Routes__3__DownstreamHostAndPorts__0__Port: 8080
-      Routes__4__DownstreamHostAndPorts__0__Host: api-quan-tri
+      Routes__4__DownstreamHostAndPorts__0__Host: api-admin
       Routes__4__DownstreamHostAndPorts__0__Port: 8080
-      Routes__5__DownstreamHostAndPorts__0__Host: api-quan-tri
+      Routes__5__DownstreamHostAndPorts__0__Host: api-admin
       Routes__5__DownstreamHostAndPorts__0__Port: 8080
-      Routes__6__DownstreamHostAndPorts__0__Host: clinic-api
+      Routes__6__DownstreamHostAndPorts__0__Host: api-admin
       Routes__6__DownstreamHostAndPorts__0__Port: 8080
-      Routes__7__DownstreamHostAndPorts__0__Host: clinic-api
+      Routes__7__DownstreamHostAndPorts__0__Host: api-admin
       Routes__7__DownstreamHostAndPorts__0__Port: 8080
+      Routes__8__DownstreamHostAndPorts__0__Host: api-benhnhan
+      Routes__8__DownstreamHostAndPorts__0__Port: 8080
+      Routes__9__DownstreamHostAndPorts__0__Host: api-benhnhan
+      Routes__9__DownstreamHostAndPorts__0__Port: 8080
+      Routes__10__DownstreamHostAndPorts__0__Host: api-benhnhan
+      Routes__10__DownstreamHostAndPorts__0__Port: 8080
+      Routes__11__DownstreamHostAndPorts__0__Host: api-benhnhan
+      Routes__11__DownstreamHostAndPorts__0__Port: 8080
+      Routes__12__DownstreamHostAndPorts__0__Host: api-benhnhan
+      Routes__12__DownstreamHostAndPorts__0__Port: 8080
+      Routes__13__DownstreamHostAndPorts__0__Host: api-benhnhan
+      Routes__13__DownstreamHostAndPorts__0__Port: 8080
+      Routes__14__DownstreamHostAndPorts__0__Host: api-benhnhan
+      Routes__14__DownstreamHostAndPorts__0__Port: 8080
+      Routes__15__DownstreamHostAndPorts__0__Host: api-admin
+      Routes__15__DownstreamHostAndPorts__0__Port: 8080
+      Routes__16__DownstreamHostAndPorts__0__Host: api-admin
+      Routes__16__DownstreamHostAndPorts__0__Port: 8080
+      Routes__17__DownstreamHostAndPorts__0__Host: api-phongkham
+      Routes__17__DownstreamHostAndPorts__0__Port: 8080
+      Routes__18__DownstreamHostAndPorts__0__Host: api-phongkham
+      Routes__18__DownstreamHostAndPorts__0__Port: 8080
     depends_on:
-      clinic-api:
+      api-admin:
         condition: service_started
-      api-quan-tri:
+      api-benhnhan:
         condition: service_started
-      api-dang-nhap:
+      api-phongkham:
         condition: service_started
     ports:
       - "5000:8080"
