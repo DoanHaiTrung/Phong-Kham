@@ -122,7 +122,7 @@ async function loadPrescriptionPage() {
         if (!window.confirm(`Bạn có chắc muốn xóa đơn thuốc ${businessCode("DT", id, prescriptionValue(item, "code"), 6)}?`)) return;
         button.disabled = true;
         try {
-            await requestApi(`/prescriptions/${encodeURIComponent(id)}`, { method: "DELETE" });
+            throw new Error("Tính năng xóa đã bị tắt.");
             showToast("Đã xóa đơn thuốc.");
             await loadPage(true);
         } catch (error) {
@@ -157,7 +157,6 @@ async function loadPrescriptionPage() {
                 deleteButton.className = "btn btn-danger btn-sm";
                 deleteButton.textContent = "Xóa";
                 deleteButton.addEventListener("click", () => void deletePrescriptionFromList(item, deleteButton));
-                action.append(deleteButton);
             }
             const row = document.createElement("tr");
             row.append(
@@ -554,13 +553,12 @@ async function openPrescriptionDetail(id) {
             deleteButton.addEventListener("click", async () => {
                 if (!window.confirm("Xác nhận xóa đơn thuốc này?")) return;
                 try {
-                    await requestApi(`/prescriptions/${encodeURIComponent(prescription.id)}`, { method: "DELETE" });
+                    throw new Error("Tính năng xóa đã bị tắt.");
                     modal.remove();
                     showToast("Đã xóa đơn thuốc.");
                     await loadPrescriptionPage();
                 } catch (error) { showToast(error.message); }
             });
-            actions.prepend(deleteButton);
         }
     }
 }
@@ -603,7 +601,7 @@ async function settlePrescriptionForPharmacist(id, modal) {
         printTableAsPdf("Hóa đơn thanh toán", "Yuna Clinic · Bản in hóa đơn",
             ["Khoản thu", "SL", "Đơn giá", "Thành tiền"], printableRows, String(invoiceId), summary, printWindow);
         modal.remove();
-        showToast("Đã thanh toán, cấp phát; Excel đã tạo và PDF mở trong hộp thoại In.");
+        showToast("Đã thanh toán, cấp phát; Excel đã tải và tab xem trước đã mở.");
         await loadPrescriptionPage();
     } catch (error) { printWindow?.close(); showToast(error.message); }
 }
@@ -644,5 +642,19 @@ function printPrescription(prescription) {
         return row;
     }));
     printWindow.document.body.append(printDocument);
-    printWindow.addEventListener("load", () => printWindow.print());
+    const actions = printWindow.document.createElement("div");
+    actions.className = "document-actions";
+    actions.innerHTML = '<button type="button">In / Lưu PDF</button><button type="button">Tải Word</button>';
+    printWindow.document.body.prepend(actions);
+    const [printButton, wordButton] = actions.querySelectorAll("button");
+    printButton.addEventListener("click", () => printWindow.print());
+    wordButton.addEventListener("click", () => {
+        const blob = new Blob([printWindow.document.documentElement.outerHTML], { type: "application/msword" });
+        const link = printWindow.document.createElement("a");
+        link.href = URL.createObjectURL(blob); link.download = "don-thuoc.doc"; link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+    const style = printWindow.document.createElement("style");
+    style.textContent = ".document-actions{display:flex;gap:8px;margin:16px auto;max-width:900px}.document-actions button{padding:8px 12px;border:1px solid #d45f3a;border-radius:6px;background:#fff0e9;color:#b94d2d;cursor:pointer}@media print{.document-actions{display:none}}";
+    printWindow.document.head.append(style);
 }

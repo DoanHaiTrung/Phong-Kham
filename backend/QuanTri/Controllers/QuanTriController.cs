@@ -35,12 +35,6 @@ public sealed class QuanTriController(IClinicBusiness clinic) : ControllerNenPho
     public ActionResult UpdateStaff(string accountId, [FromBody] SaveClinicStaffRequest request)
         => UpdatedResponse(() => Clinic.UpdateStaff(accountId, request));
 
-    [HttpDelete("nhansu/{accountId}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Quản lý nhân sự", PermissionAction.Delete)]
-    public ActionResult DeleteStaff(string accountId)
-        => DeletedResponse(() => Clinic.DeleteStaff(accountId));
-
     // Lấy quyền chức năng của một tài khoản.
     [HttpGet("quyen/{accountId}")]
     [PermissionAuthorize("Tài khoản & phân quyền")]

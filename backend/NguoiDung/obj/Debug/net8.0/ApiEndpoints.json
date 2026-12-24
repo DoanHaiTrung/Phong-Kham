@@ -220,22 +220,6 @@
   },
   {
     "ContainingType": "PhongKham.API.Controllers.BacSiController",
-    "Method": "DeleteEncounter",
-    "RelativePath": "api/bacsi/lankham/{id}",
-    "HttpMethod": "DELETE",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "id",
-        "Type": "System.String",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "PhongKham.API.Controllers.BacSiController",
     "Method": "GetEncounters",
     "RelativePath": "api/bacsi/lankham/getall",
     "HttpMethod": "GET",
@@ -609,22 +593,6 @@
   },
   {
     "ContainingType": "PhongKham.API.Controllers.CongBenhNhanController",
-    "Method": "CancelAppointment",
-    "RelativePath": "api/benhnhan/lichhen/{id}",
-    "HttpMethod": "DELETE",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "id",
-        "Type": "System.String",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "PhongKham.API.Controllers.CongBenhNhanController",
     "Method": "GetAppointments",
     "RelativePath": "api/benhnhan/lichhen/getall",
     "HttpMethod": "GET",
@@ -701,22 +669,6 @@
       {
         "Name": "request",
         "Type": "PhongKham.Model.CreateClinicPrescriptionRequest",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "PhongKham.API.Controllers.DonThuocController",
-    "Method": "DeletePrescription",
-    "RelativePath": "api/donthuoc/{id}",
-    "HttpMethod": "DELETE",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "id",
-        "Type": "System.String",
         "IsRequired": true
       }
     ],
@@ -879,22 +831,6 @@
       {
         "Name": "request",
         "Type": "PhongKham.Model.SaveClinicDrugRequest",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "PhongKham.API.Controllers.ThuocController",
-    "Method": "DeleteDrug",
-    "RelativePath": "api/duocsi/thuoc/{id}",
-    "HttpMethod": "DELETE",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "id",
-        "Type": "System.String",
         "IsRequired": true
       }
     ],
@@ -1178,46 +1114,6 @@
   },
   {
     "ContainingType": "PhongKham.API.Controllers.LichHenController",
-    "Method": "CreateAppointment",
-    "RelativePath": "api/letan/lichhen",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "request",
-        "Type": "PhongKham.Model.SaveClinicAppointmentRequest",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "System.Void",
-        "MediaTypes": [],
-        "StatusCode": 201
-      },
-      {
-        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 400
-      },
-      {
-        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 404
-      }
-    ]
-  },
-  {
-    "ContainingType": "PhongKham.API.Controllers.LichHenController",
     "Method": "UpdateAppointment",
     "RelativePath": "api/letan/lichhen/{id}",
     "HttpMethod": "PUT",
@@ -1395,38 +1291,6 @@
       {
         "Name": "request",
         "Type": "PhongKham.Model.SaveClinicPatientRequest",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "PhongKham.API.Controllers.BenhNhanController",
-    "Method": "AdminDeletePatient",
-    "RelativePath": "api/quantri/benhnhan/{id}",
-    "HttpMethod": "DELETE",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "id",
-        "Type": "System.String",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "PhongKham.API.Controllers.LichHenController",
-    "Method": "DeleteAppointment",
-    "RelativePath": "api/quantri/lichhen/{id}",
-    "HttpMethod": "DELETE",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "id",
-        "Type": "System.String",
         "IsRequired": true
       }
     ],

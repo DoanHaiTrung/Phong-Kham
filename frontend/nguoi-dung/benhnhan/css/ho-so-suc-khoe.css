@@ -32,6 +32,10 @@
 .patient-table-clickable:hover { background: #fff5ef !important; }
 .patient-detail-button { border: 1px solid #efb49e; border-radius: 8px; padding: .42rem .65rem; color: #b94d2d; background: #fff0e9; font-size: .78rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .patient-detail-button:hover { color: #fff; background: #d45f3a; }
+.patient-export-actions { display: flex; gap: .45rem; flex-wrap: wrap; }
+.patient-export-button { border: 1px solid #efb49e; border-radius: 8px; padding: .38rem .58rem; color: #b94d2d; background: #fff0e9; font-size: .74rem; font-weight: 700; cursor: pointer; }
+.patient-export-button:hover { color: #fff; background: #d45f3a; }
+.patient-export-button:disabled { opacity: .55; cursor: wait; }
 .patient-detail-modal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 1rem; }
 .patient-detail-modal[hidden] { display: none; }
 .patient-detail-backdrop { position: absolute; inset: 0; background: rgba(73, 51, 46, .4); backdrop-filter: blur(2px); }

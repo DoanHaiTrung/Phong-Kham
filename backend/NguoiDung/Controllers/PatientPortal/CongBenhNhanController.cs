@@ -58,20 +58,6 @@ public sealed class CongBenhNhanController(IClinicBusiness clinic) : ControllerB
             : Created($"/api/benhnhan/lichhen/{appointmentId}", new { id = appointmentId });
     }
 
-    /// <summary>Hủy mềm một lịch hẹn thuộc hồ sơ bệnh nhân đang đăng nhập.</summary>
-    [HttpDelete("lichhen/{id}")]
-    public ActionResult CancelAppointment(string id)
-    {
-        var patientId = PatientId;
-        if (string.IsNullOrWhiteSpace(patientId)) return NotFound();
-        var appointment = clinic.GetAppointment(id);
-        if (appointment is null) return NotFound();
-        if (!string.Equals(appointment.PatientId, patientId, StringComparison.Ordinal)) return Forbid();
-        if (DateTime.Compare(appointment.StartAt, DateTime.UtcNow) <= 0) return Conflict(new { message = "Không thể hủy lịch đã bắt đầu." });
-        clinic.DeleteAppointment(id);
-        return NoContent();
-    }
-
     [HttpGet("lankham/getall")]
     public ActionResult<IReadOnlyList<ClinicEncounterModel>> GetEncounters()
     {

@@ -161,3 +161,4 @@ D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\QuanTri\obj\Debug\net8.0\PhongKham.QuanTri.pdb
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\QuanTri\obj\Debug\net8.0\QuanTri.genruntimeconfig.cache
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\QuanTri\obj\Debug\net8.0\ref\PhongKham.QuanTri.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\QuanTri\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

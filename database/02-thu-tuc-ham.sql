@@ -1284,11 +1284,15 @@ BEGIN
         ) AS DanhSach(MaChucNang)
     ), TaiKhoanVaiTro AS
     (
-        SELECT MaVaiTro FROM dbo.TaiKhoan WHERE MaTaiKhoan = @MaTaiKhoan
+        SELECT v.MaVaiTro, v.TenVaiTro
+        FROM dbo.TaiKhoan t
+        INNER JOIN dbo.VaiTro v ON v.MaVaiTro = t.MaVaiTro
+        WHERE t.MaTaiKhoan = @MaTaiKhoan
     )
     SELECT c.MaChucNang AS Feature,
            ISNULL(q.DuocXem, ISNULL(vq.DuocXem, 0)) AS CanView,
-           ISNULL(q.DuocThem, ISNULL(vq.DuocThem, 0)) AS CanCreate,
+           CASE WHEN tv.TenVaiTro = N'Lễ tân' AND c.MaChucNang = N'Lịch hẹn' THEN CAST(0 AS BIT)
+                ELSE ISNULL(q.DuocThem, ISNULL(vq.DuocThem, 0)) END AS CanCreate,
            ISNULL(q.DuocSua, ISNULL(vq.DuocSua, 0)) AS CanEdit,
            ISNULL(q.DuocXoa, ISNULL(vq.DuocXoa, 0)) AS CanDelete
     FROM ChucNang c
@@ -1311,6 +1315,15 @@ BEGIN
     SET NOCOUNT ON;
     IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE MaTaiKhoan = @MaTaiKhoan)
         THROW 51001, N'Tài khoản không tồn tại.', 1;
+
+    IF @MaChucNang = N'Lịch hẹn'
+       AND EXISTS
+       (
+           SELECT 1 FROM dbo.TaiKhoan t
+           INNER JOIN dbo.VaiTro v ON v.MaVaiTro = t.MaVaiTro
+           WHERE t.MaTaiKhoan = @MaTaiKhoan AND v.TenVaiTro = N'Lễ tân'
+       )
+        SET @DuocThem = 0;
 
     UPDATE dbo.TaiKhoanQuyen
     SET DuocXem = @DuocXem, DuocThem = @DuocThem, DuocSua = @DuocSua,
@@ -2317,6 +2330,20 @@ FROM dbo.TaiKhoanQuyen q
 JOIN dbo.TaiKhoan t ON t.MaTaiKhoan=q.MaTaiKhoan
 JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro
 WHERE v.TenVaiTro=N'Bác sĩ' AND q.MaChucNang=N'Kho thuốc';
+
+/* Lịch mới do bệnh nhân đăng ký; lễ tân chỉ được tiếp nhận hoặc từ chối. */
+UPDATE q
+SET DuocThem = 0, NgayCapNhat = SYSUTCDATETIME()
+FROM dbo.VaiTroQuyen q
+INNER JOIN dbo.VaiTro v ON v.MaVaiTro = q.MaVaiTro
+WHERE v.TenVaiTro = N'Lễ tân' AND q.MaChucNang = N'Lịch hẹn';
+
+UPDATE q
+SET DuocThem = 0, NgayCapNhat = SYSUTCDATETIME()
+FROM dbo.TaiKhoanQuyen q
+INNER JOIN dbo.TaiKhoan t ON t.MaTaiKhoan = q.MaTaiKhoan
+INNER JOIN dbo.VaiTro v ON v.MaVaiTro = t.MaVaiTro
+WHERE v.TenVaiTro = N'Lễ tân' AND q.MaChucNang = N'Lịch hẹn';
 GO
 
 /* Additional report and payment procedures, including updated definitions. */

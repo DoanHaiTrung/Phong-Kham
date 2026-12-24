@@ -103,6 +103,33 @@ function patientPageRenderTable(definition, items) {
     else items.forEach((item) => { const row = document.createElement("tr"); if (["appointments", "encounters", "prescriptions"].includes(document.body.dataset.patientPage)) { row.className = "patient-table-clickable"; row.title = "Bấm để xem chi tiết"; row.addEventListener("click", () => void openPatientDetail(document.body.dataset.patientPage, item)); } definition.map(item).forEach((value) => { const cell = document.createElement("td"); cell.textContent = String(value); row.append(cell); }); body.append(row); });
     table.append(head, body);
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+    const page = document.body.dataset.patientPage;
+    const definition = patientPageDefinitions[page];
+    const panelHead = document.querySelector(".data-section .panel-head");
+    if (!definition || !panelHead || document.querySelector(".patient-export-actions")) return;
+    const actions = document.createElement("div");
+    actions.className = "patient-export-actions";
+    ["csv", "xlsx"].forEach((format) => {
+        const button = document.createElement("button");
+        button.type = "button"; button.className = "patient-export-button";
+        button.textContent = format === "csv" ? "Xuất CSV" : "Xuất Excel";
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+                const items = patientPageItems(await patientApi(definition.path));
+                const rows = items.map(definition.map);
+                const filename = `benh-nhan-${page}-${new Date().toISOString().slice(0, 10)}`;
+                if (format === "csv") exportCsvFile(definition.headers, rows, `${filename}.csv`);
+                else exportExcelFile(definition.headers, rows, `${filename}.xlsx`, "Bệnh nhân");
+            } catch (error) { patientPageShowError(error); }
+            finally { button.disabled = false; }
+        });
+        actions.append(button);
+    });
+    panelHead.append(actions);
+});
 function patientPageShowError(error) { const box = document.querySelector("#patientPortalError"); if (box) { box.hidden = false; box.textContent = error.message || "Không thể tải dữ liệu."; } }
 
 async function loadPatientPageTable(key) {

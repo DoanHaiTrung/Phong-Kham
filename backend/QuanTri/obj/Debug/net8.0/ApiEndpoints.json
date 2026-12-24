@@ -167,22 +167,6 @@
   },
   {
     "ContainingType": "PhongKham.API.Controllers.QuanTriController",
-    "Method": "DeleteStaff",
-    "RelativePath": "api/nhansu/{accountId}",
-    "HttpMethod": "DELETE",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "accountId",
-        "Type": "System.String",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": []
-  },
-  {
-    "ContainingType": "PhongKham.API.Controllers.QuanTriController",
     "Method": "GetStaff",
     "RelativePath": "api/nhansu/getall",
     "HttpMethod": "GET",

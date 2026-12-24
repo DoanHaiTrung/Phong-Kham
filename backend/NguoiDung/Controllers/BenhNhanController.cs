@@ -206,9 +206,4 @@ public sealed class BenhNhanController(IClinicBusiness clinic) : ControllerNenPh
     [PermissionAuthorize("Bệnh nhân", PermissionAction.Edit)]
     public ActionResult AdminUpdatePatient(string id, [FromBody] SaveClinicPatientRequest request) => UpdatePatient(id, request);
 
-    // Xóa mềm hồ sơ qua khu vực quản trị.
-    [HttpDelete("quantri/benhnhan/{id}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Bệnh nhân", PermissionAction.Delete)]
-    public ActionResult AdminDeletePatient(string id) => DeletedResponse(() => Clinic.DeletePatient(id));
 }

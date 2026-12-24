@@ -85,6 +85,16 @@ function exportExcelFile(headers, rows, filename, sheetName = "Báo cáo") {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function exportCsvFile(headers, rows, filename) {
+    const quote = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const content = [headers, ...rows].map((row) => row.map(quote).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\ufeff", content], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = String(filename || "export.csv").replace(/\.csv$/i, "") + ".csv";
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 const actionButtonIcons = {
     view: '<path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
@@ -547,19 +557,14 @@ function translateApiPath(path, method = "GET") {
         [/^\/drugs\/(.+)$/, (match) => httpMethod === "GET" ? `/thuoc/${match[1]}` : `/duocsi/thuoc/${match[1]}`],
         [/^\/patients$/, "/benhnhan/getall"],
         [/^\/patients\/(.+)$/, (match) => `/benhnhan/${match[1]}`],
-        [/^\/appointments$/, "/lichhen/getall"],
-        [/^\/appointments\/(.+)$/, (match) => httpMethod === "GET"
-            ? `/lichhen/${match[1]}`
-            : httpMethod === "DELETE"
-                ? `/quantri/lichhen/${match[1]}`
-                : `/letan/lichhen/${match[1]}`],
+        [/^\/appointments$/, () => httpMethod === "GET" ? "/lichhen/getall" : "/appointments"],
+        [/^\/appointments\/(.+)$/, (match) => httpMethod === "GET" ? `/lichhen/${match[1]}` : `/letan/lichhen/${match[1]}`],
         [/^\/encounters$/, () => httpMethod === "GET" ? "/lankham/getall" : "/lankham"],
         [/^\/encounters\/(.+)$/, "/lankham/$1"],
         [/^\/prescriptions$/, () => httpMethod === "GET" ? "/donthuoc/getall" : "/donthuoc"],
         [/^\/prescriptions\/count$/, "/donthuoc/count"],
         [/^\/prescriptions\/(.+)\/payment$/, "/donthuoc/$1/thanhtoan"],
         [/^\/prescriptions\/(.+)$/, "/donthuoc/$1"],
-        [/^\/invoices\/page$/, "/hoadon/phantrang"],
         [/^\/invoices$/, () => httpMethod === "GET" ? "/hoadon/getall" : "/hoadon"],
         [/^\/invoices\/(.+)\/payment$/, "/hoadon/$1/thanhtoan"],
         [/^\/invoices\/(.+)$/, "/hoadon/$1"],
@@ -959,4 +964,17 @@ function passwordMeetsPolicy(password) {
     return typeof password === "string" && password.length >= 8 && password.length <= 16
         && /[a-z]/.test(password) && /[A-Z]/.test(password) && /\d/.test(password)
         && /[^A-Za-z0-9\s]/.test(password);
+}
+
+/* Export preview: opens a normal document tab and lets the user choose print/PDF or Word. */
+function printTableAsPdf(title, subtitle, headers, rows, filename, summary = [], printWindow = null) {
+    const target = printWindow || window.open("", "_blank");
+    if (!target) { showToast("Vui lòng cho phép mở tab mới để xem bản xuất."); return false; }
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>\"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[character]);
+    const details = summary.map(([label, value]) => `<div><b>${escapeHtml(label)}</b><span>${escapeHtml(value)}</span></div>`).join("");
+    const head = headers.map((value) => `<th>${escapeHtml(value)}</th>`).join("");
+    const body = rows.length ? rows.map((row) => `<tr>${row.map((value) => `<td>${escapeHtml(value)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${headers.length}">Không có dữ liệu.</td></tr>`;
+    const safeFilename = escapeHtml(String(filename || "export").replace(/\.pdf$/i, ""));
+    const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${safeFilename}</title><style>@page{size:A4 portrait;margin:15mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#17243b;margin:0}header{border-bottom:2px solid #d45f3a;padding-bottom:12px;margin-bottom:16px}h1{font-size:21px;margin:0 0 6px;color:#49332e}p{margin:0;color:#6f584f}.meta{font-size:10px;color:#8a746d;margin-top:7px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.summary div{padding:8px;border:1px solid #ecd8cf;border-radius:5px}.summary b,.summary span{display:block}.summary b{color:#8a746d;font-size:10px;margin-bottom:4px}table{width:100%;border-collapse:collapse}th{background:#fff0e9;color:#7a3e2d;text-align:left}th,td{padding:7px;border:1px solid #ecd8cf;vertical-align:top;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#fffaf7}.document-actions{display:flex;gap:8px;margin-bottom:14px}.document-actions button{padding:8px 12px;border:1px solid #d45f3a;border-radius:6px;background:#fff0e9;color:#b94d2d;cursor:pointer}@media print{.document-actions{display:none}}@media screen{body{max-width:850px;margin:24px auto;padding:22px;box-shadow:0 6px 28px #49332e22}}</style></head><body><div class="document-actions"><button onclick="window.print()">In / Lưu PDF</button><button onclick="downloadWord()">Tải Word</button></div><header><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p><div class="meta">Xuất lúc ${escapeHtml(new Date().toLocaleString("vi-VN"))}</div></header>${details ? `<section class="summary">${details}</section>` : ""}<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table><script>function downloadWord(){const blob=new Blob([document.documentElement.outerHTML],{type:"application/msword"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="${safeFilename}.doc";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}<\/script></body></html>`;
+    target.opener = null; target.document.open(); target.document.write(html); target.document.close(); return true;
 }

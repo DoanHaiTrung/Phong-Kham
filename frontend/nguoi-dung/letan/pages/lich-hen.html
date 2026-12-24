@@ -56,7 +56,6 @@
                     <select id="appointmentStatusFilter" class="select filter-select" aria-label="Lọc trạng thái lịch hẹn"><option value="">Tất cả trạng thái</option></select>
                     <label class="appointment-date-filter" for="appointmentDateFilter"><span>Ngày</span><input id="appointmentDateFilter" type="date" aria-label="Lọc lịch hẹn theo một ngày"></label>
                     <button class="btn btn-export" id="exportAppointmentsButton" type="button">Xuất Excel</button>
-                    <button class="btn btn-primary" id="appointmentCreateButton" hidden>＋ Đặt lịch mới</button>
                 </div>
                 
                 <section class="panel">
@@ -67,21 +66,21 @@
                         </table>
                     </div>
                 </section>
-                <div class="modal-backdrop" id="createAppointmentModal" hidden>
-                    <section class="modal appointment-modal" role="dialog" aria-modal="true" aria-labelledby="createAppointmentTitle">
+                <div class="modal-backdrop" id="editAppointmentModal" hidden>
+                    <section class="modal appointment-modal" role="dialog" aria-modal="true" aria-labelledby="editAppointmentTitle">
                         <div class="panel-head">
-                            <h2 id="createAppointmentTitle">Đặt lịch khám</h2>
-                            <button class="btn btn-secondary" id="closeCreateAppointment" type="button">Đóng</button>
+                            <h2 id="editAppointmentTitle">Cập nhật lịch hẹn</h2>
+                            <button class="btn btn-secondary" id="closeEditAppointment" type="button">Đóng</button>
                         </div>
-                        <form id="createAppointmentForm" class="appointment-booking-form">
+                        <form id="editAppointmentForm" class="appointment-booking-form">
                             <label><span>Mã bệnh nhân</span><input name="patientId" required maxlength="30" placeholder="Ví dụ BN000001" autocomplete="off"></label>
                             <label><span>Chuyên khoa</span><input name="specialty" required maxlength="150" placeholder="Ví dụ: Nội tổng quát" autocomplete="organization-title"></label>
                             <label><span>Thời gian khám</span><input name="startAt" type="datetime-local" required></label>
                             <label><span>Lý do khám <small>(không bắt buộc)</small></span><textarea name="reason" maxlength="500" rows="3" placeholder="Mô tả ngắn lý do đặt lịch"></textarea></label>
-                            <p class="booking-note">Lịch sẽ ở trạng thái <strong>Chờ xác nhận</strong>. Sau khi lễ tân xác nhận, bác sĩ sẽ thấy và nhận lịch phù hợp.</p>
+                            <p class="booking-note">Chỉ Admin được cập nhật thông tin lịch hẹn. Bệnh nhân tự đăng ký lịch tại cổng bệnh nhân.</p>
                             <div class="appointment-booking-actions">
-                                <button class="btn btn-secondary" id="cancelCreateAppointment" type="button">Hủy</button>
-                                <button class="btn btn-primary" type="submit">Tạo lịch chờ xác nhận</button>
+                                <button class="btn btn-secondary" id="cancelEditAppointment" type="button">Hủy</button>
+                                <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
                             </div>
                         </form>
                     </section>

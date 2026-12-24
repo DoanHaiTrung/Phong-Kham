@@ -18,6 +18,5 @@
 .appointments-page .booking-note strong { color: #bfdbfe; }
 .appointments-page .appointment-booking-actions { display: flex; justify-content: flex-end; gap: 9px; padding-top: 2px; }
 
-.appointments-page #appointmentCreateButton[hidden] { display: none; }
 
 .modal-backdrop[hidden] { display: none; }

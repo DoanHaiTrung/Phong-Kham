@@ -152,7 +152,6 @@ function createStaffRow(account) {
     deleteButton.className = "btn btn-danger btn-sm";
     deleteButton.textContent = "Xóa";
     deleteButton.addEventListener("click", () => void deleteStaff(account, deleteButton));
-    actions.append(deleteButton);
 
     row.append(createCell("", { node: actions }));
     return row;
@@ -183,7 +182,7 @@ async function deleteStaff(staff, button) {
     if (!window.confirm(`Bạn có chắc muốn xóa hồ sơ nhân sự ${staff.name || accountId}?`)) return;
     button.disabled = true;
     try {
-        await requestApi(`/staff/${encodeURIComponent(accountId)}`, { method: "DELETE" });
+        throw new Error("Tính năng xóa đã bị tắt.");
         staffAccounts = await requestApi("/staff");
         renderRoleCards(); renderStaffTable(); showToast("Đã xóa hồ sơ nhân sự.");
     } catch (error) { button.disabled = false; showToast(error.message || "Không thể xóa nhân sự."); }

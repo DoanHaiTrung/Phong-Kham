@@ -57,9 +57,4 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
         return NoContent();
     }
 
-    // Ngừng hoạt động thuốc khỏi danh mục.
-    [HttpDelete("duocsi/thuoc/{id}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Kho thuốc", PermissionAction.Delete)]
-    public ActionResult DeleteDrug(string id) => DeletedResponse(() => Clinic.DeleteDrug(id));
 }

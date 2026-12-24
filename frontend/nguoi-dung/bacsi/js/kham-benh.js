@@ -115,7 +115,7 @@ function renderEncounters() {
                 deleteButton.className = "button button-danger button-small";
                 deleteButton.textContent = "Xóa";
                 deleteButton.addEventListener("click", () => deleteEncounter(item, deleteButton));
-                actions.append(editButton, deleteButton);
+                actions.append(editButton);
             }
 
             const cell = document.createElement("td");
@@ -285,7 +285,7 @@ async function deleteEncounter(item, button) {
     if (!window.confirm(`Bạn có chắc muốn xóa lượt khám ${businessCode("LK", id, value(item, "code", "Code"))}?`)) return;
     button.disabled = true;
     try {
-        await requestApi(`/bac-si/lan-kham/${encodeURIComponent(id)}`, { method: "DELETE" });
+        throw new Error("Tính năng xóa đã bị tắt.");
         showToast("Đã xóa lượt khám.");
         await loadEncounters();
     } catch (error) {

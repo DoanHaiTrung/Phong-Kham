@@ -170,7 +170,7 @@ async function loadPatients() {
                 deleteButton.textContent = "Xóa";
                 setActionButtonIcon(deleteButton, "delete", "Xóa hồ sơ");
                 deleteButton.addEventListener("click", () => deletePatient(item, deleteButton));
-                actions.append(editButton, deleteButton);
+                actions.append(editButton);
             }
             if (patientCurrentRole === "Bác sĩ") {
                 const examButton = document.createElement("a");
@@ -218,7 +218,7 @@ async function deletePatient(patient, button) {
     if (!window.confirm(`Bạn có chắc muốn xóa hồ sơ bệnh nhân ${patient.name || patient.id}?`)) return;
     button.disabled = true;
     try {
-        await requestApi(`/quan-tri/benh-nhan/${encodeURIComponent(patient.id)}`, { method: "DELETE" });
+        throw new Error("Tính năng xóa đã bị tắt.");
         showToast("Đã xóa hồ sơ bệnh nhân khỏi database.");
         await loadPatients();
     } catch (error) {

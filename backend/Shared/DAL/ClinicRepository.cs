@@ -369,7 +369,6 @@ public sealed class ClinicRepository : IClinicRepository
     public bool MoveDrugStock(CreateClinicStockMovementRequest request, string changedBy)
         => ExecuteWrite("usp_KhoGiaoDich_Them", "@MaThuoc", request.DrugId, "@LoaiGiaoDich", request.Type,
             "@SoLuong", request.Quantity, "@LyDo", request.Reason.Trim(), "@NguoiThucHien", changedBy);
-    public bool CreateAppointment(SaveClinicAppointmentRequest r) => ExecuteWrite("usp_LichHen_Them", "@MaBenhNhan", r.PatientId, "@BacSi", "", "@ChuyenKhoa", r.Specialty, "@ThoiGianHen", r.StartAt, "@LyDoKham", r.Reason, "@TrangThai", r.Status);
     public string? CreatePatientAppointment(SaveClinicAppointmentRequest r)
     {
         var result = Execute("usp_LichHen_Them", "@MaBenhNhan", r.PatientId, "@BacSi", "",

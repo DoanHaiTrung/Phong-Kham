@@ -68,7 +68,6 @@ public interface IClinicBusiness
     bool UpdateDrug(string id, SaveClinicDrugRequest request);
     bool DeleteDrug(string id);
     bool MoveDrugStock(CreateClinicStockMovementRequest request, string changedBy);
-    bool CreateAppointment(SaveClinicAppointmentRequest request);
     bool UpdateAppointment(string id, SaveClinicAppointmentRequest request);
     bool DeleteAppointment(string id);
     bool ConfirmAppointment(string id, string doctor);

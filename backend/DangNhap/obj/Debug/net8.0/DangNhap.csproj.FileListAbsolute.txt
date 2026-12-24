@@ -161,3 +161,4 @@ D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\DangNhap\obj\Debug\net8.0\PhongKham.DangNhap.pdb
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\DangNhap\obj\Debug\net8.0\DangNhap.genruntimeconfig.cache
 D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\DangNhap\obj\Debug\net8.0\ref\PhongKham.DangNhap.dll
+D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\DangNhap\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

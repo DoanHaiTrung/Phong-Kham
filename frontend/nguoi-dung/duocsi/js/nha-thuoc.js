@@ -92,7 +92,6 @@ function renderDrugs() {
             deleteButton.textContent = "Xóa";
             setActionButtonIcon(deleteButton, "delete", "Xóa thuốc khỏi danh mục");
             deleteButton.addEventListener("click", () => deleteDrug(item, deleteButton));
-            actions.append(deleteButton);
         }
         return makeDrugRow([
             createCell(businessCode("TH", item.id, item.code, 6), { bold: true }), createCell(item.name),
@@ -128,7 +127,6 @@ function renderDrugs() {
             deleteButton.textContent = "XÃ³a";
             setActionButtonIcon(deleteButton, "delete", "XÃ³a thuá»‘c khá»i danh má»¥c");
             deleteButton.addEventListener("click", () => deleteDrug(item, deleteButton));
-            actions.append(deleteButton);
         }
         const stock = document.createElement("b");
         stock.textContent = Number(item.stock ?? 0).toLocaleString("vi-VN");
@@ -197,7 +195,7 @@ async function deleteDrug(item, button) {
     if (!window.confirm(`Bạn có chắc muốn xóa thuốc ${item.name || item.id}?`)) return;
     button.disabled = true;
     try {
-        await requestApi(`/duoc-si/thuoc/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+        throw new Error("Tính năng xóa đã bị tắt.");
         showToast("Đã xóa thuốc khỏi database.");
         await loadDrugs();
     } catch (error) {

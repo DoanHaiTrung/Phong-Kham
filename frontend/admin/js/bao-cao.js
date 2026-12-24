@@ -98,11 +98,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             footer{margin-top:14px;text-align:right;color:#718096;font-size:9px}
             @media screen{body{max-width:1100px;margin:24px auto;padding:20px}button{padding:9px 16px;margin-bottom:14px}}
             @media print{button{display:none}}
-        </style></head><body><button onclick="window.print()">In / Lưu PDF</button><header><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p><div class="meta">Xuất lúc ${escapeHtml(new Date().toLocaleString("vi-VN"))}</div></header><table><thead><tr>${heading}</tr></thead><tbody>${body}</tbody></table><footer>${rows.length.toLocaleString("vi-VN")} dòng dữ liệu</footer><script>window.addEventListener("load",()=>setTimeout(()=>window.print(),250));window.addEventListener("afterprint",()=>window.close());<\/script></body></html>`;
+        </style></head><body><div class="document-actions"><button onclick="window.print()">In / Lưu PDF</button><button onclick="downloadWord()">Tải Word</button></div><header><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p><div class="meta">Xuất lúc ${escapeHtml(new Date().toLocaleString("vi-VN"))}</div></header><table><thead><tr>${heading}</tr></thead><tbody>${body}</tbody></table><footer>${rows.length.toLocaleString("vi-VN")} dòng dữ liệu</footer><script>function downloadWord(){const blob=new Blob([document.documentElement.outerHTML],{type:"application/msword"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="${escapeHtml(filename)}.doc";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}<\/script></body></html>`;
         printWindow.document.open();
         printWindow.document.write(page);
         printWindow.document.close();
-        showToast("Đã tạo bản PDF. Chọn “Lưu dưới dạng PDF” trong hộp thoại In.");
+        showToast("Đã mở tab xem trước. Người dùng có thể tự in, lưu PDF hoặc tải Word.");
     };
     const selectedDays = () => allDays.filter((day) =>
         (!from.value || day >= from.value) && (!to.value || day <= to.value));

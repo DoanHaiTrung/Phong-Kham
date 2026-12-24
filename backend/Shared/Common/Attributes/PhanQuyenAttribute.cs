@@ -101,7 +101,8 @@ public sealed class PermissionAuthorizationFilter(
             "Lễ tân" => feature switch
             {
                 "Hóa đơn" => action == PermissionAction.Edit,
-                "Lịch hẹn" or "Bệnh nhân" => action is PermissionAction.Create or PermissionAction.Edit,
+                "Lịch hẹn" => action == PermissionAction.Edit,
+                "Bệnh nhân" => action is PermissionAction.Create or PermissionAction.Edit,
                 _ => false
             },
             "Bác sĩ" => feature is "Khám bệnh" or "Đơn thuốc"

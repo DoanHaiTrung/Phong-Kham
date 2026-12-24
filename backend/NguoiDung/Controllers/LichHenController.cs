@@ -45,30 +45,6 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
         return appointment is null ? NotFound() : Ok(appointment);
     }
 
-    // Chỉ Admin được tạo lịch thủ công; bệnh nhân dùng /api/benhnhan/lichhen.
-    [HttpPost("letan/lichhen")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Lịch hẹn", PermissionAction.Create)]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult CreateAppointment([FromBody] SaveClinicAppointmentRequest request)
-    {
-        if (string.IsNullOrWhiteSpace(request.PatientId) || string.IsNullOrWhiteSpace(request.Specialty))
-            return BadRequest(new { message = "Mã bệnh nhân và chuyên khoa là bắt buộc." });
-        if (request.StartAt <= DateTime.UtcNow)
-            return BadRequest(new { message = "Thời gian hẹn phải nằm trong tương lai." });
-        if (Clinic.GetPatient(request.PatientId.Trim()) is null)
-            return NotFound(new { message = "Không tìm thấy hồ sơ bệnh nhân." });
-
-        request.PatientId = request.PatientId.Trim();
-        request.Specialty = request.Specialty.Trim();
-        request.Reason = request.Reason?.Trim() ?? "";
-        // Lễ tân xác nhận trước; sau đó lịch mới xuất hiện trong danh sách bác sĩ.
-        request.Status = "Chờ xác nhận";
-        return CreatedResponse(() => Clinic.CreateAppointment(request));
-    }
-
     /// <summary>Lễ tân xác nhận đã tiếp nhận yêu cầu đặt lịch.</summary>
     [HttpPost("letan/lichhen/{id}/xacnhan")]
     [Authorize(Roles = "Admin,Lễ tân")]
@@ -110,12 +86,6 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
     [Authorize(Roles = "Admin")]
     [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
     public ActionResult UpdateAppointment(string id, [FromBody] SaveClinicAppointmentRequest request) => UpdatedResponse(() => Clinic.UpdateAppointment(id, request));
-
-    // Hủy lịch bằng xóa mềm.
-    [HttpDelete("quantri/lichhen/{id}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Lịch hẹn", PermissionAction.Delete)]
-    public ActionResult DeleteAppointment(string id) => DeletedResponse(() => Clinic.DeleteAppointment(id));
 
     private static bool IsUnassignedDoctor(string? doctor)
     {

@@ -421,12 +421,6 @@ public sealed class ClinicBusiness : IClinicBusiness
     {
         lock (DrugCacheLock) _cache.Remove("clinic:drugs");
     }
-    public bool CreateAppointment(SaveClinicAppointmentRequest request)
-    {
-        var created = _repository.CreateAppointment(request);
-        if (created) InvalidateReportCache();
-        return created;
-    }
     public bool UpdateAppointment(string id, SaveClinicAppointmentRequest request)
     {
         var updated = _repository.UpdateAppointment(id, request);

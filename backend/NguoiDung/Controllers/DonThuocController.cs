@@ -83,17 +83,6 @@ public sealed class DonThuocController(IClinicBusiness clinic) : ControllerNenPh
         return UpdatedResponse(() => Clinic.UpdatePrescription(id, request));
     }
 
-    /// <summary>Bác sĩ xóa mềm đơn thuốc chưa thanh toán.</summary>
-    [HttpDelete("donthuoc/{id}")]
-    [Authorize(Roles = "Bác sĩ,Admin")]
-    [PermissionAuthorize("Đơn thuốc", PermissionAction.Delete)]
-    public ActionResult DeletePrescription(string id)
-    {
-        var current = Clinic.GetPrescription(id);
-        if (current is null) return NotFound();
-        return DeletedResponse(() => Clinic.DeletePrescription(id));
-    }
-
     /// <summary>Dược sĩ thu tiền và cấp phát đơn trong cùng một giao dịch.</summary>
     [HttpPost("donthuoc/{id}/thanhtoan")]
     [Authorize(Roles = "Dược sĩ,Admin")]

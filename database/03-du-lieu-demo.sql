@@ -26,7 +26,7 @@ GO
         (N'Admin',N'Đơn thuốc',1,1,1,1),(N'Admin',N'Kho thuốc',1,1,1,1),
         (N'Admin',N'Hóa đơn',1,1,1,1),(N'Admin',N'Báo cáo',1,1,1,1),
         (N'Admin',N'Tài khoản & phân quyền',1,1,1,1),(N'Admin',N'Nhật ký hệ thống',1,1,1,1),
-        (N'Lễ tân',N'Tổng quan',1,0,0,0),(N'Lễ tân',N'Lịch hẹn',1,1,1,0),
+        (N'Lễ tân',N'Tổng quan',1,0,0,0),(N'Lễ tân',N'Lịch hẹn',1,0,1,0),
         (N'Lễ tân',N'Bệnh nhân',1,1,1,0),(N'Lễ tân',N'Hóa đơn',1,1,1,0),
         (N'Bác sĩ',N'Tổng quan',1,0,0,0),(N'Bác sĩ',N'Lịch hẹn',1,0,0,0),
         (N'Bác sĩ',N'Bệnh nhân',1,0,0,0),(N'Bác sĩ',N'Khám bệnh',1,1,1,0),

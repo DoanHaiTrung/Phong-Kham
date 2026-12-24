@@ -68,7 +68,6 @@ public interface IClinicRepository
     bool UpdateDrug(string id, SaveClinicDrugRequest request);
     bool DeleteDrug(string id);
     bool MoveDrugStock(CreateClinicStockMovementRequest request, string changedBy);
-    bool CreateAppointment(SaveClinicAppointmentRequest request);
     string? CreatePatientAppointment(SaveClinicAppointmentRequest request);
     bool UpdateAppointment(string id, SaveClinicAppointmentRequest request);
     bool DeleteAppointment(string id);

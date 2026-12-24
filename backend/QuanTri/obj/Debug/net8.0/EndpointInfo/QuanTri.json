@@ -383,26 +383,6 @@
             "description": "Success"
           }
         }
-      },
-      "delete": {
-        "tags": [
-          "QuanTri"
-        ],
-        "parameters": [
-          {
-            "name": "accountId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
       }
     },
     "/api/quyen/{accountId}": {
