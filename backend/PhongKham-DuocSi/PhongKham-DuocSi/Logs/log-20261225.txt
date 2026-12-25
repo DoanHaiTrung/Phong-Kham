@@ -383,3 +383,224 @@ Error Number:2812,State:62,Class:16
 2026-12-25 22:16:32.673 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.ThuocController.MoveStock (PhongKham.DuocSi)'
 2026-12-25 22:16:32.673 +07:00 [INF] API request POST /api/duocsi/kho/giaodich completed with 200 in 115.176 ms; CredentialType=BearerToken; Subject=TK000001
 2026-12-25 22:16:32.673 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/duocsi/kho/giaodich - 200 null application/json; charset=utf-8 116.4558ms
+2026-12-25 23:36:41.595 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-25 23:36:42.306 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/index.html - null null
+2026-12-25 23:36:42.425 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-25 23:36:42.433 +07:00 [INF] Hosting environment: Development
+2026-12-25 23:36:42.438 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi
+2026-12-25 23:36:43.429 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-25 23:36:43.446 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/index.html - 200 null text/html;charset=utf-8 1155.5222ms
+2026-12-25 23:36:43.946 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - null null
+2026-12-25 23:36:43.974 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 28.4295ms
+2026-12-25 23:38:03.181 +07:00 [INF] Request starting HTTP/2 POST https://localhost:44305/api/donthuoc/DT000001/capphat - null 0
+2026-12-25 23:38:03.207 +07:00 [INF] CORS policy execution failed.
+2026-12-25 23:38:03.207 +07:00 [INF] Request origin https://localhost:44305 does not have permission to access the resource.
+2026-12-25 23:38:04.785 +07:00 [WRN] API request rejected: POST /api/donthuoc/DT000001/capphat; CredentialType=None; StatusCode=401
+2026-12-25 23:38:04.808 +07:00 [INF] Request finished HTTP/2 POST https://localhost:44305/api/donthuoc/DT000001/capphat - 401 null application/json; charset=utf-8 1627.406ms
+2026-12-25 23:38:36.924 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/index.html - null null
+2026-12-25 23:38:36.950 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-25 23:38:36.951 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/index.html - 200 null text/html;charset=utf-8 26.496ms
+2026-12-25 23:38:37.014 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - null null
+2026-12-25 23:38:37.036 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 22.3421ms
+2026-12-25 23:40:13.267 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - null 0
+2026-12-25 23:40:13.417 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:40:13.459 +07:00 [INF] Route matched with {action = "DispensePrescription", controller = "CapPhatThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult DispensePrescription(System.String) on controller PhongKham.API.Controllers.CapPhatThuocController (PhongKham.DuocSi).
+2026-12-25 23:40:13.464 +07:00 [INF] Authorization failed for the request at filter 'PhongKham.API.PermissionAuthorizationFilter'.
+2026-12-25 23:40:13.466 +07:00 [INF] Executing ForbidResult with authentication schemes ([]).
+2026-12-25 23:40:13.469 +07:00 [INF] AuthenticationScheme: Bearer was forbidden.
+2026-12-25 23:40:13.473 +07:00 [INF] Executed action PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi) in 9.5913ms
+2026-12-25 23:40:13.474 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:40:13.474 +07:00 [INF] API request POST /api/donthuoc/DT000001/capphat completed with 403 in 66.543 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 23:40:13.500 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - 403 null application/problem+json; charset=utf-8 234.0492ms
+2026-12-25 23:40:46.489 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - null 0
+2026-12-25 23:40:46.493 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:40:46.494 +07:00 [INF] Route matched with {action = "DispensePrescription", controller = "CapPhatThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult DispensePrescription(System.String) on controller PhongKham.API.Controllers.CapPhatThuocController (PhongKham.DuocSi).
+2026-12-25 23:40:46.494 +07:00 [INF] Authorization failed for the request at filter 'PhongKham.API.PermissionAuthorizationFilter'.
+2026-12-25 23:40:46.494 +07:00 [INF] Executing ForbidResult with authentication schemes ([]).
+2026-12-25 23:40:46.495 +07:00 [INF] AuthenticationScheme: Bearer was forbidden.
+2026-12-25 23:40:46.495 +07:00 [INF] Executed action PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi) in 0.9429ms
+2026-12-25 23:40:46.495 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:40:46.498 +07:00 [INF] API request POST /api/donthuoc/DT000001/capphat completed with 403 in 5.905 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 23:40:46.500 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - 403 null application/problem+json; charset=utf-8 10.7959ms
+2026-12-25 23:41:07.235 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - null 0
+2026-12-25 23:41:07.238 +07:00 [INF] Authorization failed. These requirements were not met:
+RolesAuthorizationRequirement:User.IsInRole must be true for one of the following roles: (Dược sĩ|Admin)
+2026-12-25 23:41:07.239 +07:00 [INF] AuthenticationScheme: Bearer was forbidden.
+2026-12-25 23:41:07.239 +07:00 [INF] API request POST /api/donthuoc/DT000001/capphat completed with 403 in 2.761 ms; CredentialType=BearerToken; Subject=TK000010
+2026-12-25 23:41:07.240 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - 403 null application/problem+json; charset=utf-8 4.9811ms
+2026-12-25 23:41:35.223 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - null 0
+2026-12-25 23:41:35.224 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:41:35.226 +07:00 [INF] Route matched with {action = "DispensePrescription", controller = "CapPhatThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult DispensePrescription(System.String) on controller PhongKham.API.Controllers.CapPhatThuocController (PhongKham.DuocSi).
+2026-12-25 23:41:35.226 +07:00 [INF] Authorization failed for the request at filter 'PhongKham.API.PermissionAuthorizationFilter'.
+2026-12-25 23:41:35.227 +07:00 [INF] Executing ForbidResult with authentication schemes ([]).
+2026-12-25 23:41:35.227 +07:00 [INF] AuthenticationScheme: Bearer was forbidden.
+2026-12-25 23:41:35.227 +07:00 [INF] Executed action PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi) in 0.5323ms
+2026-12-25 23:41:35.227 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:41:35.227 +07:00 [INF] API request POST /api/donthuoc/DT000001/capphat completed with 403 in 2.731 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 23:41:35.228 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - 403 null application/problem+json; charset=utf-8 5.1369ms
+2026-12-25 23:47:20.077 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-25 23:47:20.306 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/index.html - null null
+2026-12-25 23:47:20.342 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-25 23:47:20.342 +07:00 [INF] Hosting environment: Development
+2026-12-25 23:47:20.342 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi
+2026-12-25 23:47:20.547 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-25 23:47:20.556 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/index.html - 200 null text/html;charset=utf-8 256.1555ms
+2026-12-25 23:47:20.806 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - null null
+2026-12-25 23:47:20.835 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 29.2774ms
+2026-12-25 23:47:23.361 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - null 0
+2026-12-25 23:47:23.514 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:47:23.537 +07:00 [INF] Route matched with {action = "DispensePrescription", controller = "CapPhatThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult DispensePrescription(System.String) on controller PhongKham.API.Controllers.CapPhatThuocController (PhongKham.DuocSi).
+2026-12-25 23:47:24.267 +07:00 [INF] Executing ConflictObjectResult, writing value of type '<>f__AnonymousType1`1[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-12-25 23:47:24.275 +07:00 [INF] Executed action PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi) in 733.884ms
+2026-12-25 23:47:24.276 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:47:24.276 +07:00 [INF] API request POST /api/donthuoc/DT000001/capphat completed with 409 in 769.675 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 23:47:24.277 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - 409 null application/json; charset=utf-8 916.3813ms
+2026-12-25 23:50:57.962 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-25 23:50:58.184 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/index.html - null null
+2026-12-25 23:50:58.184 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - null 0
+2026-12-25 23:50:58.236 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-25 23:50:58.236 +07:00 [INF] Hosting environment: Development
+2026-12-25 23:50:58.237 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi
+2026-12-25 23:50:58.432 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:50:58.455 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-25 23:50:58.464 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/index.html - 200 null text/html;charset=utf-8 285.3613ms
+2026-12-25 23:50:58.467 +07:00 [INF] Route matched with {action = "DispensePrescription", controller = "CapPhatThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult DispensePrescription(System.String) on controller PhongKham.API.Controllers.CapPhatThuocController (PhongKham.DuocSi).
+2026-12-25 23:50:58.557 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - null null
+2026-12-25 23:50:58.600 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 43.4766ms
+2026-12-25 23:53:05.806 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-25 23:53:05.999 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/index.html - null null
+2026-12-25 23:53:06.034 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-25 23:53:06.034 +07:00 [INF] Hosting environment: Development
+2026-12-25 23:53:06.034 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi
+2026-12-25 23:53:06.213 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-25 23:53:06.225 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/index.html - 200 null text/html;charset=utf-8 235.3571ms
+2026-12-25 23:53:06.293 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - null null
+2026-12-25 23:53:06.305 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 11.8214ms
+2026-12-25 23:53:10.280 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - null 0
+2026-12-25 23:53:10.450 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:53:10.473 +07:00 [INF] Route matched with {action = "DispensePrescription", controller = "CapPhatThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult DispensePrescription(System.String) on controller PhongKham.API.Controllers.CapPhatThuocController (PhongKham.DuocSi).
+2026-12-25 23:53:18.143 +07:00 [INF] Executed action PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi) in 7666.9537ms
+2026-12-25 23:53:18.146 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:53:18.200 +07:00 [ERR] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: System.Data.SqlClient.SqlException (0x80131904): Lượt khám đã lập hóa đơn; không thể cấp phát lại.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.InternalExecuteNonQuery(TaskCompletionSource`1 completion, Boolean sendToPipe, Int32 timeout, Boolean asyncWrite, String methodName)
+   at System.Data.SqlClient.SqlCommand.ExecuteNonQuery()
+   at PhongKham.DAL.Helper.DatabaseHelper.ExecuteSProcedureWithTransaction(String sprocedureName, Object[] paramObjects) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\Helper\HoTroCoSoDuLieu.cs:line 219
+ClientConnectionId:0ba9f961-7bf3-4080-a536-e9942c901eab
+Error Number:50116,State:1,Class:16
+   at PhongKham.DAL.ClinicRepository.ExecuteWrite(String procedure, Object[] parameters) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 461
+   at PhongKham.DAL.ClinicRepository.DispensePrescription(String id, String pharmacist) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 289
+   at PhongKham.BLL.ClinicBusiness.DispensePrescription(String id, String pharmacist) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\BLL\ClinicBusiness.cs:line 241
+   at PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription(String id) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Controllers\CapPhatThuocController.cs:line 27
+   at lambda_method5(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ApiKeyMiddleware.InvokeAsync(HttpContext context, IConfiguration configuration, ILogger`1 logger) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ApiKeyMiddleware.cs:line 71
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ProviderMiddleware.InvokeAsync(HttpContext context) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ProviderMiddleware.cs:line 14
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at PhongKham.API.ClinicApiBootstrap.<>c.<<UseClinicApiPipeline>b__1_0>d.MoveNext() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\ClinicApiBootstrap.cs:line 154
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-12-25 23:53:18.206 +07:00 [WRN] Handled API exception 409 for /api/donthuoc/DT000001/capphat
+System.InvalidOperationException: System.Data.SqlClient.SqlException (0x80131904): Lượt khám đã lập hóa đơn; không thể cấp phát lại.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.InternalExecuteNonQuery(TaskCompletionSource`1 completion, Boolean sendToPipe, Int32 timeout, Boolean asyncWrite, String methodName)
+   at System.Data.SqlClient.SqlCommand.ExecuteNonQuery()
+   at PhongKham.DAL.Helper.DatabaseHelper.ExecuteSProcedureWithTransaction(String sprocedureName, Object[] paramObjects) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\Helper\HoTroCoSoDuLieu.cs:line 219
+ClientConnectionId:0ba9f961-7bf3-4080-a536-e9942c901eab
+Error Number:50116,State:1,Class:16
+   at PhongKham.DAL.ClinicRepository.ExecuteWrite(String procedure, Object[] parameters) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 461
+   at PhongKham.DAL.ClinicRepository.DispensePrescription(String id, String pharmacist) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 289
+   at PhongKham.BLL.ClinicBusiness.DispensePrescription(String id, String pharmacist) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\BLL\ClinicBusiness.cs:line 241
+   at PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription(String id) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Controllers\CapPhatThuocController.cs:line 27
+   at lambda_method5(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncActionResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ApiKeyMiddleware.InvokeAsync(HttpContext context, IConfiguration configuration, ILogger`1 logger) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ApiKeyMiddleware.cs:line 71
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ProviderMiddleware.InvokeAsync(HttpContext context) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ProviderMiddleware.cs:line 14
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at PhongKham.API.ClinicApiBootstrap.<>c.<<UseClinicApiPipeline>b__1_0>d.MoveNext() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\ClinicApiBootstrap.cs:line 154
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-12-25 23:53:18.225 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000001/capphat - 409 null application/json; charset=utf-8 7945.5611ms
+2026-12-25 23:53:23.577 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000002/capphat - null 0
+2026-12-25 23:53:23.583 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:53:23.584 +07:00 [INF] Route matched with {action = "DispensePrescription", controller = "CapPhatThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult DispensePrescription(System.String) on controller PhongKham.API.Controllers.CapPhatThuocController (PhongKham.DuocSi).
+2026-12-25 23:55:07.566 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-25 23:55:07.893 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/index.html - null null
+2026-12-25 23:55:07.959 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-25 23:55:07.960 +07:00 [INF] Hosting environment: Development
+2026-12-25 23:55:07.960 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi
+2026-12-25 23:55:08.282 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000002/capphat - null 0
+2026-12-25 23:55:08.369 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-25 23:55:08.409 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/index.html - 200 null text/html;charset=utf-8 525.6354ms
+2026-12-25 23:55:08.478 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - null null
+2026-12-25 23:55:08.500 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 21.7408ms
+2026-12-25 23:55:08.604 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:55:08.646 +07:00 [INF] Route matched with {action = "DispensePrescription", controller = "CapPhatThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult DispensePrescription(System.String) on controller PhongKham.API.Controllers.CapPhatThuocController (PhongKham.DuocSi).
+2026-12-25 23:55:09.380 +07:00 [INF] Executing ConflictObjectResult, writing value of type 'System.String'.
+2026-12-25 23:55:09.387 +07:00 [INF] Executed action PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi) in 733.9553ms
+2026-12-25 23:55:09.388 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:55:09.388 +07:00 [INF] API request POST /api/donthuoc/DT000002/capphat completed with 409 in 803.628 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 23:55:09.389 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT000002/capphat - 409 null text/plain; charset=utf-8 1107.7563ms
+2026-12-25 23:55:37.812 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT002013/capphat - null 0
+2026-12-25 23:55:37.824 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:55:37.825 +07:00 [INF] Route matched with {action = "DispensePrescription", controller = "CapPhatThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult DispensePrescription(System.String) on controller PhongKham.API.Controllers.CapPhatThuocController (PhongKham.DuocSi).
+2026-12-25 23:55:37.863 +07:00 [INF] Executing ConflictObjectResult, writing value of type 'System.String'.
+2026-12-25 23:55:37.864 +07:00 [INF] Executed action PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi) in 37.9058ms
+2026-12-25 23:55:37.864 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:55:37.864 +07:00 [INF] API request POST /api/donthuoc/DT002013/capphat completed with 409 in 44.356 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 23:55:37.864 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT002013/capphat - 409 null text/plain; charset=utf-8 52.6739ms
+2026-12-25 23:58:07.029 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT002014/capphat - null 0
+2026-12-25 23:58:07.037 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:58:07.038 +07:00 [INF] Route matched with {action = "DispensePrescription", controller = "CapPhatThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult DispensePrescription(System.String) on controller PhongKham.API.Controllers.CapPhatThuocController (PhongKham.DuocSi).
+2026-12-25 23:58:07.102 +07:00 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`2[[System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-12-25 23:58:07.107 +07:00 [INF] Executed action PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi) in 68.8321ms
+2026-12-25 23:58:07.107 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.CapPhatThuocController.DispensePrescription (PhongKham.DuocSi)'
+2026-12-25 23:58:07.107 +07:00 [INF] API request POST /api/donthuoc/DT002014/capphat completed with 200 in 73.607 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 23:58:07.108 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/donthuoc/DT002014/capphat - 200 null application/json; charset=utf-8 78.9821ms

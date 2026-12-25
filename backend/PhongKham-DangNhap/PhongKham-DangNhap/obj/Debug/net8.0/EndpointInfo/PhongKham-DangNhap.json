@@ -5,129 +5,10 @@
     "version": "v1"
   },
   "paths": {
-    "/api/login": {
-      "post": {
-        "tags": [
-          "DangNhap"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClinicLoginRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClinicLoginRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClinicLoginRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClinicLoginResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClinicLoginResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClinicLoginResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/login/register": {
-      "post": {
-        "tags": [
-          "DangNhap"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClinicPatientRegistrationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClinicPatientRegistrationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClinicPatientRegistrationRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/taikhoan/toi": {
       "get": {
         "tags": [
-          "DangNhap"
+          "TaiKhoan"
         ],
         "responses": {
           "200": {
@@ -146,26 +27,6 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ClinicCurrentUserResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -176,7 +37,7 @@
     "/api/taikhoan/hoso": {
       "get": {
         "tags": [
-          "DangNhap"
+          "TaiKhoan"
         ],
         "responses": {
           "200": {
@@ -202,64 +63,112 @@
         }
       }
     },
-    "/api/taikhoan/avatar": {
+    "/api/taikhoan/matkhau": {
       "put": {
         "tags": [
-          "DangNhap"
+          "TaiKhoan"
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateClinicAvatarRequest"
+                "$ref": "#/components/schemas/ClinicChangePasswordRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateClinicAvatarRequest"
+                "$ref": "#/components/schemas/ClinicChangePasswordRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateClinicAvatarRequest"
+                "$ref": "#/components/schemas/ClinicChangePasswordRequest"
               }
             }
           }
         },
         "responses": {
-          "204": {
-            "description": "No Content"
+          "200": {
+            "description": "Success"
           }
         }
       }
     },
-    "/api/taikhoan/matkhau": {
-      "put": {
+    "/api/login": {
+      "post": {
         "tags": [
-          "DangNhap"
+          "XacThuc"
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ClinicChangePasswordRequest"
+                "$ref": "#/components/schemas/ClinicLoginRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ClinicChangePasswordRequest"
+                "$ref": "#/components/schemas/ClinicLoginRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ClinicChangePasswordRequest"
+                "$ref": "#/components/schemas/ClinicLoginRequest"
               }
             }
           }
         },
         "responses": {
-          "204": {
-            "description": "No Content"
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicLoginResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicLoginResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicLoginResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/login/register": {
+      "post": {
+        "tags": [
+          "XacThuc"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClinicPatientRegistrationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClinicPatientRegistrationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClinicPatientRegistrationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
           }
         }
       }
@@ -267,7 +176,7 @@
     "/api/login/forgot-password": {
       "post": {
         "tags": [
-          "DangNhap"
+          "XacThuc"
         ],
         "requestBody": {
           "content": {
@@ -298,7 +207,7 @@
     "/api/login/forgot-password/phone": {
       "post": {
         "tags": [
-          "DangNhap"
+          "XacThuc"
         ],
         "requestBody": {
           "content": {
@@ -346,7 +255,7 @@
     "/api/login/verify-reset-code": {
       "post": {
         "tags": [
-          "DangNhap"
+          "XacThuc"
         ],
         "requestBody": {
           "content": {
@@ -394,7 +303,7 @@
     "/api/login/reset-password/code": {
       "post": {
         "tags": [
-          "DangNhap"
+          "XacThuc"
         ],
         "requestBody": {
           "content": {
@@ -425,7 +334,7 @@
     "/api/login/reset-password": {
       "post": {
         "tags": [
-          "DangNhap"
+          "XacThuc"
         ],
         "requestBody": {
           "content": {
@@ -786,46 +695,6 @@
             "maxLength": 6,
             "minLength": 6,
             "pattern": "^[0-9]{6}$",
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ProblemDetails": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "nullable": true
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "detail": {
-            "type": "string",
-            "nullable": true
-          },
-          "instance": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": { }
-      },
-      "UpdateClinicAvatarRequest": {
-        "required": [
-          "avatarDataUrl"
-        ],
-        "type": "object",
-        "properties": {
-          "avatarDataUrl": {
-            "minLength": 1,
             "type": "string"
           }
         },

@@ -1,6 +1,6 @@
 [
   {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
+    "ContainingType": "PhongKham.API.Controllers.XacThucController",
     "Method": "DangNhap",
     "RelativePath": "api/login",
     "HttpMethod": "POST",
@@ -22,20 +22,11 @@
           "text/json"
         ],
         "StatusCode": 200
-      },
-      {
-        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 401
       }
     ]
   },
   {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
+    "ContainingType": "PhongKham.API.Controllers.XacThucController",
     "Method": "ForgotPassword",
     "RelativePath": "api/login/forgot-password",
     "HttpMethod": "POST",
@@ -51,7 +42,7 @@
     "ReturnTypes": []
   },
   {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
+    "ContainingType": "PhongKham.API.Controllers.XacThucController",
     "Method": "ForgotPasswordByPhone",
     "RelativePath": "api/login/forgot-password/phone",
     "HttpMethod": "POST",
@@ -77,7 +68,7 @@
     ]
   },
   {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
+    "ContainingType": "PhongKham.API.Controllers.XacThucController",
     "Method": "Register",
     "RelativePath": "api/login/register",
     "HttpMethod": "POST",
@@ -90,25 +81,10 @@
         "IsRequired": true
       }
     ],
-    "ReturnTypes": [
-      {
-        "Type": "System.Void",
-        "MediaTypes": [],
-        "StatusCode": 201
-      },
-      {
-        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 400
-      }
-    ]
+    "ReturnTypes": []
   },
   {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
+    "ContainingType": "PhongKham.API.Controllers.XacThucController",
     "Method": "ResetPassword",
     "RelativePath": "api/login/reset-password",
     "HttpMethod": "POST",
@@ -124,7 +100,7 @@
     "ReturnTypes": []
   },
   {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
+    "ContainingType": "PhongKham.API.Controllers.XacThucController",
     "Method": "ResetPasswordByCode",
     "RelativePath": "api/login/reset-password/code",
     "HttpMethod": "POST",
@@ -140,7 +116,7 @@
     "ReturnTypes": []
   },
   {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
+    "ContainingType": "PhongKham.API.Controllers.XacThucController",
     "Method": "VerifyResetCode",
     "RelativePath": "api/login/verify-reset-code",
     "HttpMethod": "POST",
@@ -166,29 +142,7 @@
     ]
   },
   {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
-    "Method": "UpdateAvatar",
-    "RelativePath": "api/taikhoan/avatar",
-    "HttpMethod": "PUT",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "request",
-        "Type": "PhongKham.Model.UpdateClinicAvatarRequest",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "System.Void",
-        "MediaTypes": [],
-        "StatusCode": 204
-      }
-    ]
-  },
-  {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
+    "ContainingType": "PhongKham.API.Controllers.TaiKhoanController",
     "Method": "GetProfile",
     "RelativePath": "api/taikhoan/hoso",
     "HttpMethod": "GET",
@@ -208,7 +162,7 @@
     ]
   },
   {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
+    "ContainingType": "PhongKham.API.Controllers.TaiKhoanController",
     "Method": "ChangePassword",
     "RelativePath": "api/taikhoan/matkhau",
     "HttpMethod": "PUT",
@@ -221,16 +175,10 @@
         "IsRequired": true
       }
     ],
-    "ReturnTypes": [
-      {
-        "Type": "System.Void",
-        "MediaTypes": [],
-        "StatusCode": 204
-      }
-    ]
+    "ReturnTypes": []
   },
   {
-    "ContainingType": "PhongKham.API.Controllers.DangNhapController",
+    "ContainingType": "PhongKham.API.Controllers.TaiKhoanController",
     "Method": "Me",
     "RelativePath": "api/taikhoan/toi",
     "HttpMethod": "GET",
@@ -246,15 +194,6 @@
           "text/json"
         ],
         "StatusCode": 200
-      },
-      {
-        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 401
       }
     ]
   }

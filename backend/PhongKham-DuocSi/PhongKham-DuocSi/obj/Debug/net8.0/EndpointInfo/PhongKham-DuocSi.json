@@ -282,26 +282,6 @@
             "description": "Success"
           }
         }
-      },
-      "delete": {
-        "tags": [
-          "Thuoc"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        }
       }
     },
     "/api/duocsi/kho/giaodich": {

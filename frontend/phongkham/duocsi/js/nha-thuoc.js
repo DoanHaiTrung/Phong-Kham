@@ -58,7 +58,7 @@ async function loadPrescriptionQueue() {
                 button.disabled = true;
                 try {
                     await pharmacyApi.dispense(id);
-                    showToast("\u0110\u00E3 c\u1EA5p ph\u00E1t; giao d\u1ECBch FEFO \u0111\u00E3 \u0111\u01B0\u1EE3c ghi nh\u1EADn.");
+                    showToast("\u0110\u00E3 c\u1EA5p ph\u00E1t thu\u1ED1c th\u00E0nh c\u00F4ng. T\u1ED3n kho \u0111\u00E3 \u0111\u01B0\u1EE3c c\u1EADp nh\u1EADt.");
                     await Promise.all([loadDrugs(), loadPrescriptionQueue()]);
                 } catch (error) {
                     button.disabled = false;

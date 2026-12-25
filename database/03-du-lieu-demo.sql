@@ -431,6 +431,11 @@ INSERT dbo.DonThuoc(MaLanKham,MaBenhNhan,BacSi,ChanDoan,LoiDan,TrangThai)
 SELECT k.MaLanKham,k.MaBenhNhan,k.BacSi,k.ChanDoan,N'Dùng thuốc đúng liều theo hướng dẫn, tái khám khi cần',N'Chờ cấp phát'
 FROM K k WHERE NOT EXISTS(SELECT 1 FROM dbo.DonThuoc d WHERE d.MaLanKham=k.MaLanKham AND d.DaXoa=0);
 GO
+-- Đơn ở trạng thái chờ/đã cấp phát bắt buộc đã được bác sĩ xác nhận.
+UPDATE dbo.DonThuoc
+SET DaXacNhan=1
+WHERE DaXoa=0 AND TrangThai IN (N'Chờ cấp phát',N'Đã cấp phát') AND DaXacNhan=0;
+GO
 ;WITH D AS (SELECT MaThuoc,ROW_NUMBER() OVER(ORDER BY MaThuoc) AS So FROM dbo.Thuoc WHERE DangHoatDong=1),
 N AS (SELECT COUNT(*) AS Cnt FROM dbo.Thuoc WHERE DangHoatDong=1),
 R AS (SELECT d.MaDonThuoc,ROW_NUMBER() OVER(ORDER BY d.MaDonThuoc) AS So FROM dbo.DonThuoc d JOIN dbo.BenhNhan b ON b.MaBenhNhan=d.MaBenhNhan WHERE b.SoDienThoai LIKE '0999%' AND d.DaXoa=0)

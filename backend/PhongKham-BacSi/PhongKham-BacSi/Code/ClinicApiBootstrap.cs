@@ -101,8 +101,13 @@ public static class ClinicApiBootstrap
         });
 
         builder.Services.AddScoped<AuditLogActionFilter>();
+        builder.Services.AddScoped<TryCatchActionFilter>();
         builder.Services.AddHttpClient();
-        builder.Services.AddControllers(options => options.Filters.AddService<AuditLogActionFilter>());
+        builder.Services.AddControllers(options =>
+        {
+            options.Filters.AddService<TryCatchActionFilter>();
+            options.Filters.AddService<AuditLogActionFilter>();
+        });
         builder.Services.AddHealthChecks();
         if (includeNotificationWorker)
             builder.Services.AddHostedService<NotificationWorker>();

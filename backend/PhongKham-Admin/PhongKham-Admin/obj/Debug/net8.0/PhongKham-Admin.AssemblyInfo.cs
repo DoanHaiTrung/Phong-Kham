@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PhongKham.QuanTri")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7a54d2e9c22eed478c5cdb33281fdaf1bc5d22f1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3df02066034bc74de33f6f64002eef7b83e0b74e")]
 [assembly: System.Reflection.AssemblyProductAttribute("PhongKham.QuanTri")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PhongKham.QuanTri")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

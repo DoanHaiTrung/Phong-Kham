@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
 using System.Linq;
 
 namespace PhongKham.DAL;
@@ -457,16 +458,40 @@ public sealed class ClinicRepository : IClinicRepository
 
     private bool ExecuteWrite(string procedure, params object?[] parameters)
     {
-        var error = _database.ExecuteSProcedureWithTransaction(procedure, parameters);
-        if (!string.IsNullOrWhiteSpace(error)) throw new InvalidOperationException(error);
-        return true;
+        try
+        {
+            var error = _database.ExecuteSProcedureWithTransaction(procedure, parameters);
+            if (!string.IsNullOrWhiteSpace(error))
+            {
+                Debug.WriteLine($"Stored procedure {procedure} failed: {error}");
+                return false;
+            }
+            return true;
+        }
+        catch (Exception error)
+        {
+            Debug.WriteLine($"Stored procedure {procedure} failed: {error}");
+            return false;
+        }
     }
 
     private bool ExecuteDirectWrite(string procedure, params object?[] parameters)
     {
-        var error = _database.ExecuteSProcedure(procedure, parameters);
-        if (!string.IsNullOrWhiteSpace(error)) throw new InvalidOperationException(error);
-        return true;
+        try
+        {
+            var error = _database.ExecuteSProcedure(procedure, parameters);
+            if (!string.IsNullOrWhiteSpace(error))
+            {
+                Debug.WriteLine($"Stored procedure {procedure} failed: {error}");
+                return false;
+            }
+            return true;
+        }
+        catch (Exception error)
+        {
+            Debug.WriteLine($"Stored procedure {procedure} failed: {error}");
+            return false;
+        }
     }
 
     private DataTable Execute(string procedure, params object?[] parameters)

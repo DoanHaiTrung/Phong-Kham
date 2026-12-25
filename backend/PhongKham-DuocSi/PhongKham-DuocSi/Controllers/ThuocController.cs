@@ -127,7 +127,7 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
             return Ok(new { success = true, message = "Cập nhật tồn kho thành công." });
         }
         catch (InvalidOperationException exception) { return Conflict(new { success = false, message = GetSafeMessage(exception, "Không thể cập nhật tồn kho.") }); }
-        catch (ArgumentException exception) { return BadRequest(new { success = false, message = exception.Message }); }
+        catch (ArgumentException) { return BadRequest(new { success = false, message = "Thông tin giao dịch kho không hợp lệ." }); }
         catch (Exception) { return StatusCode(500, new { success = false, message = "Không thể cập nhật tồn kho." }); }
     }
 
