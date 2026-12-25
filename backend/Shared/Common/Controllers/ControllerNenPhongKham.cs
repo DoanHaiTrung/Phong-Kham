@@ -32,24 +32,21 @@ public abstract class ControllerNenPhongKham(IClinicBusiness clinic) : Controlle
     // Trả mã tạo mới cho thao tác đã hoàn tất.
     protected ActionResult CreatedResponse(Func<bool> action, string message = "Tạo dữ liệu thành công.")
     {
-        if (!action())
-            return NotFound(new { success = false, message = "Không tìm thấy dữ liệu cần tạo hoặc cập nhật." });
+        if (!action()) return Conflict(new { success = false, message = "Không thể tạo dữ liệu ở trạng thái hiện tại." });
         return StatusCode(StatusCodes.Status201Created, new { success = true, message });
     }
 
     // Trả kết quả cập nhật nhất quán cho các tài nguyên.
     protected ActionResult UpdatedResponse(Func<bool> action, string message = "Cập nhật dữ liệu thành công.")
     {
-        if (!action())
-            return NotFound(new { success = false, message = "Không tìm thấy dữ liệu cần cập nhật." });
+        if (!action()) return NotFound(new { success = false, message = "Không tìm thấy dữ liệu để cập nhật." });
         return Ok(new { success = true, message });
     }
 
     // Xóa mềm và không trả dữ liệu nhạy cảm.
     protected ActionResult DeletedResponse(Func<bool> action, string message = "Xóa dữ liệu thành công.")
     {
-        if (!action())
-            return NotFound(new { success = false, message = "Không tìm thấy dữ liệu cần xóa." });
+        if (!action()) return NotFound(new { success = false, message = "Không tìm thấy dữ liệu để xóa." });
         return Ok(new { success = true, message });
     }
 }

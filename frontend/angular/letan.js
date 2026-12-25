@@ -37,13 +37,9 @@
                 invoice: (id) => api.request(`/invoices/${encodeURIComponent(id)}`),
                 create: (invoice) => api.request("/invoices", { method: "POST", body: invoice }),
                 pay: (id, payment) => api.request(`/invoices/${encodeURIComponent(id)}/payment`, { method: "PUT", body: payment }),
+                vnpayCheckout: (id) => api.request(`/invoices/${encodeURIComponent(id)}/vnpay/checkout`, { method: "POST" }),
                 approveDiscount: (id, reason) => api.request(`/invoices/${encodeURIComponent(id)}/discount/approve`, { method: "POST", body: { reason } }),
-                refund: (id, amount, reason) => api.request(`/invoices/${encodeURIComponent(id)}/refund`, { method: "POST", body: { amount, reason } }),
-                checkout: (id) => api.request(`/invoices/${encodeURIComponent(id)}/sandbox/checkout`, { method: "POST" }),
-                webhook: (checkout) => api.request("/invoices/sandbox/webhook", {
-                    method: "POST", body: checkout.payload,
-                    headers: { "X-Sandbox-Signature": checkout.signature }
-                })
+                refund: (id, amount, reason) => api.request(`/invoices/${encodeURIComponent(id)}/refund`, { method: "POST", body: { amount, reason } })
             };
         }])
         .controller("BillingWorkspaceController", ["BillingApi", "$q", function (api, $q) {

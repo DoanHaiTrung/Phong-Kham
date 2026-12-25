@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     createButton.addEventListener("click", () => {
         editingPatient = null;
         patientForm.reset();
-        document.querySelector("#createPatientTitle").textContent = "ThÃªm há»“ sÆ¡ bá»‡nh nhÃ¢n";
+        document.querySelector("#createPatientTitle").textContent = "Thêm hồ sơ bệnh nhân";
         patientDialog.showModal();
     });
     document.querySelector("#closeCreatePatient").addEventListener("click", () => patientDialog.close());
@@ -68,6 +68,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 ? `${patientWritePath}/${encodeURIComponent(editingPatient.id)}`
                 : patientWritePath, {
                 method: editingPatient ? "PUT" : "POST",
+                successMessage: editingPatient ? "Đã cập nhật hồ sơ bệnh nhân." : "Đã tạo hồ sơ bệnh nhân.",
                 body: JSON.stringify({
                     name: String(fields.get("name")).trim(),
                     dateOfBirth: dateOfBirth || null,
@@ -76,13 +77,16 @@ document.addEventListener("DOMContentLoaded", async () => {
                     email: String(fields.get("email") || "").trim(),
                     address: String(fields.get("address") || "").trim(),
                     history: String(fields.get("history") || "").trim(),
-                    allergy: String(fields.get("allergy") || "").trim()
+                    allergy: String(fields.get("allergy") || "").trim(),
+                    governmentId: String(fields.get("governmentId") || "").trim(),
+                    emergencyContactName: String(fields.get("emergencyContactName") || "").trim(),
+                    emergencyContactPhone: String(fields.get("emergencyContactPhone") || "").trim(),
+                    allergySeverity: String(fields.get("allergySeverity") || "").trim()
                 })
             });
             patientDialog.close();
             editingPatient = null;
             patientForm.reset();
-            showToast("Đã tạo hồ sơ bệnh nhân.");
             await loadPatients();
         } catch (error) {
             message.textContent = error.message || "Không thể tạo hồ sơ bệnh nhân.";
@@ -219,7 +223,7 @@ async function loadPatients(search = document.querySelector("#patientSearch")?.v
                 deleteButton.textContent = "Xóa";
                 setActionButtonIcon(deleteButton, "delete", "Xóa hồ sơ");
                 deleteButton.addEventListener("click", () => deletePatient(item, deleteButton));
-                actions.append(editButton);
+                actions.append(editButton, deleteButton);
             }
             if (patientCurrentRole === "Bác sĩ") {
                 const examButton = document.createElement("a");
@@ -252,7 +256,7 @@ function openPatientEditor(patient) {
     const form = document.querySelector("#createPatientForm");
     document.querySelector("#createPatientTitle").textContent = "Sửa hồ sơ bệnh nhân";
     form.reset();
-    for (const name of ["name", "dateOfBirth", "gender", "phone", "email", "address", "history", "allergy"]) {
+    for (const name of ["name", "dateOfBirth", "gender", "phone", "email", "address", "history", "allergy", "governmentId", "emergencyContactName", "emergencyContactPhone", "allergySeverity"]) {
         if (form.elements[name]) form.elements[name].value = patient[name] ?? "";
     }
     dialog.showModal();
@@ -266,8 +270,7 @@ async function deletePatient(patient, button) {
     if (!window.confirm(`Bạn có chắc muốn xóa hồ sơ bệnh nhân ${patient.name || patient.id}?`)) return;
     button.disabled = true;
     try {
-        throw new Error("Tính năng xóa đã bị tắt.");
-        showToast("Đã xóa hồ sơ bệnh nhân khỏi database.");
+        await requestApi(`/quan-tri/benh-nhan/${encodeURIComponent(patient.id)}`, { method: "DELETE" });
         await loadPatients();
     } catch (error) {
         button.disabled = false;

@@ -13,7 +13,6 @@ public interface IClinicRepository
     List<ClinicPatientHistoryModel> GetPatientHistory(string patientId);
     List<ClinicClinicalTestModel> GetClinicalTests(string patientId, string? encounterId = null);
     bool CreateClinicalTest(CreateClinicClinicalTestRequest request, string doctor);
-    bool UpdateClinicalTestResult(string id, UpdateClinicClinicalTestResultRequest request, string actor, string? doctor);
     List<ClinicDrugModel> GetDrugs();
     long CountDrugs();
     ClinicDrugModel? GetDrug(string id);
@@ -26,19 +25,19 @@ public interface IClinicRepository
     bool CreatePrescription(CreateClinicPrescriptionRequest request);
     bool UpdatePrescription(string id, CreateClinicPrescriptionRequest request);
     bool DeletePrescription(string id);
-    bool ConfirmPrescription(string id, string doctor);
+    string SettlePrescription(string id, string paymentMethod, string pharmacist);
     List<ClinicInvoiceModel> GetInvoices(string? patientId = null, string? keyword = null, string? status = null, DateTime? from = null, DateTime? to = null);
     ClinicPagedResponse<ClinicInvoiceModel> GetInvoicesPage(int page, int pageSize, string? keyword = null, string? status = null, DateTime? from = null, DateTime? to = null);
     ClinicInvoiceModel? GetInvoice(string id);
     string CreateInvoice(CreateClinicInvoiceRequest request);
-    bool PayInvoice(string id, string paymentMethod, string actor);
-    bool RefundInvoice(string id, RefundClinicInvoiceRequest request, string actor);
-    bool ApproveInvoiceDiscount(string id, ApproveClinicInvoiceDiscountRequest request, string approver);
+    bool PayInvoice(string id, string paymentMethod);
+    string StartVnPayPaymentAttempt(string invoiceId, string transactionReference, decimal amount, DateTime expiresAtUtc);
+    string ConfirmVnPayPayment(string invoiceId, string transactionReference, long amountMinorUnits,
+        string responseCode, string transactionStatus, string externalTransactionId);
     bool DispensePrescription(string id, string pharmacist);
     bool AccountExists(string identity);
     ClinicAuthenticatedAccount? GetAccountForAuthentication(string username);
     ClinicUserProfileModel? GetUserProfile(string accountId);
-    bool UpdateUserAvatar(string accountId, string avatarDataUrl);
     bool UpdatePasswordHash(string accountId, string passwordHash);
     bool RegisterPatient(ClinicPatientRegistrationRequest request, string passwordHash);
     bool QueuePasswordReset(string email, string codeHash, string code, DateTime expiresAt);

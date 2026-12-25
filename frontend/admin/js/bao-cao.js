@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const chartType = document.querySelector("#chartType");
     const from = document.querySelector("#reportFrom");
     const to = document.querySelector("#reportTo");
+    const period = document.querySelector("#reportPeriod");
     const invoiceStatus = document.querySelector("#invoiceStatus");
     const chart = document.querySelector("#reportChart");
     const dialog = document.querySelector("#reportDialog");
@@ -41,6 +42,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             title: "Top thuốc kê nhiều", columns: ["Thuốc", "Số lượng kê", "Số đơn thuốc"],
             values: (row) => [row.label ?? row.Label, row.count ?? row.Count, row.amount ?? row.Amount],
             metric: (rows) => rows.reduce((sum, row) => sum + Number(row.count ?? row.Count ?? 0), 0)
+        },
+        "patient-activity": {
+            title: "Bệnh nhân mới / quay lại", columns: ["Nhóm bệnh nhân", "Lượt khám", "Số bệnh nhân"],
+            values: (row) => [row.label ?? row.Label, row.count ?? row.Count, row.amount ?? row.Amount],
+            metric: (rows) => rows.reduce((sum, row) => sum + Number(row.amount ?? row.Amount ?? 0), 0)
         }
     };
     const colors = ["#1976c8", "#22a6b3", "#f2a93b", "#9b59b6", "#e85d75", "#44aa75"];
@@ -232,6 +238,30 @@ document.addEventListener("DOMContentLoaded", async () => {
         const today = new Date().toISOString().slice(0, 10);
         const firstDataDay = allDays[0] || `${today.slice(0, 4)}-01-01`;
         return { from: from.value || firstDataDay, to: to.value || allDays.at(-1) || today };
+    }
+
+    function localInputDate(date) {
+        const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 10);
+    }
+
+    function applyReportPeriod(value) {
+        if (value === "custom") return;
+        const end = new Date();
+        end.setHours(0, 0, 0, 0);
+        const start = new Date(end);
+        if (value === "week") {
+            start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+        } else if (value === "quarter") {
+            start.setMonth(Math.floor(start.getMonth() / 3) * 3, 1);
+        } else if (value === "year") {
+            start.setMonth(0, 1);
+        } else {
+            return;
+        }
+        from.value = localInputDate(start);
+        to.value = localInputDate(end);
+        refreshReport();
     }
 
     function setAnalysisMode(enabled) {
@@ -565,11 +595,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (from.value && to.value && from.value > to.value) [from.value, to.value] = [to.value, from.value];
         refreshReport();
     });
+    period.addEventListener("change", () => applyReportPeriod(period.value));
+    from.addEventListener("change", () => { period.value = "custom"; });
+    to.addEventListener("change", () => { period.value = "custom"; });
     type.addEventListener("change", refreshReport);
     chartType.addEventListener("change", () => isAnalysisType() ? void loadAnalysisReport() : renderReport());
     document.querySelector("#resetReportFilters").addEventListener("click", () => {
         type.value = "revenue";
         chartType.value = "column";
+        period.value = "custom";
         from.value = "";
         to.value = "";
         invoiceStatus.value = "";
@@ -586,7 +620,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         const rows = activeAnalysisRows.map(config.values);
         const filename = `${type.value}-${range.from}-${range.to}`;
         if (format === "xlsx") {
-            exportExcelFile(config.columns, rows, `${filename}.xls`, "Phân tích");
+            const exportButton = button;
+            exportButton.disabled = true;
+            try {
+                const query = new URLSearchParams(range);
+                const blob = await window.requestApiBlob(`/reports/analysis/${type.value}/export?${query}`);
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `${filename}.xlsx`;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (error) {
+                showToast(error.message || "Không xuất được tệp Excel.");
+            } finally {
+                exportButton.disabled = false;
+            }
             return;
         }
         if (format === "csv") {
@@ -611,14 +660,25 @@ document.addEventListener("DOMContentLoaded", async () => {
             item.serviceFee ?? item.ServiceFee, item.total ?? item.Total]);
         exportCsv(headers, rows, `doanh-thu-bacsi-${range.from}-${range.to}.csv`);
     });
-    document.querySelector("#exportDoctorRevenue").addEventListener("click", () => {
+    document.querySelector("#exportDoctorRevenue").addEventListener("click", async (event) => {
         const range = effectiveDateRange();
         if (!range.from || !range.to) return;
-        const headers = ["Bác sĩ", "Số hóa đơn", "Phí khám", "Tiền thuốc", "Dịch vụ", "Tổng doanh thu"];
-        const rows = doctorRevenue.map((item) => [item.doctor ?? item.Doctor, item.invoiceCount ?? item.InvoiceCount,
-            item.examinationFee ?? item.ExaminationFee, item.medicineFee ?? item.MedicineFee,
-            item.serviceFee ?? item.ServiceFee, item.total ?? item.Total]);
-        exportExcelFile(headers, rows, `doanh-thu-bacsi-${range.from}-${range.to}.xls`, "Doanh thu bác sĩ");
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+            const query = new URLSearchParams(range);
+            const blob = await window.requestApiBlob(`/reports/analysis/revenue-by-doctor/export?${query}`);
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `doanh-thu-bacsi-${range.from}-${range.to}.xlsx`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (error) {
+            showToast(error.message || "Không xuất được tệp Excel.");
+        } finally {
+            button.disabled = false;
+        }
     });
     document.querySelector("#printDoctorRevenue").addEventListener("click", () => {
         const range = effectiveDateRange();
@@ -639,12 +699,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         const button = document.querySelector("#exportReportInvoices");
         button.disabled = true;
         try {
-            const rows = await loadInvoicesForExport();
-            const headers = ["Mã hóa đơn", "Bệnh nhân", "Mã bệnh nhân", "Ngày lập / thanh toán", "Phương thức", "Trạng thái", "Phí khám", "Tiền thuốc", "Dịch vụ", "Tổng tiền"];
             const range = effectiveDateRange();
-            const statusName = invoiceStatus.value || "tat-ca";
-            exportExcelFile(headers, invoiceExportRows(rows), `hoa-don-${statusName}-${range.from || "tat-ca"}-${range.to || "tat-ca"}.xls`, "Danh sách hóa đơn");
-            showToast(`Đã xuất ${rows.length.toLocaleString("vi-VN")} hóa đơn theo bộ lọc hiện tại.`);
+            const query = new URLSearchParams();
+            if (range.from) query.set("from", range.from);
+            if (range.to) query.set("to", range.to);
+            if (invoiceStatus.value) query.set("status", invoiceStatus.value);
+            const blob = await window.requestApiBlob(`/reports/invoices/export?${query}`);
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `hoa-don-${invoiceStatus.value ? "loc" : "tat-ca"}-${range.from || "tat-ca"}-${range.to || "tat-ca"}.xlsx`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch (error) {
             showToast(error.message || "Không thể xuất danh sách hóa đơn.");
         } finally {

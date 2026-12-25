@@ -54,8 +54,9 @@ public sealed class PermissionAuthorizationFilter(
         if (context.HttpContext.User.IsInRole("Admin"))
             return Task.CompletedTask;
 
-        // Quyền xóa dữ liệu là đặc quyền riêng của Admin, không thể cấp qua bảng phân quyền.
-        if (action == PermissionAction.Delete)
+        // Dược sĩ được ngừng hoạt động thuốc khi quyền Kho thuốc cho phép; các xóa khác chỉ dành cho Admin.
+        if (action == PermissionAction.Delete
+            && !(context.HttpContext.User.IsInRole("Dược sĩ") && feature == "Kho thuốc"))
         {
             context.Result = new ForbidResult();
             return Task.CompletedTask;
@@ -107,7 +108,7 @@ public sealed class PermissionAuthorizationFilter(
             "Bác sĩ" => feature is "Khám bệnh" or "Đơn thuốc"
                 && action is PermissionAction.Create or PermissionAction.Edit,
             "Dược sĩ" => feature == "Kho thuốc"
-                && action is PermissionAction.Create or PermissionAction.Edit,
+                && action is PermissionAction.Create or PermissionAction.Edit or PermissionAction.Delete,
             _ => false
         };
     }

@@ -11,14 +11,8 @@
 .account-page .panel-head small { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .account-section-kicker { display: block; margin-bottom: 2px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 
-.account-profile-layout { display: grid; grid-template-columns: minmax(140px, .7fr) minmax(0, 1.5fr); align-items: stretch; gap: 16px; }
-.account-avatar-card { display: flex; min-height: 100%; align-items: center; flex-direction: column; justify-content: center; padding: 20px 14px; border: 1px solid #dfeaf4; border-radius: 14px; background: linear-gradient(160deg, #f7fbff, #f1f8fd); text-align: center; }
-.account-avatar-preview { width: 92px; height: 92px; flex: 0 0 auto; font-size: 32px; box-shadow: 0 6px 20px #287fd41a; }
-.account-avatar-card > strong { margin-top: 13px; color: var(--ink); font-size: 16px; }
-.account-avatar-card > p:not(.account-inline-message) { max-width: 260px; margin: 7px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.55; }
-.account-avatar-card .btn { min-height: 40px; padding: 8px 13px; font-size: 13px; }
-
-.account-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: stretch; gap: 10px; margin: 0; }
+.account-profile-layout { display: block; }
+.account-profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: stretch; gap: 10px; margin: 0; }
 .account-profile-grid > div { display: flex; min-width: 0; min-height: 78px; flex-direction: column; justify-content: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .account-profile-grid dt { margin-bottom: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .account-profile-grid dd { margin: 0; overflow-wrap: anywhere; color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.5; }
@@ -57,7 +51,6 @@
 
 @media (max-width: 1100px) {
     .account-settings-grid { grid-template-columns: minmax(0, 1fr); }
-    .account-profile-layout { grid-template-columns: minmax(200px, .7fr) minmax(0, 1.8fr); }
     .account-profile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .account-password-form { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; }
     .account-password-actions { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
@@ -65,8 +58,6 @@
 }
 
 @media (max-width: 850px) {
-    .account-profile-layout { grid-template-columns: minmax(0, 1fr); }
-    .account-avatar-card { min-height: 220px; }
     .account-profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .account-password-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .account-password-form .field:last-of-type { grid-column: 1 / -1; }

@@ -44,8 +44,6 @@ public sealed class ClinicBusiness : IClinicBusiness
     public List<ClinicPatientHistoryModel> GetPatientHistory(string patientId) => _repository.GetPatientHistory(patientId);
     public List<ClinicClinicalTestModel> GetClinicalTests(string patientId, string? encounterId = null) => _repository.GetClinicalTests(patientId, encounterId);
     public bool CreateClinicalTest(CreateClinicClinicalTestRequest request, string doctor) => _repository.CreateClinicalTest(request, doctor);
-    public bool UpdateClinicalTestResult(string id, UpdateClinicClinicalTestResultRequest request, string actor, string? doctor)
-        => _repository.UpdateClinicalTestResult(id, request, actor, doctor);
     public List<ClinicDrugModel> GetDrugs()
     {
         List<ClinicDrugModel> drugs;
@@ -141,11 +139,13 @@ public sealed class ClinicBusiness : IClinicBusiness
         InvalidateReportCache();
         return deleted;
     }
-    public bool ConfirmPrescription(string id, string doctor)
+    public string SettlePrescription(string id, string paymentMethod, string pharmacist)
     {
-        var confirmed = _repository.ConfirmPrescription(id, doctor);
-        if (confirmed) InvalidatePrescriptionCache();
-        return confirmed;
+        var invoiceId = _repository.SettlePrescription(id, paymentMethod, pharmacist);
+        InvalidatePrescriptionCache();
+        InvalidateDrugCache();
+        InvalidateReportCache();
+        return invoiceId;
     }
     public List<ClinicInvoiceModel> GetInvoices(
         string? patientId = null, string? keyword = null, string? status = null, DateTime? from = null, DateTime? to = null)
@@ -160,21 +160,28 @@ public sealed class ClinicBusiness : IClinicBusiness
         InvalidatePrescriptionCache();
         return invoiceId;
     }
-    public bool PayInvoice(string id, string paymentMethod, string actor)
+    public bool PayInvoice(string id, string paymentMethod)
     {
-        var paid = _repository.PayInvoice(id, paymentMethod, actor);
+        var paid = _repository.PayInvoice(id, paymentMethod);
         InvalidatePrescriptionCache();
         if (paid) InvalidateReportCache();
         return paid;
     }
-    public bool RefundInvoice(string id, RefundClinicInvoiceRequest request, string actor)
+    public string StartVnPayPaymentAttempt(string invoiceId, string transactionReference, decimal amount, DateTime expiresAtUtc)
+        => _repository.StartVnPayPaymentAttempt(invoiceId, transactionReference, amount, expiresAtUtc);
+
+    public string ConfirmVnPayPayment(string invoiceId, string transactionReference, long amountMinorUnits,
+        string responseCode, string transactionStatus, string externalTransactionId)
     {
-        var refunded = _repository.RefundInvoice(id, request, actor);
-        if (refunded) InvalidateReportCache();
-        return refunded;
+        var result = _repository.ConfirmVnPayPayment(invoiceId, transactionReference, amountMinorUnits,
+            responseCode, transactionStatus, externalTransactionId);
+        if (string.Equals(result, "PAID", StringComparison.Ordinal))
+        {
+            InvalidatePrescriptionCache();
+            InvalidateReportCache();
+        }
+        return result;
     }
-    public bool ApproveInvoiceDiscount(string id, ApproveClinicInvoiceDiscountRequest request, string approver)
-        => _repository.ApproveInvoiceDiscount(id, request, approver);
     public bool DispensePrescription(string id, string pharmacist)
     {
         var dispensed = _repository.DispensePrescription(id, pharmacist);
@@ -297,10 +304,6 @@ public sealed class ClinicBusiness : IClinicBusiness
 
     public ClinicUserProfileModel? GetUserProfile(string accountId)
         => string.IsNullOrWhiteSpace(accountId) ? null : _repository.GetUserProfile(accountId);
-
-    public bool UpdateUserAvatar(string accountId, string avatarDataUrl)
-        => !string.IsNullOrWhiteSpace(accountId) && !string.IsNullOrWhiteSpace(avatarDataUrl)
-            && _repository.UpdateUserAvatar(accountId, avatarDataUrl);
 
     public bool ChangePassword(string username, string currentPassword, string newPassword)
     {
@@ -469,10 +472,24 @@ public sealed class ClinicBusiness : IClinicBusiness
         if (rejected) InvalidateReportCache();
         return rejected;
     }
-    public void InvalidateAppointmentCaches()
+    public bool CheckInAppointment(string id) => TransitionAppointmentStatus(id, "Đã xác nhận", "Đã đến");
+    public bool MarkAppointmentNoShow(string id) => TransitionAppointmentStatus(id, "Đã xác nhận", "Không đến");
+
+    private bool TransitionAppointmentStatus(string id, string expectedStatus, string nextStatus)
     {
-        InvalidateReportCache();
-        InvalidateEncounterCache();
+        var appointment = _repository.GetAppointment(id);
+        if (appointment is null || !string.Equals(appointment.Status, expectedStatus, StringComparison.Ordinal)) return false;
+        var updated = _repository.UpdateAppointment(id, new SaveClinicAppointmentRequest
+        {
+            PatientId = appointment.PatientId,
+            Doctor = appointment.Doctor,
+            Specialty = appointment.Specialty,
+            StartAt = appointment.StartAt,
+            Reason = appointment.Reason,
+            Status = nextStatus
+        });
+        if (updated) InvalidateReportCache();
+        return updated;
     }
     public ClinicAppointmentModel? RejectAppointment(string id, string doctor, string? reason)
     {

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Lịch hẹn</title>
-    <link rel="stylesheet" href="../../../dangnhap/app-shell.css?v=20261220-hide-hints">
+    <link rel="stylesheet" href="../../../dangnhap/app-shell.css?v=20261225-account-avatar-removed">
     <link rel="stylesheet" href="../css/lich-hen.css?v=20261218-one-day-filter">
     <link rel="stylesheet" href="../../../dangnhap/glass-theme.css">
 </head>
@@ -55,6 +55,7 @@
                     <input class="search" id="appointmentSearch" placeholder="⌕  Tìm kiếm lịch hẹn">
                     <select id="appointmentStatusFilter" class="select filter-select" aria-label="Lọc trạng thái lịch hẹn"><option value="">Tất cả trạng thái</option></select>
                     <label class="appointment-date-filter" for="appointmentDateFilter"><span>Ngày</span><input id="appointmentDateFilter" type="date" aria-label="Lọc lịch hẹn theo một ngày"></label>
+                    <button class="btn btn-primary" id="newAppointmentButton" type="button" hidden>Đặt lịch hộ</button>
                     <button class="btn btn-export" id="exportAppointmentsButton" type="button">Xuất Excel</button>
                 </div>
                 
@@ -92,7 +93,7 @@
         <div class="toast">✓ <span class="toast-message"></span></div>
     </template>
     <script src="../../../dangnhap/api-config.js?v=20261225-direct-api"></script>
-    <script src="../../../dangnhap/app-shell.js?v=20261225-direct-api"></script>
+    <script src="../../../dangnhap/app-shell.js?v=20261225-account-avatar-removed"></script>
     <script src="../../../angular/angular-1.8.2.min.js"></script>
     <script src="../../../angular/global.js?v=20261225-direct-api"></script><script src="../../../angular/home.js?v=20261224-home-permissions-2"></script>
     <script src="../../../angular/letan.js?v=20261224-server-paging"></script>

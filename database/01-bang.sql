@@ -41,6 +41,10 @@ CREATE TABLE dbo.BenhNhan
     DiaChi NVARCHAR(300) NULL,
     TienSu NVARCHAR(1000) NULL,
     DiUng NVARCHAR(1000) NULL,
+    Cccd VARCHAR(20) NULL,
+    LienHeKhanCapHoTen NVARCHAR(150) NULL,
+    LienHeKhanCapSoDienThoai VARCHAR(20) NULL,
+    DiUngMucDo NVARCHAR(30) NULL,
     NgayTao DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     DaXoa BIT NOT NULL DEFAULT 0
 );
@@ -65,9 +69,24 @@ CREATE TABLE dbo.BenhNhanLichSu
     DiaChi NVARCHAR(300) NULL,
     TienSu NVARCHAR(1000) NULL,
     DiUng NVARCHAR(1000) NULL,
+    Cccd VARCHAR(20) NULL,
+    LienHeKhanCapHoTen NVARCHAR(150) NULL,
+    LienHeKhanCapSoDienThoai VARCHAR(20) NULL,
+    DiUngMucDo NVARCHAR(30) NULL,
     NguoiThayDoi NVARCHAR(150) NULL,
     ThoiGian DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
+GO
+IF COL_LENGTH(N'dbo.BenhNhan', N'Cccd') IS NULL ALTER TABLE dbo.BenhNhan ADD Cccd VARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.BenhNhan', N'LienHeKhanCapHoTen') IS NULL ALTER TABLE dbo.BenhNhan ADD LienHeKhanCapHoTen NVARCHAR(150) NULL;
+IF COL_LENGTH(N'dbo.BenhNhan', N'LienHeKhanCapSoDienThoai') IS NULL ALTER TABLE dbo.BenhNhan ADD LienHeKhanCapSoDienThoai VARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.BenhNhan', N'DiUngMucDo') IS NULL ALTER TABLE dbo.BenhNhan ADD DiUngMucDo NVARCHAR(30) NULL;
+IF COL_LENGTH(N'dbo.BenhNhanLichSu', N'Cccd') IS NULL ALTER TABLE dbo.BenhNhanLichSu ADD Cccd VARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.BenhNhanLichSu', N'LienHeKhanCapHoTen') IS NULL ALTER TABLE dbo.BenhNhanLichSu ADD LienHeKhanCapHoTen NVARCHAR(150) NULL;
+IF COL_LENGTH(N'dbo.BenhNhanLichSu', N'LienHeKhanCapSoDienThoai') IS NULL ALTER TABLE dbo.BenhNhanLichSu ADD LienHeKhanCapSoDienThoai VARCHAR(20) NULL;
+IF COL_LENGTH(N'dbo.BenhNhanLichSu', N'DiUngMucDo') IS NULL ALTER TABLE dbo.BenhNhanLichSu ADD DiUngMucDo NVARCHAR(30) NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.BenhNhan') AND name=N'UX_BenhNhan_Cccd')
+    CREATE UNIQUE INDEX UX_BenhNhan_Cccd ON dbo.BenhNhan(Cccd) WHERE Cccd IS NOT NULL AND DaXoa=0;
 GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.BenhNhanLichSu') AND name = N'IX_BenhNhanLichSu_BenhNhan_ThoiGian')
     CREATE NONCLUSTERED INDEX IX_BenhNhanLichSu_BenhNhan_ThoiGian
@@ -81,16 +100,20 @@ AS
 BEGIN
     SET NOCOUNT ON;
     INSERT dbo.BenhNhanLichSu
-        (MaBenhNhan, HanhDong, HoTen, NgaySinh, GioiTinh, SoDienThoai, Email, DiaChi, TienSu, DiUng, NguoiThayDoi)
+        (MaBenhNhan, HanhDong, HoTen, NgaySinh, GioiTinh, SoDienThoai, Email, DiaChi, TienSu, DiUng,
+         Cccd, LienHeKhanCapHoTen, LienHeKhanCapSoDienThoai, DiUngMucDo, NguoiThayDoi)
     SELECT d.MaBenhNhan, N'Cập nhật', d.HoTen, d.NgaySinh, d.GioiTinh, d.SoDienThoai, d.Email,
-           d.DiaChi, d.TienSu, d.DiUng, SUSER_SNAME()
+           d.DiaChi, d.TienSu, d.DiUng, d.Cccd, d.LienHeKhanCapHoTen,
+           d.LienHeKhanCapSoDienThoai, d.DiUngMucDo, SUSER_SNAME()
     FROM deleted d
     INNER JOIN inserted i ON i.MaBenhNhan = d.MaBenhNhan
     WHERE EXISTS
     (
-        SELECT i.HoTen, i.NgaySinh, i.GioiTinh, i.SoDienThoai, i.Email, i.DiaChi, i.TienSu, i.DiUng
+        SELECT i.HoTen, i.NgaySinh, i.GioiTinh, i.SoDienThoai, i.Email, i.DiaChi, i.TienSu, i.DiUng,
+               i.Cccd, i.LienHeKhanCapHoTen, i.LienHeKhanCapSoDienThoai, i.DiUngMucDo
         EXCEPT
-        SELECT d.HoTen, d.NgaySinh, d.GioiTinh, d.SoDienThoai, d.Email, d.DiaChi, d.TienSu, d.DiUng
+        SELECT d.HoTen, d.NgaySinh, d.GioiTinh, d.SoDienThoai, d.Email, d.DiaChi, d.TienSu, d.DiUng,
+               d.Cccd, d.LienHeKhanCapHoTen, d.LienHeKhanCapSoDienThoai, d.DiUngMucDo
     );
 END;
 GO
@@ -131,10 +154,19 @@ CREATE TABLE dbo.LanKham
     Mach INT NULL,
     HuyetAp NVARCHAR(30) NULL,
     NhietDo DECIMAL(4, 1) NULL,
+    NhipTho INT NULL,
+    ChieuCaoCm DECIMAL(5, 2) NULL,
+    CanNangKg DECIMAL(5, 2) NULL,
+    MaICD10 NVARCHAR(10) NULL,
     LoiDan NVARCHAR(MAX) NULL,
     TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Đang khám',
     DaXoa BIT NOT NULL DEFAULT 0
 );
+GO
+IF COL_LENGTH(N'dbo.LanKham', N'NhipTho') IS NULL ALTER TABLE dbo.LanKham ADD NhipTho INT NULL;
+IF COL_LENGTH(N'dbo.LanKham', N'ChieuCaoCm') IS NULL ALTER TABLE dbo.LanKham ADD ChieuCaoCm DECIMAL(5,2) NULL;
+IF COL_LENGTH(N'dbo.LanKham', N'CanNangKg') IS NULL ALTER TABLE dbo.LanKham ADD CanNangKg DECIMAL(5,2) NULL;
+IF COL_LENGTH(N'dbo.LanKham', N'MaICD10') IS NULL ALTER TABLE dbo.LanKham ADD MaICD10 NVARCHAR(10) NULL;
 GO
 /* Một lịch hẹn chỉ sinh tối đa một lượt khám đang hoạt động. */
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.LanKham') AND name = N'UX_LanKham_MaLichHen_DangHoatDong')
@@ -238,6 +270,28 @@ GO
 IF COL_LENGTH(N'dbo.HoaDon', N'NgayThanhToan') IS NULL
     ALTER TABLE dbo.HoaDon ADD NgayThanhToan DATETIME2 NULL;
 GO
+IF OBJECT_ID(N'dbo.HoaDonVnPayGiaoDich', N'U') IS NULL
+CREATE TABLE dbo.HoaDonVnPayGiaoDich
+(
+    MaGiaoDich BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MaHoaDon NVARCHAR(30) NOT NULL REFERENCES dbo.HoaDon(MaHoaDon),
+    MaThamChieu NVARCHAR(100) NOT NULL,
+    SoTien DECIMAL(18,2) NOT NULL,
+    TrangThai NVARCHAR(20) NOT NULL DEFAULT N'PENDING',
+    MaGiaoDichVnpay NVARCHAR(50) NULL,
+    MaPhanHoi NVARCHAR(10) NULL,
+    NgayTaoUtc DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    NgayHetHanUtc DATETIME2 NOT NULL,
+    NgayHoanTatUtc DATETIME2 NULL,
+    CONSTRAINT UQ_HoaDonVnPayGiaoDich_MaThamChieu UNIQUE(MaThamChieu),
+    CONSTRAINT CK_HoaDonVnPayGiaoDich_TrangThai CHECK(TrangThai IN(N'PENDING',N'PAID',N'FAILED',N'EXPIRED')),
+    CONSTRAINT CK_HoaDonVnPayGiaoDich_SoTien CHECK(SoTien>0)
+);
+GO
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.HoaDonVnPayGiaoDich') AND name=N'IX_HoaDonVnPayGiaoDich_MaHoaDon_TrangThai')
+    CREATE INDEX IX_HoaDonVnPayGiaoDich_MaHoaDon_TrangThai
+        ON dbo.HoaDonVnPayGiaoDich(MaHoaDon,TrangThai,NgayHetHanUtc);
+GO
 IF OBJECT_ID(N'dbo.HoaDonChiTiet', N'U') IS NULL
 CREATE TABLE dbo.HoaDonChiTiet
 (
@@ -295,8 +349,17 @@ CREATE TABLE dbo.AuditLog
     HanhDong NVARCHAR(50) NOT NULL,
     DoiTuong NVARCHAR(150) NOT NULL,
     MaBanGhi NVARCHAR(50) NULL,
+    GiaTriCu NVARCHAR(MAX) NULL,
+    GiaTriMoi NVARCHAR(MAX) NULL,
+    DiaChiIP VARCHAR(45) NULL,
+    ThietBi NVARCHAR(512) NULL,
     ThoiGian DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
+GO
+IF COL_LENGTH(N'dbo.AuditLog', N'GiaTriCu') IS NULL ALTER TABLE dbo.AuditLog ADD GiaTriCu NVARCHAR(MAX) NULL;
+IF COL_LENGTH(N'dbo.AuditLog', N'GiaTriMoi') IS NULL ALTER TABLE dbo.AuditLog ADD GiaTriMoi NVARCHAR(MAX) NULL;
+IF COL_LENGTH(N'dbo.AuditLog', N'DiaChiIP') IS NULL ALTER TABLE dbo.AuditLog ADD DiaChiIP VARCHAR(45) NULL;
+IF COL_LENGTH(N'dbo.AuditLog', N'ThietBi') IS NULL ALTER TABLE dbo.AuditLog ADD ThietBi NVARCHAR(512) NULL;
 GO
 IF NOT EXISTS
 (
@@ -403,6 +466,36 @@ CREATE TABLE dbo.NhanVien
     BoPhan NVARCHAR(120) NULL,
     NgayVaoLam DATE NULL,
     DangLamViec BIT NOT NULL DEFAULT 1
+);
+GO
+IF OBJECT_ID(N'dbo.ChuyenKhoa', N'U') IS NULL
+CREATE TABLE dbo.ChuyenKhoa
+(
+    MaChuyenKhoa INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    TenChuyenKhoa NVARCHAR(150) NOT NULL UNIQUE,
+    DangHoatDong BIT NOT NULL CONSTRAINT DF_ChuyenKhoa_DangHoatDong DEFAULT 1
+);
+GO
+IF OBJECT_ID(N'dbo.BacSiChuyenKhoa', N'U') IS NULL
+CREATE TABLE dbo.BacSiChuyenKhoa
+(
+    MaTaiKhoan NVARCHAR(20) NOT NULL REFERENCES dbo.TaiKhoan(MaTaiKhoan),
+    MaChuyenKhoa INT NOT NULL REFERENCES dbo.ChuyenKhoa(MaChuyenKhoa),
+    HoSo NVARCHAR(1000) NULL,
+    CONSTRAINT PK_BacSiChuyenKhoa PRIMARY KEY(MaTaiKhoan,MaChuyenKhoa)
+);
+GO
+IF OBJECT_ID(N'dbo.BacSiLichLamViec', N'U') IS NULL
+CREATE TABLE dbo.BacSiLichLamViec
+(
+    MaTaiKhoan NVARCHAR(20) NOT NULL REFERENCES dbo.TaiKhoan(MaTaiKhoan),
+    NgayTrongTuan TINYINT NOT NULL,
+    GioBatDau TIME(0) NOT NULL,
+    GioKetThuc TIME(0) NOT NULL,
+    DangHoatDong BIT NOT NULL CONSTRAINT DF_BacSiLichLamViec_DangHoatDong DEFAULT 1,
+    CONSTRAINT PK_BacSiLichLamViec PRIMARY KEY(MaTaiKhoan,NgayTrongTuan),
+    CONSTRAINT CK_BacSiLichLamViec_Ngay CHECK(NgayTrongTuan BETWEEN 0 AND 6),
+    CONSTRAINT CK_BacSiLichLamViec_Gio CHECK(GioBatDau<GioKetThuc)
 );
 GO
 IF OBJECT_ID(N'dbo.TaiKhoanQuyen', N'U') IS NULL

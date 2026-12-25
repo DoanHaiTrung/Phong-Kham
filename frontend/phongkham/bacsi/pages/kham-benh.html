@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Hồ sơ khám bệnh</title>
-    <link rel="stylesheet" href="../../../dangnhap/app-shell.css?v=20261220-hide-hints">
+    <link rel="stylesheet" href="../../../dangnhap/app-shell.css?v=20261225-account-avatar-removed">
     <link rel="stylesheet" href="../css/kham-benh.css?v=20261220-doctor-queue">
     <link rel="stylesheet" href="../../../dangnhap/glass-theme.css">
 </head>
@@ -89,6 +89,10 @@
                 <label><span>Mạch (lần/phút)</span><input name="pulse" type="number" min="0" max="250" step="1"></label>
                 <label><span>Huyết áp</span><input name="bloodPressure" maxlength="30" placeholder="Ví dụ: 120/80"></label>
                 <label><span>Nhiệt độ (°C)</span><input name="temperature" type="number" min="30" max="45" step="0.1"></label>
+                <label><span>Nhịp thở (lần/phút)</span><input name="respiratoryRate" type="number" min="0" max="80" step="1"></label>
+                <label><span>Chiều cao (cm)</span><input name="heightCm" type="number" min="30" max="250" step="0.1"></label>
+                <label><span>Cân nặng (kg)</span><input name="weightKg" type="number" min="1" max="400" step="0.1"></label>
+                <label><span>Mã ICD-10</span><input name="icd10Code" maxlength="10" pattern="[A-Z][0-9]{2}(\.[A-Z0-9]{1,4})?" placeholder="Ví dụ: J06.9"></label>
                 <label><span>Trạng thái</span><select name="status" required><option>Đang khám</option><option>Hoàn thành</option><option>Đã hủy</option></select></label>
             </div>
             <label><span>Lời dặn</span><textarea name="advice" rows="3"></textarea></label>
@@ -126,12 +130,17 @@
                 <label><span>Chẩn đoán</span><textarea name="diagnosis" rows="3"></textarea></label>
                 <label><span>Tiền sử</span><textarea name="history" rows="3"></textarea></label>
                 <label><span>Dị ứng</span><textarea name="allergy" rows="3"></textarea></label>
+                <label><span>Mức độ dị ứng</span><select name="allergySeverity"><option value="">Chưa rõ</option><option>Nhẹ</option><option>Trung bình</option><option>Nặng</option><option>Sốc phản vệ</option></select></label>
                 <label><span>Loại cận lâm sàng</span><input name="clinicalTestType" maxlength="150" placeholder="Ví dụ: Xét nghiệm máu"></label>
                 <label><span>Nội dung chỉ định</span><textarea name="clinicalTestOrder" rows="2" maxlength="500" placeholder="Ví dụ: Công thức máu toàn bộ"></textarea></label>
                 <label><span>Chi phí cận lâm sàng</span><input name="clinicalTestPrice" type="number" min="0" step="1000" value="0"></label>
                 <label><span>Mạch (lần/phút)</span><input name="pulse" type="number" min="0" max="250" step="1"></label>
                 <label><span>Huyết áp</span><input name="bloodPressure" maxlength="30" placeholder="Ví dụ: 120/80"></label>
                 <label><span>Nhiệt độ (°C)</span><input name="temperature" type="number" min="30" max="45" step="0.1"></label>
+                <label><span>Nhịp thở (lần/phút)</span><input name="respiratoryRate" type="number" min="0" max="80" step="1"></label>
+                <label><span>Chiều cao (cm)</span><input name="heightCm" type="number" min="30" max="250" step="0.1"></label>
+                <label><span>Cân nặng (kg)</span><input name="weightKg" type="number" min="1" max="400" step="0.1"></label>
+                <label><span>Mã ICD-10</span><input name="icd10Code" maxlength="10" pattern="[A-Z][0-9]{2}(\.[A-Z0-9]{1,4})?" placeholder="Ví dụ: J06.9"></label>
                 <label><span>Lời dặn</span><textarea name="advice" rows="3"></textarea></label>
             </div>
             <div class="actions encounter-confirm-actions">
@@ -144,7 +153,7 @@
     </dialog>
     <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
     <script src="../../../dangnhap/api-config.js?v=20261225-direct-api"></script>
-    <script src="../../../dangnhap/app-shell.js?v=20261225-direct-api"></script>
+    <script src="../../../dangnhap/app-shell.js?v=20261225-account-avatar-removed"></script>
     <script src="../../../angular/angular-1.8.2.min.js"></script>
     <script src="../../../angular/global.js?v=20261225-direct-api"></script><script src="../../../angular/home.js?v=20261224-home-permissions-2"></script>
     <script src="../../../angular/bacsi.js?v=20261224-flat-angular"></script>

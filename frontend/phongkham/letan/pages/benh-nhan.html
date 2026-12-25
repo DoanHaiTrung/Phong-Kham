@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Bệnh nhân</title>
-    <link rel="stylesheet" href="../../../dangnhap/app-shell.css?v=20261220-hide-hints">
+    <link rel="stylesheet" href="../../../dangnhap/app-shell.css?v=20261225-account-avatar-removed">
     <link rel="stylesheet" href="../css/benh-nhan.css?v=20261218-hide-add-patient">
     <link rel="stylesheet" href="../../../dangnhap/glass-theme.css">
 </head>
@@ -86,6 +86,12 @@
                 <label>Email<input name="email" type="email" maxlength="150" autocomplete="email"></label>
             </div>
             <label>Địa chỉ<input name="address" maxlength="300" autocomplete="street-address"></label>
+            <div class="patient-create-grid">
+                <label>CCCD/CMND<input name="governmentId" inputmode="numeric" pattern="(\d{9}|\d{12})?" maxlength="12" autocomplete="off"></label>
+                <label>Liên hệ khẩn cấp<input name="emergencyContactName" maxlength="150"></label>
+                <label>SĐT khẩn cấp<input name="emergencyContactPhone" type="tel" maxlength="20"></label>
+                <label>Mức độ dị ứng<select name="allergySeverity"><option value="">Chưa rõ</option><option>Nhẹ</option><option>Trung bình</option><option>Nặng</option><option>Sốc phản vệ</option></select></label>
+            </div>
             <label>Tiền sử<textarea name="history" maxlength="1000" rows="2"></textarea></label>
             <label>Dị ứng<textarea name="allergy" maxlength="1000" rows="2"></textarea></label>
             <p id="createPatientMessage" class="patient-create-message" role="status"></p>
@@ -99,7 +105,7 @@
         <div class="toast">✓ <span class="toast-message"></span></div>
     </template>
     <script src="../../../dangnhap/api-config.js?v=20261225-direct-api"></script>
-    <script src="../../../dangnhap/app-shell.js?v=20261225-direct-api"></script>
+    <script src="../../../dangnhap/app-shell.js?v=20261225-account-avatar-removed"></script>
     <script src="../../../angular/angular-1.8.2.min.js"></script>
     <script src="../../../angular/global.js?v=20261225-direct-api"></script><script src="../../../angular/home.js?v=20261224-home-permissions-2"></script>
     <script src="../../../angular/letan.js?v=20261224-server-paging"></script>

@@ -528,15 +528,46 @@ async function openPrescriptionDetail(id) {
     modal.querySelector("#printPrescription").addEventListener("click", () => printPrescription(prescription));
     const currentRole = getCurrentRole();
     const canManage = ["Bác sĩ", "Admin"].includes(currentRole);
-    const canPay = ["Chờ thanh toán", "Chờ cấp phát", "Đã lập hóa đơn"].includes(prescription.status);
+    const needsDoctorConfirmation = ["Chờ xác nhận", "Chờ thanh toán"].includes(prescription.status);
+    const readyForDispensing = prescription.status === "Chờ cấp phát";
     const canEdit = true;
-    if (["Dược sĩ", "Admin"].includes(currentRole) && canPay) {
-        const paymentButton = document.createElement("button");
-        paymentButton.type = "button";
-        paymentButton.className = "btn btn-success btn-sm";
-        paymentButton.textContent = "Thanh toán & cấp phát";
-        paymentButton.addEventListener("click", () => settlePrescriptionForPharmacist(prescription.id, modal));
-        modal.querySelector(".actions").prepend(paymentButton);
+    if (["Bác sĩ", "Admin"].includes(currentRole) && needsDoctorConfirmation) {
+        const confirmButton = document.createElement("button");
+        confirmButton.type = "button";
+        confirmButton.className = "btn btn-success btn-sm";
+        confirmButton.textContent = "Xác nhận đơn";
+        confirmButton.addEventListener("click", async () => {
+            confirmButton.disabled = true;
+            try {
+                await requestApi(`/prescriptions/${encodeURIComponent(prescription.id)}/confirm`, { method: "POST" });
+                modal.remove();
+                showToast("Đã xác nhận đơn thuốc.");
+                await loadPrescriptionPage();
+            } catch (error) {
+                confirmButton.disabled = false;
+                showToast(error.message);
+            }
+        });
+        modal.querySelector(".actions").prepend(confirmButton);
+    }
+    if (["Dược sĩ", "Admin"].includes(currentRole) && readyForDispensing) {
+        const dispenseButton = document.createElement("button");
+        dispenseButton.type = "button";
+        dispenseButton.className = "btn btn-success btn-sm";
+        dispenseButton.textContent = "Cấp phát";
+        dispenseButton.addEventListener("click", async () => {
+            dispenseButton.disabled = true;
+            try {
+                await requestApi(`/prescriptions/${encodeURIComponent(prescription.id)}/dispense`, { method: "POST" });
+                modal.remove();
+                showToast("Đã cấp phát thuốc. Thu tiền tại màn hình lễ tân.");
+                await loadPrescriptionPage();
+            } catch (error) {
+                dispenseButton.disabled = false;
+                showToast(error.message);
+            }
+        });
+        modal.querySelector(".actions").prepend(dispenseButton);
     }
     if (canManage && canEdit) {
         const actions = modal.querySelector(".actions");
@@ -561,49 +592,6 @@ async function openPrescriptionDetail(id) {
             });
         }
     }
-}
-
-async function settlePrescriptionForPharmacist(id, modal) {
-    let printWindow = null;
-    try {
-        const paymentMethod = await choosePaymentMethod("Tiền mặt", () => { printWindow = window.open("", "_blank"); });
-        if (!paymentMethod) return;
-        const result = await requestApi(`/prescriptions/${encodeURIComponent(id)}/payment`, {
-            method: "POST", body: JSON.stringify({ paymentMethod })
-        });
-        const invoice = result.invoice ?? await requestApi(`/invoices/${encodeURIComponent(result.invoiceId)}`);
-        const money = (value) => `${Number(value ?? 0).toLocaleString("vi-VN")} đ`;
-        const items = invoice.items ?? invoice.Items ?? [];
-        const invoiceId = invoice.code ?? invoice.Code ?? invoice.id ?? invoice.Id ?? result.invoiceId;
-        const rows = (items.length ? items : [null]).map((item) => [
-            invoiceId, invoice.patientName ?? invoice.PatientName, invoice.patientCode ?? invoice.PatientCode ?? invoice.patientId ?? invoice.PatientId,
-            invoice.createdAt ?? invoice.CreatedAt ? new Date(invoice.createdAt ?? invoice.CreatedAt).toLocaleString("vi-VN") : "",
-            invoice.paymentMethod ?? invoice.PaymentMethod ?? paymentMethod, invoice.status ?? invoice.Status,
-            Number(invoice.examinationFee ?? invoice.ExaminationFee ?? 0), Number(invoice.medicineFee ?? invoice.MedicineFee ?? 0),
-            Number(invoice.serviceFee ?? invoice.ServiceFee ?? 0), item?.description ?? item?.Description ?? "Tổng hóa đơn",
-            item?.quantity ?? item?.Quantity ?? "", Number(item?.unitPrice ?? item?.UnitPrice ?? 0),
-            Number(item?.lineTotal ?? item?.LineTotal ?? invoice.total ?? invoice.Total ?? 0)
-        ]);
-        exportExcelFile(["Mã hóa đơn", "Bệnh nhân", "Mã bệnh nhân", "Ngày lập", "Phương thức", "Trạng thái", "Phí khám", "Tiền thuốc", "Dịch vụ", "Khoản thu", "SL", "Đơn giá", "Thành tiền"],
-            rows, `${invoiceId}.xls`, "Hóa đơn");
-        const summary = [
-            ["Mã hóa đơn", invoiceId], ["Bệnh nhân", invoice.patientName ?? invoice.PatientName],
-            ["Mã bệnh nhân", invoice.patientCode ?? invoice.PatientCode ?? invoice.patientId ?? invoice.PatientId],
-            ["Ngày lập", invoice.createdAt ?? invoice.CreatedAt ? new Date(invoice.createdAt ?? invoice.CreatedAt).toLocaleString("vi-VN") : "—"],
-            ["Phương thức / trạng thái", `${invoice.paymentMethod ?? invoice.PaymentMethod ?? paymentMethod} · ${invoice.status ?? invoice.Status ?? "Đã thanh toán"}`],
-            ["Tiền khám / thuốc / dịch vụ", `${money(invoice.examinationFee ?? invoice.ExaminationFee)} / ${money(invoice.medicineFee ?? invoice.MedicineFee)} / ${money(invoice.serviceFee ?? invoice.ServiceFee)}`],
-            ["Tổng cộng", money(invoice.total ?? invoice.Total)]
-        ];
-        const printableRows = (items.length ? items : [null]).map((item) => [
-            item?.description ?? item?.Description ?? "Tổng hóa đơn", item?.quantity ?? item?.Quantity ?? "",
-            money(item?.unitPrice ?? item?.UnitPrice), money(item?.lineTotal ?? item?.LineTotal ?? invoice.total ?? invoice.Total)
-        ]);
-        printTableAsPdf("Hóa đơn thanh toán", "Yuna Clinic · Bản in hóa đơn",
-            ["Khoản thu", "SL", "Đơn giá", "Thành tiền"], printableRows, String(invoiceId), summary, printWindow);
-        modal.remove();
-        showToast("Đã thanh toán, cấp phát; Excel đã tải và tab xem trước đã mở.");
-        await loadPrescriptionPage();
-    } catch (error) { printWindow?.close(); showToast(error.message); }
 }
 
 function printPrescription(prescription) {

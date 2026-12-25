@@ -209,7 +209,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const status = invoiceValue(selectedInvoice, "status");
         const balance = Number(invoiceValue(selectedInvoice, "balanceDue") || invoiceValue(selectedInvoice, "total") || 0);
         const discountStatus = invoiceValue(selectedInvoice, "discountStatus");
-        document.querySelector("#payInvoiceButton").hidden = balance <= 0 || discountStatus === "Chờ duyệt";
+        document.querySelector("#payInvoiceButton").hidden = status !== "Chưa thanh toán"
+            || balance <= 0 || discountStatus === "Chờ duyệt";
         document.querySelector("#printInvoiceButton").hidden = false;
         document.querySelector("#approveDiscountButton").hidden = discountStatus !== "Chờ duyệt" || getCurrentRole() !== "Admin";
         document.querySelector("#refundInvoiceButton").hidden = !["Admin", "Lễ tân"].includes(getCurrentRole())
@@ -250,32 +251,22 @@ document.addEventListener("DOMContentLoaded", () => {
         const method = await choosePaymentMethod("Tiền mặt", () => { printWindow = window.open("", "_blank"); });
         if (!method) return;
         try {
-            let paidInvoice;
-            if (method === "Sandbox online") {
-                const checkout = await billingApi.checkout(invoiceValue(selectedInvoice, "id"));
-                await billingApi.webhook(checkout);
-                paidInvoice = await billingApi.invoice(invoiceValue(selectedInvoice, "id"));
-            } else {
-                const remaining = Number(invoiceValue(selectedInvoice, "balanceDue") || invoiceValue(selectedInvoice, "total") || 0);
-                const enteredAmount = window.prompt(`Số tiền thu (còn nợ ${remaining.toLocaleString("vi-VN")}):`, String(remaining));
-                if (enteredAmount === null) { printWindow?.close(); return; }
-                const amount = Number(enteredAmount);
-                if (!Number.isFinite(amount) || amount <= 0 || amount > remaining) {
-                    printWindow?.close();
-                    showToast("Số tiền thu phải lớn hơn 0 và không vượt dư nợ.");
-                    return;
-                }
-                paidInvoice = await billingApi.pay(invoiceValue(selectedInvoice, "id"), { paymentMethod: method, amount });
+            if (method === "VNPAY") {
+                printWindow?.close();
+                const checkout = await billingApi.vnpayCheckout(invoiceValue(selectedInvoice, "id"));
+                if (!checkout?.paymentUrl) throw new Error(checkout?.message || "API chưa trả về đường dẫn VNPay.");
+                window.location.assign(checkout.paymentUrl);
+                return;
             }
+
+            const paymentResult = await billingApi.pay(invoiceValue(selectedInvoice, "id"), { paymentMethod: method });
+            const paidInvoice = paymentResult?.invoice ?? paymentResult?.Invoice ?? paymentResult;
             selectedInvoice = paidInvoice ?? { ...selectedInvoice, paymentMethod: method };
             invoiceModal.querySelector('[data-invoice="paymentMethod"]').textContent = method;
             invoiceModal.querySelector('[data-invoice="status"]').textContent = invoiceValue(selectedInvoice, "status");
             document.querySelector("#payInvoiceButton").hidden = Number(invoiceValue(selectedInvoice, "balanceDue") || 0) <= 0;
             printSelectedInvoice(selectedInvoice, printWindow);
             document.querySelector("#printInvoiceButton").hidden = false;
-            showToast(Number(invoiceValue(selectedInvoice, "balanceDue") || 0) > 0
-                ? "Đã ghi nhận một phần thanh toán; hóa đơn còn công nợ."
-                : "Đã thanh toán đầy đủ; hóa đơn đã được mở để in.");
             await loadInvoices();
         } catch (error) {
             printWindow?.close();
@@ -315,5 +306,27 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !invoiceModal.hidden) closeInvoiceModal(); });
 
     window.addEventListener("medcare:invoice-created", () => { void loadInvoices(true); });
-    loadInvoices();
+    const returnParams = new URLSearchParams(window.location.search);
+    const paymentReturn = returnParams.get("payment");
+    const returnedInvoiceId = returnParams.get("invoiceId");
+    if (paymentReturn) {
+        window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.hash}`);
+    }
+    void loadInvoices().then(async () => {
+        if (!paymentReturn) return;
+        let verifiedSuccess = false;
+        try {
+            const returnedInvoice = returnedInvoiceId ? await billingApi.invoice(returnedInvoiceId) : null;
+            verifiedSuccess = paymentReturn === "success"
+                && invoiceValue(returnedInvoice, "status") === "Đã thanh toán"
+                && invoiceValue(returnedInvoice, "paymentMethod").toUpperCase() === "VNPAY";
+            if (returnedInvoice) await openInvoice(returnedInvoice);
+        } catch (error) {
+            showToast(error.message || "Không thể tải lại hóa đơn sau giao dịch VNPay.");
+            return;
+        }
+        showToast(verifiedSuccess
+            ? "Thanh toán VNPay thành công. Hóa đơn đã được cập nhật."
+            : "Giao dịch VNPay chưa thành công hoặc chưa xác minh được; hóa đơn chưa ghi nhận thanh toán.");
+    });
 });

@@ -234,7 +234,6 @@ function initializeUserShell() {
         }
         if (badge) {
             badge.textContent = avatar;
-            applyAccountAvatar(badge, user);
         }
     });
 
@@ -280,14 +279,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         const session = await requestApi("/account/me");
         localStorage.setItem("currentUser", JSON.stringify(session));
         initializeUserShell();
-        const avatarKey = accountAvatarStorageKey(session.accountId);
-        if (!localStorage.getItem(avatarKey)) {
-            try {
-                const profile = await requestApi("/account/profile");
-                localStorage.setItem(avatarKey, profile.avatarDataUrl || "__none__");
-                initializeUserShell();
-            } catch { /* The account page shows profile errors inline. */ }
-        }
         const featureByPage = {
             dashboard: "Tổng quan", appointments: "Lịch hẹn", patients: "Bệnh nhân",
             encounters: "Khám bệnh", prescriptions: "Đơn thuốc", pharmacy: "Kho thuốc",
@@ -330,20 +321,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch { /* The page request below presents API/permission errors in its own panel. */ }
 });
 
-function accountAvatarStorageKey(accountId) {
-    return `accountAvatar:${accountId || "unknown"}`;
-}
-
-function applyAccountAvatar(badge, user, dataUrl = null) {
-    const savedAvatar = dataUrl || (user?.accountId ? localStorage.getItem(accountAvatarStorageKey(user.accountId)) : null);
-    if (!savedAvatar?.startsWith("data:image/")) return;
-    const photo = document.createElement("img");
-    photo.src = savedAvatar;
-    photo.alt = `${user?.displayName || user?.username || "Ảnh đại diện"}`;
-    badge.replaceChildren(photo);
-    badge.classList.add("avatar-photo");
-}
-
 function commonPagePath(fileName) {
     return frontendPagePath(`dangnhap/${fileName}`);
 }
@@ -380,7 +357,7 @@ function openAccountDialog() {
     const title = document.createElement("h2");
     title.textContent = "Thông tin tài khoản";
     const subtitle = document.createElement("p");
-    subtitle.textContent = "Xem hồ sơ, cập nhật ảnh đại diện hoặc đổi mật khẩu.";
+    subtitle.textContent = "Xem hồ sơ và đổi mật khẩu.";
     titleGroup.append(title, subtitle);
     const close = document.createElement("button");
     close.type = "button";
@@ -393,38 +370,12 @@ function openAccountDialog() {
 
     const profileSection = document.createElement("section");
     profileSection.className = "account-profile-section";
-    const avatarRow = document.createElement("div");
-    avatarRow.className = "account-avatar-row";
-    const avatar = document.createElement("span");
-    avatar.className = "avatar account-avatar-preview";
-    let user;
-    try { user = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch { user = null; }
-    avatar.textContent = initials(user?.displayName || user?.username || "U");
-    applyAccountAvatar(avatar, user);
-    const avatarActions = document.createElement("div");
-    const avatarTitle = document.createElement("strong");
-    avatarTitle.textContent = "Ảnh đại diện";
-    const avatarHint = document.createElement("p");
-    avatarHint.textContent = "JPG, PNG hoặc WebP · tối đa 5 MB trước khi xử lý";
-    const avatarInput = document.createElement("input");
-    avatarInput.type = "file";
-    avatarInput.accept = "image/jpeg,image/png,image/webp";
-    avatarInput.hidden = true;
-    const uploadButton = document.createElement("button");
-    uploadButton.type = "button";
-    uploadButton.className = "btn btn-edit account-upload-button";
-    uploadButton.textContent = "Cập nhật ảnh đại diện";
-    uploadButton.disabled = true;
-    uploadButton.addEventListener("click", () => avatarInput.click());
-    avatarActions.append(avatarTitle, avatarHint, uploadButton, avatarInput);
-    avatarRow.append(avatar, avatarActions);
-
     const profileGrid = document.createElement("dl");
     profileGrid.className = "account-profile-grid";
     [["Họ và tên", "displayName"], ["Tên đăng nhập", "username"], ["Mã tài khoản", "accountId"],
         ["Vai trò", "role"], ["Email", "email"], ["Số điện thoại", "phone"]]
         .forEach(([label, key]) => createAccountField(profileGrid, label, key));
-    profileSection.append(avatarRow, profileGrid);
+    profileSection.append(profileGrid);
 
     const passwordSection = document.createElement("section");
     passwordSection.className = "account-password-section";
@@ -488,58 +439,12 @@ function openAccountDialog() {
     document.body.append(dialog);
     dialog.showModal();
 
-    let loadedAccountProfile = null;
     requestApi("/account/profile").then((profile) => {
-        loadedAccountProfile = profile;
-        uploadButton.disabled = false;
         Object.entries(profile).forEach(([key, value]) => {
             const field = profileGrid.querySelector(`[data-account-profile="${key}"]`);
             if (field) field.textContent = value || "Chưa cập nhật";
         });
-        if (profile.avatarDataUrl) {
-            localStorage.setItem(accountAvatarStorageKey(profile.accountId), profile.avatarDataUrl);
-            applyAccountAvatar(avatar, profile, profile.avatarDataUrl);
-            document.querySelectorAll(".user-chip .avatar").forEach((badge) => applyAccountAvatar(badge, profile, profile.avatarDataUrl));
-        }
     }).catch((error) => { status.textContent = error.message; status.classList.add("error"); });
-
-    avatarInput.addEventListener("change", async () => {
-        const file = avatarInput.files?.[0];
-        avatarInput.value = "";
-        if (!file) return;
-        if (!loadedAccountProfile) {
-            status.textContent = "Đang tải hồ sơ tài khoản, vui lòng thử lại.";
-            status.classList.add("error");
-            return;
-        }
-        if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
-            status.textContent = "Chọn ảnh JPG, PNG hoặc WebP có dung lượng không quá 5 MB.";
-            status.classList.add("error");
-            return;
-        }
-        status.textContent = "Đang xử lý ảnh…";
-        status.classList.remove("error");
-        try {
-            const bitmap = await createImageBitmap(file);
-            const side = Math.min(bitmap.width, bitmap.height);
-            const canvas = document.createElement("canvas");
-            canvas.width = 256;
-            canvas.height = 256;
-            canvas.getContext("2d").drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256);
-            bitmap.close();
-            const avatarDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-            await requestApi("/account/avatar", { method: "PUT", body: JSON.stringify({ avatarDataUrl }) });
-            localStorage.setItem(accountAvatarStorageKey(loadedAccountProfile.accountId), avatarDataUrl);
-            const profileForAvatar = loadedAccountProfile;
-            applyAccountAvatar(avatar, profileForAvatar, avatarDataUrl);
-            document.querySelectorAll(".user-chip .avatar").forEach((badge) => applyAccountAvatar(badge, profileForAvatar, avatarDataUrl));
-            status.textContent = "Đã cập nhật ảnh đại diện.";
-            status.classList.remove("error");
-        } catch (error) {
-            status.textContent = error.message || "Không thể cập nhật ảnh đại diện.";
-            status.classList.add("error");
-        }
-    });
 }
 
 const inFlightApiGetRequests = new Map();
@@ -565,7 +470,7 @@ function translateApiPath(path, method = "GET") {
         [/^\/prescriptions$/, () => httpMethod === "GET" ? "/donthuoc/getall" : "/donthuoc"],
         [/^\/prescriptions\/count$/, "/donthuoc/count"],
         [/^\/prescriptions\/(.+)\/dispense$/, "/donthuoc/$1/capphat"],
-        [/^\/prescriptions\/(.+)\/payment$/, "/donthuoc/$1/thanhtoan"],
+        [/^\/prescriptions\/(.+)\/confirm$/, "/donthuoc/$1/xacnhan"],
         [/^\/prescriptions\/(.+)$/, "/donthuoc/$1"],
         [/^\/invoices$/, () => httpMethod === "GET" ? "/hoadon/getall" : "/hoadon"],
         [/^\/invoices\/page$/, "/hoadon/paged"],
@@ -573,18 +478,17 @@ function translateApiPath(path, method = "GET") {
         [/^\/billing\/examination-fees$/, "/hoadon/bang-gia-kham"],
         [/^\/invoices\/(.+)\/discount\/approve$/, "/hoadon/$1/giam-gia/duyet"],
         [/^\/invoices\/(.+)\/refund$/, "/hoadon/$1/hoan-tien"],
-        [/^\/invoices\/(.+)\/sandbox\/checkout$/, "/hoadon/$1/sandbox/checkout"],
-        [/^\/invoices\/sandbox\/webhook$/, "/hoadon/sandbox/webhook"],
         [/^\/invoices\/(.+)\/payment$/, "/hoadon/$1/thanhtoan"],
+        [/^\/invoices\/(.+)\/vnpay\/checkout$/, "/hoadon/$1/vnpay/checkout"],
         [/^\/invoices\/(.+)$/, "/hoadon/$1"],
         [/^\/inventory\/batches$/, "/duocsi/kho/lo"],
         [/^\/inventory\/alerts$/, "/duocsi/kho/canh-bao"],
         [/^\/inventory\/movements$/, "/duocsi/kho/giaodich"],
         [/^\/account\/me$/, "/taikhoan/toi"],
         [/^\/account\/profile$/, "/taikhoan/hoso"],
-        [/^\/account\/avatar$/, "/taikhoan/avatar"],
         [/^\/account\/password$/, "/taikhoan/matkhau"],
         [/^\/reports\/daily-summary$/, "/baocao/tongquanngay"],
+        [/^\/reports\/invoices\/export$/, "/baocao/hoadon/export"],
         [/^\/reports\/paid-invoices$/, "/baocao/hoadondathanhtoan"],
         [/^\/reports\/revenue-by-doctor$/, "/baocao/doanhthutheobacsi"],
         [/^\/reports\/analysis\/(.+)$/, "/baocao/phantich/$1"],
@@ -595,11 +499,14 @@ function translateApiPath(path, method = "GET") {
         [/^\/accounts\/(.+)\/status$/, "/taikhoan/$1/trangthai"],
         [/^\/audit-logs$/, "/nhatky/getall"],
         [/^\/portal\/profile$/, "/benhnhan/hoso"],
+        [/^\/portal\/appointment-directory$/, "/benhnhan/lichhen/danhmuc"],
+        [/^\/portal\/appointment-slots$/, "/benhnhan/lichhen/khunggio"],
         [/^\/portal\/appointments$/, () => httpMethod === "GET" ? "/benhnhan/lichhen/getall" : "/benhnhan/lichhen"],
         [/^\/portal\/appointments\/(.+)$/, "/benhnhan/lichhen/$1"],
         [/^\/portal\/encounters$/, "/benhnhan/lankham/getall"],
         [/^\/portal\/encounters\/(.+)$/, "/benhnhan/lankham/$1"],
         [/^\/portal\/clinical-tests$/, "/benhnhan/canlamsang/getall"],
+        [/^\/portal\/clinical-tests\/(.+)\/result-file$/, "/benhnhan/canlamsang/$1/tepketqua"],
         [/^\/portal\/prescriptions$/, "/benhnhan/donthuoc/getall"],
         [/^\/portal\/prescriptions\/(.+)$/, "/benhnhan/donthuoc/$1"],
         [/^\/portal\/invoices$/, "/benhnhan/hoadon/getall"],
@@ -670,6 +577,23 @@ async function requestApi(path, options = {}) {
     }
 }
 
+async function requestApiBlob(path, options = {}) {
+    const method = String(options.method || "GET").toUpperCase();
+    const translatedPath = translateApiPath(path, method);
+    const headers = new Headers(options.headers ?? {});
+    const apiKey = localStorage.getItem("apiKey");
+    const token = localStorage.getItem("token");
+    if (apiKey) headers.set("X-API-Key", apiKey);
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    const response = await fetch(`${API_BASE}${translatedPath}`, { ...options, method, headers });
+    if (!response.ok) {
+        const details = await response.text();
+        throw new Error(`Không thể tải tệp (${response.status}): ${details}`);
+    }
+    return response.blob();
+}
+window.requestApiBlob = requestApiBlob;
+
 async function performApiRequest(path, options = {}) {
     const apiKey = localStorage.getItem("apiKey");
     const token = localStorage.getItem("token");
@@ -705,9 +629,11 @@ async function performApiRequest(path, options = {}) {
         let message = body;
         try {
             const payload = JSON.parse(body);
-            message = [payload.message, ...(Array.isArray(payload.errors) ? payload.errors : [])].filter(Boolean).join("\n") || body;
+            message = typeof payload === "string"
+                ? payload
+                : [payload.message, payload.detail, payload.title, ...(Array.isArray(payload.errors) ? payload.errors : [])].filter(Boolean).join("\n") || body;
         } catch { /* response is plain text */ }
-        throw new Error(`Không thể tải dữ liệu (${response.status}): ${message}`);
+        throw new Error(message || `Yêu cầu thất bại (${response.status}).`);
     }
     return response.status === 204 ? null : response.json();
 }
@@ -893,7 +819,8 @@ function choosePaymentMethod(defaultMethod = "Tiền mặt", onConfirm = null) {
         label.textContent = "Phương thức";
         const select = document.createElement("select");
         select.setAttribute("aria-label", "Phương thức thanh toán");
-        ["Tiền mặt", "Chuyển khoản", "Sandbox online"].forEach((method) => select.append(new Option(method, method)));
+        [["Tiền mặt", "Tiền mặt"], ["Chuyển khoản", "Chuyển khoản"], ["Thanh toán online qua VNPay", "VNPAY"]]
+            .forEach(([labelText, value]) => select.append(new Option(labelText, value)));
         select.value = defaultMethod;
         label.append(select);
         const actions = document.createElement("div");

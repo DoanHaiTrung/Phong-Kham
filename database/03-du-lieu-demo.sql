@@ -32,7 +32,7 @@ GO
         (N'Bác sĩ',N'Bệnh nhân',1,0,0,0),(N'Bác sĩ',N'Khám bệnh',1,1,1,0),
         (N'Bác sĩ',N'Đơn thuốc',1,1,1,0),
         (N'Dược sĩ',N'Tổng quan',1,0,0,0),(N'Dược sĩ',N'Đơn thuốc',1,0,0,0),
-        (N'Dược sĩ',N'Kho thuốc',1,1,1,0)
+        (N'Dược sĩ',N'Kho thuốc',1,1,1,1)
     ) AS seed(RoleName, Feature, CanView, CanCreate, CanEdit, CanDelete)
 )
 INSERT dbo.VaiTroQuyen(MaVaiTro, MaChucNang, DuocXem, DuocThem, DuocSua, DuocXoa)
@@ -44,6 +44,13 @@ WHERE NOT EXISTS
     SELECT 1 FROM dbo.VaiTroQuyen existing
     WHERE existing.MaVaiTro = role.MaVaiTro AND existing.MaChucNang = permission.Feature
 );
+GO
+
+-- Dược sĩ được ngừng hoạt động thuốc; quyền xóa vẫn được kiểm tra theo tài khoản ở API.
+UPDATE dbo.VaiTroQuyen
+SET DuocXoa=1, NgayCapNhat=SYSUTCDATETIME()
+WHERE MaVaiTro=(SELECT MaVaiTro FROM dbo.VaiTro WHERE TenVaiTro=N'Dược sĩ')
+  AND MaChucNang=N'Kho thuốc';
 GO
 
 /* Reference retail prices per managed unit (VND), estimates for demo data. */
@@ -944,6 +951,39 @@ WHERE k.DaXoa = 0 AND k.TrangThai = N'Hoàn thành'
   (SELECT 1 FROM dbo.CanLamSang c WHERE c.MaLanKham = k.MaLanKham AND c.DaXoa = 0);
 
 COMMIT TRANSACTION;
+GO
+
+/* Demo physician directory and weekly availability; administrators may replace these hours. */
+INSERT dbo.ChuyenKhoa(TenChuyenKhoa)
+SELECT DISTINCT LTRIM(RTRIM(h.ChuyenKhoa))
+FROM dbo.LichHen h
+WHERE NULLIF(LTRIM(RTRIM(h.ChuyenKhoa)),N'') IS NOT NULL
+  AND NOT EXISTS(SELECT 1 FROM dbo.ChuyenKhoa ck WHERE ck.TenChuyenKhoa=LTRIM(RTRIM(h.ChuyenKhoa)));
+
+INSERT dbo.BacSiChuyenKhoa(MaTaiKhoan,MaChuyenKhoa,HoSo)
+SELECT DISTINCT t.MaTaiKhoan,ck.MaChuyenKhoa,N'Hồ sơ chuyên môn mẫu; vui lòng cập nhật bởi quản trị viên.'
+FROM dbo.TaiKhoan t
+JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro AND v.TenVaiTro=N'Bác sĩ'
+JOIN dbo.LichHen h ON h.BacSi IN(t.HoTen,CONCAT(N'BS. ',t.HoTen))
+JOIN dbo.ChuyenKhoa ck ON ck.TenChuyenKhoa=h.ChuyenKhoa
+WHERE t.DangHoatDong=1
+  AND NOT EXISTS(SELECT 1 FROM dbo.BacSiChuyenKhoa x WHERE x.MaTaiKhoan=t.MaTaiKhoan AND x.MaChuyenKhoa=ck.MaChuyenKhoa);
+
+INSERT dbo.BacSiLichLamViec(MaTaiKhoan,NgayTrongTuan,GioBatDau,GioKetThuc)
+SELECT t.MaTaiKhoan,d.NgayTrongTuan,d.GioBatDau,d.GioKetThuc
+FROM dbo.TaiKhoan t
+JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro AND v.TenVaiTro=N'Bác sĩ'
+CROSS JOIN (VALUES
+    (CONVERT(TINYINT,1),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'17:00')),
+    (CONVERT(TINYINT,2),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'17:00')),
+    (CONVERT(TINYINT,3),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'17:00')),
+    (CONVERT(TINYINT,4),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'17:00')),
+    (CONVERT(TINYINT,5),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'17:00')),
+    (CONVERT(TINYINT,6),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'13:00'))
+) d(NgayTrongTuan,GioBatDau,GioKetThuc)
+WHERE t.DangHoatDong=1
+  AND EXISTS(SELECT 1 FROM dbo.BacSiChuyenKhoa x WHERE x.MaTaiKhoan=t.MaTaiKhoan)
+  AND NOT EXISTS(SELECT 1 FROM dbo.BacSiLichLamViec x WHERE x.MaTaiKhoan=t.MaTaiKhoan AND x.NgayTrongTuan=d.NgayTrongTuan);
 GO
 
 /* Create auditable opening lots for demo inventory that predates lot tracking. */

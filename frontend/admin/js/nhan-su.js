@@ -3,6 +3,7 @@ let staffAccounts = [];
 let selectedStaffRole = "";
 let staffLoadFailed = false;
 let staffSearchTimer;
+let editingDoctorAccountId = "";
 
 document.addEventListener("DOMContentLoaded", async () => {
     mountPage("Quản lý nhân sự", "staff");
@@ -24,6 +25,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelector("#staffStatusFilter").addEventListener("change", renderStaffTable);
     document.querySelector("#exportStaffButton").addEventListener("click", exportStaffAccounts);
     document.querySelector("#newStaffButton").addEventListener("click", () => void editStaffWithPrompt());
+    document.querySelector("#closeDoctorSchedule").addEventListener("click", () => document.querySelector("#doctorScheduleDialog").close());
+    document.querySelector("#cancelDoctorSchedule").addEventListener("click", () => document.querySelector("#doctorScheduleDialog").close());
+    document.querySelector("#doctorScheduleForm").addEventListener("submit", (event) => void saveDoctorSchedule(event));
     try {
         staffAccounts = await requestApi("/staff");
         renderRoleCards();
@@ -141,6 +145,14 @@ function createStaffRow(account) {
         ["Trạng thái làm việc", account.isWorking ? "Đang làm việc" : "Đã nghỉ"]
     ]));
     actions.append(detailButton);
+    if (account.role === "Bác sĩ") {
+        const scheduleButton = document.createElement("button");
+        scheduleButton.type = "button";
+        scheduleButton.className = "btn btn-outline btn-sm";
+        scheduleButton.textContent = "Chuyên khoa / lịch";
+        scheduleButton.addEventListener("click", () => void openDoctorSchedule(account));
+        actions.append(scheduleButton);
+    }
     const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.className = "btn btn-edit btn-sm";
@@ -155,6 +167,93 @@ function createStaffRow(account) {
 
     row.append(createCell("", { node: actions }));
     return row;
+}
+
+async function openDoctorSchedule(staff) {
+    const accountId = staff.accountId || staff.id;
+    if (!accountId) { showToast("Nhân sự chưa liên kết với tài khoản bác sĩ."); return; }
+    const dialog = document.querySelector("#doctorScheduleDialog");
+    const directory = await requestApi("/quantri/bacsi").catch((error) => { showToast(error.message || "Không tải được chuyên khoa."); return []; });
+    const schedules = await requestApi(`/quantri/bacsi/${encodeURIComponent(accountId)}/lichlamviec`)
+        .catch((error) => { showToast(error.message || "Không tải được lịch làm việc."); return []; });
+    const profile = (Array.isArray(directory) ? directory : []).find((item) => (item.accountId ?? item.AccountId) === accountId);
+    editingDoctorAccountId = accountId;
+    document.querySelector("#doctorScheduleTitle").textContent = `Chuyên khoa và lịch làm việc · ${staff.name || staff.username || accountId}`;
+    document.querySelector("#doctorSpecialty").value = profile?.specialty ?? profile?.Specialty ?? "";
+    document.querySelector("#doctorProfile").value = profile?.profile ?? profile?.Profile ?? "";
+    renderDoctorScheduleDays(Array.isArray(schedules) ? schedules : []);
+    dialog.showModal();
+}
+
+function renderDoctorScheduleDays(schedules) {
+    const dayNames = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+    const existing = new Map(schedules.map((schedule) => [Number(schedule.dayOfWeek ?? schedule.DayOfWeek), schedule]));
+    const container = document.querySelector("#doctorScheduleDays");
+    container.replaceChildren();
+    dayNames.forEach((name, dayOfWeek) => {
+        const current = existing.get(dayOfWeek);
+        const row = document.createElement("div");
+        row.className = "doctor-schedule-row";
+        row.dataset.dayOfWeek = String(dayOfWeek);
+        const label = document.createElement("strong");
+        label.textContent = name;
+        const active = document.createElement("input");
+        active.type = "checkbox";
+        active.checked = Boolean(current?.isActive ?? current?.IsActive);
+        active.setAttribute("aria-label", `Làm việc ${name}`);
+        const start = document.createElement("input");
+        start.type = "time";
+        start.value = String(current?.startTime ?? current?.StartTime ?? "09:00").slice(0, 5);
+        start.required = active.checked;
+        start.setAttribute("aria-label", `Giờ bắt đầu ${name}`);
+        const end = document.createElement("input");
+        end.type = "time";
+        end.value = String(current?.endTime ?? current?.EndTime ?? "17:00").slice(0, 5);
+        end.required = active.checked;
+        end.setAttribute("aria-label", `Giờ kết thúc ${name}`);
+        active.addEventListener("change", () => { start.required = active.checked; end.required = active.checked; });
+        row.append(label, active, start, end);
+        container.append(row);
+    });
+}
+
+async function saveDoctorSchedule(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector("button[type=submit]");
+    const specialty = document.querySelector("#doctorSpecialty").value.trim();
+    const profile = document.querySelector("#doctorProfile").value.trim();
+    let days;
+    try {
+        days = [...document.querySelectorAll(".doctor-schedule-row")].flatMap((row) => {
+            const [active, start, end] = row.querySelectorAll("input");
+            if (!active.checked) return [];
+            if (!start.value || !end.value || start.value >= end.value
+                || Number(start.value.slice(3, 5)) % 30 !== 0 || Number(end.value.slice(3, 5)) % 30 !== 0) {
+                throw new Error(`Giờ làm việc ngày ${row.querySelector("strong").textContent} phải hợp lệ và theo mốc 30 phút.`);
+            }
+            return [{ dayOfWeek: Number(row.dataset.dayOfWeek), startTime: `${start.value}:00`, endTime: `${end.value}:00`, isActive: true }];
+        });
+    } catch (error) {
+        showToast(error.message || "Giờ làm việc chưa hợp lệ.");
+        return;
+    }
+    if (!editingDoctorAccountId || !specialty) { showToast("Cần chọn chuyên khoa cho bác sĩ."); return; }
+    submit.disabled = true;
+    try {
+        await requestApi(`/quantri/bacsi/${encodeURIComponent(editingDoctorAccountId)}/chuyenkhoa`, {
+            method: "PUT", body: JSON.stringify({ specialty, profile })
+        });
+        await requestApi(`/quantri/bacsi/${encodeURIComponent(editingDoctorAccountId)}/lichlamviec`, {
+            method: "PUT", body: JSON.stringify({ days })
+        });
+        document.querySelector("#doctorScheduleDialog").close();
+        showToast("Đã lưu chuyên khoa, hồ sơ và lịch làm việc.");
+    } catch (error) {
+        showToast(error.message || "Không thể lưu lịch làm việc.");
+    } finally {
+        submit.disabled = false;
+    }
 }
 
 async function editStaffWithPrompt(staff = null) {

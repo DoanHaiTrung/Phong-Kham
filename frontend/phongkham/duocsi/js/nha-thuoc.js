@@ -8,8 +8,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     pharmacyApi = window.MedCareAngular.service("PharmacyApi");
     try { await loadCurrentSession(); } catch { /* Keep cached role data if the session endpoint is unavailable. */ }
     mountPage("Nhà thuốc & kho thuốc", "pharmacy");
-    const canManage = ["Admin", "Dược sĩ"].includes(getPharmacyRole());
-    document.querySelectorAll("#newDrugButton, #stockInButton, #stockOutButton, #stockAdjustButton").forEach((button) => { button.hidden = !canManage; });
+    document.querySelector("#newDrugButton").hidden = !getPharmacyPermission("create");
+    document.querySelectorAll("#stockInButton, #stockOutButton, #stockAdjustButton").forEach((button) => { button.hidden = !getPharmacyPermission("edit"); });
 
     document.querySelectorAll("[data-pharmacy-view]").forEach((button) => button.addEventListener("click", () => setPharmacyView(button.dataset.pharmacyView)));
     document.querySelector("#exportDrugsButton").addEventListener("click", () => {
@@ -88,8 +88,24 @@ async function loadPrescriptionQueue() {
 }
 
 function getPharmacyRole() {
-    try { return JSON.parse(localStorage.getItem("currentUser") || "null")?.role ?? ""; }
+    try { const user = JSON.parse(localStorage.getItem("currentUser") || "null"); return String(user?.role ?? user?.Role ?? "").trim(); }
     catch { return ""; }
+}
+
+function getPharmacyPermission(action) {
+    const role = getPharmacyRole();
+    if (role === "Admin") return true;
+    try {
+        const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+        const permissions = user?.permissions ?? user?.Permissions;
+        const permission = Array.isArray(permissions)
+            ? permissions.find((item) => (item.feature ?? item.Feature) === "Kho thuốc")
+            : null;
+        const key = `can${action[0].toUpperCase()}${action.slice(1)}`;
+        const upperKey = `Can${action[0].toUpperCase()}${action.slice(1)}`;
+        if (permission) return Boolean(permission[key] ?? permission[upperKey]);
+        return role === "Dược sĩ";
+    } catch { return false; }
 }
 
 async function loadDrugs() {
@@ -132,18 +148,19 @@ function renderDrugs() {
         editButton.className = "btn btn-edit btn-sm";
         editButton.textContent = "Sửa thông tin";
         setActionButtonIcon(editButton, "edit", "Sửa thông tin thuốc");
-        editButton.hidden = !["Admin", "Dược sĩ"].includes(getPharmacyRole());
+        editButton.hidden = !getPharmacyPermission("edit");
         editButton.addEventListener("click", () => openDrugEditor(item));
         const actions = document.createElement("div");
         actions.className = "stock-actions";
         actions.append(detailButton, editButton);
-        if (getPharmacyRole() === "Admin") {
+        if (getPharmacyPermission("delete")) {
             const deleteButton = document.createElement("button");
             deleteButton.type = "button";
             deleteButton.className = "btn btn-danger btn-sm";
             deleteButton.textContent = "Xóa";
             setActionButtonIcon(deleteButton, "delete", "Xóa thuốc khỏi danh mục");
             deleteButton.addEventListener("click", () => deleteDrug(item, deleteButton));
+            actions.append(deleteButton);
         }
         return makeDrugRow([
             createCell(businessCode("TH", item.id, item.code, 6), { bold: true }), createCell(item.name),
@@ -163,22 +180,23 @@ function renderDrugs() {
         const actions = document.createElement("div");
         actions.className = "stock-actions";
         actions.append(detailButton);
-        if (["Admin", "DÆ°á»£c sÄ©"].includes(getPharmacyRole())) {
+        if (getPharmacyPermission("edit")) {
             const editButton = document.createElement("button");
             editButton.type = "button";
             editButton.className = "btn btn-edit btn-sm";
-            editButton.textContent = "Sá»­a";
-            setActionButtonIcon(editButton, "edit", "Sá»­a thÃ´ng tin thuá»‘c");
+            editButton.textContent = "Sửa";
+            setActionButtonIcon(editButton, "edit", "Sửa thông tin thuốc");
             editButton.addEventListener("click", () => openDrugEditor(item));
             actions.append(editButton);
         }
-        if (getPharmacyRole() === "Admin") {
+        if (getPharmacyPermission("delete")) {
             const deleteButton = document.createElement("button");
             deleteButton.type = "button";
             deleteButton.className = "btn btn-danger btn-sm";
-            deleteButton.textContent = "XÃ³a";
-            setActionButtonIcon(deleteButton, "delete", "XÃ³a thuá»‘c khá»i danh má»¥c");
+            deleteButton.textContent = "Xóa";
+            setActionButtonIcon(deleteButton, "delete", "Xóa thuốc khỏi danh mục");
             deleteButton.addEventListener("click", () => deleteDrug(item, deleteButton));
+            actions.append(deleteButton);
         }
         const stock = document.createElement("b");
         stock.textContent = Number(item.stock ?? 0).toLocaleString("vi-VN");
@@ -226,11 +244,13 @@ function setPharmacyView(view) {
         button.setAttribute("aria-selected", String(active));
     });
     document.querySelectorAll("[data-pharmacy-panel]").forEach((panel) => panel.hidden = panel.dataset.pharmacyPanel !== activePharmacyView);
-    const canManage = ["Admin", "Dược sĩ"].includes(getPharmacyRole());
+    const canEdit = getPharmacyPermission("edit");
+    const canCreate = getPharmacyPermission("create");
     document.querySelector("#drugStockFilter").hidden = activePharmacyView !== "stock";
-    document.querySelector("#stockInButton").hidden = activePharmacyView !== "stock" || !canManage;
-    document.querySelector("#stockOutButton").hidden = activePharmacyView !== "stock" || !canManage;
-    document.querySelector("#newDrugButton").hidden = activePharmacyView !== "catalog" || !canManage;
+    document.querySelector("#stockInButton").hidden = activePharmacyView !== "stock" || !canEdit;
+    document.querySelector("#stockOutButton").hidden = activePharmacyView !== "stock" || !canEdit;
+    document.querySelector("#stockAdjustButton").hidden = activePharmacyView !== "stock" || !canEdit;
+    document.querySelector("#newDrugButton").hidden = activePharmacyView !== "catalog" || !canCreate;
     renderDrugs();
 }
 function showDrugDetail(item) {
@@ -247,8 +267,7 @@ async function deleteDrug(item, button) {
     if (!window.confirm(`Bạn có chắc muốn xóa thuốc ${item.name || item.id}?`)) return;
     button.disabled = true;
     try {
-        throw new Error("Tính năng xóa đã bị tắt.");
-        showToast("Đã xóa thuốc khỏi database.");
+        await pharmacyApi.deleteDrug(item.id);
         await loadDrugs();
     } catch (error) {
         button.disabled = false;
@@ -275,7 +294,6 @@ function setupDialogs() {
             await pharmacyApi.move({ drugId: drugSelect.value, type: activeMovementType, quantity: Number(stockForm.elements.quantity.value), reason, lotNumber: stockForm.elements.lotNumber.value.trim(), expiryDate: stockForm.elements.expiryDate.value || null });
             stockDialog.close();
             stockForm.reset();
-            showToast(activeMovementType === "NHAP" ? "Đã nhập kho và cập nhật số lượng." : "Đã xuất kho và cập nhật số lượng.");
             await loadDrugs();
         } catch (error) {
             stockMessage.textContent = error.message;
@@ -304,7 +322,6 @@ function setupDialogs() {
             if (editingDrug) await pharmacyApi.updateDrug(editingDrug.id, payload);
             else await pharmacyApi.createDrug(payload);
             editorDialog.close();
-            showToast(editingDrug ? "Đã cập nhật thông tin thuốc." : "Đã thêm thuốc vào danh mục.");
             await loadDrugs();
         } catch (error) {
             editorMessage.textContent = error.message;

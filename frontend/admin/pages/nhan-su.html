@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Quản lý nhân sự</title>
-    <link rel="stylesheet" href="../../dangnhap/app-shell.css?v=20261220-hide-hints">
+    <link rel="stylesheet" href="../../dangnhap/app-shell.css?v=20261225-account-avatar-removed">
     <link rel="stylesheet" href="../css/nhan-su.css">
     <link rel="stylesheet" href="../../dangnhap/glass-theme.css">
 </head>
@@ -56,12 +56,22 @@
                         </table>
                     </div>
                 </section>
+                <dialog id="doctorScheduleDialog" class="staff-dialog">
+                    <form id="doctorScheduleForm">
+                        <div class="panel-head"><div><p class="detail-eyebrow">HỒ SƠ BÁC SĨ</p><h2 id="doctorScheduleTitle">Chuyên khoa và lịch làm việc</h2></div><button class="btn btn-icon btn-secondary" id="closeDoctorSchedule" type="button" aria-label="Đóng">×</button></div>
+                        <label class="field"><span>Chuyên khoa</span><input id="doctorSpecialty" class="input" maxlength="150" required></label>
+                        <label class="field"><span>Hồ sơ chuyên môn</span><textarea id="doctorProfile" class="input" maxlength="1000" rows="3"></textarea></label>
+                        <div class="doctor-schedule-days" id="doctorScheduleDays"></div>
+                        <p class="muted">Mỗi ca làm việc phải là các mốc 30 phút, không vượt qua nửa đêm.</p>
+                        <div class="report-filter-actions"><button class="btn btn-secondary" id="cancelDoctorSchedule" type="button">Hủy</button><button class="btn btn-primary" type="submit">Lưu lịch</button></div>
+                    </form>
+                </dialog>
             </div>
         </main>
     </div>
     <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
     <script src="../../dangnhap/api-config.js?v=20261225-direct-api"></script>
-    <script src="../../dangnhap/app-shell.js?v=20261225-direct-api"></script>
+    <script src="../../dangnhap/app-shell.js?v=20261225-account-avatar-removed"></script>
     <script src="../../angular/angular-1.8.2.min.js"></script>
     <script src="../../angular/global.js?v=20261225-direct-api"></script><script src="../../angular/home.js?v=20261224-home-permissions-2"></script>
     <script src="../../angular/admin.js?v=20261224-flat-angular"></script>

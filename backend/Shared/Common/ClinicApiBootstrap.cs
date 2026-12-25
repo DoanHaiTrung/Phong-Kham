@@ -96,7 +96,6 @@ public static class ClinicApiBootstrap
         });
 
         builder.Services.AddScoped<AuditLogActionFilter>();
-        builder.Services.AddHttpClient();
         builder.Services.AddControllers(options => options.Filters.AddService<AuditLogActionFilter>());
         builder.Services.AddHealthChecks();
         if (includeNotificationWorker)
@@ -135,7 +134,20 @@ public static class ClinicApiBootstrap
     public static WebApplication UseClinicApiPipeline(this WebApplication app)
     {
         app.UseExceptionHandler();
-        app.UseStatusCodePages();
+        app.UseStatusCodePages(async statusCodeContext =>
+        {
+            var response = statusCodeContext.HttpContext.Response;
+            var message = response.StatusCode switch
+            {
+                StatusCodes.Status400BadRequest => "Dữ liệu gửi lên không hợp lệ.",
+                StatusCodes.Status401Unauthorized => "Phiên đăng nhập không hợp lệ hoặc đã hết hạn.",
+                StatusCodes.Status403Forbidden => "Bạn không có quyền thực hiện thao tác này.",
+                StatusCodes.Status404NotFound => "Không tìm thấy API hoặc dữ liệu được yêu cầu.",
+                StatusCodes.Status405MethodNotAllowed => "Phương thức gọi API không được hỗ trợ.",
+                _ => "Yêu cầu chưa thể được xử lý. Vui lòng thử lại."
+            };
+            await response.WriteAsJsonAsync(new { success = false, message }, statusCodeContext.HttpContext.RequestAborted);
+        });
         app.UseResponseCompression();
         app.Use(async (context, next) =>
         {

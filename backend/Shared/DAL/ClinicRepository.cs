@@ -70,12 +70,6 @@ public sealed class ClinicRepository : IClinicRepository
             "@MaLanKham", request.EncounterId, "@LoaiXetNghiem", request.Type,
             "@ChiDinh", request.Order, "@Gia", request.Price, "@BacSi", doctor);
 
-    public bool UpdateClinicalTestResult(string id, UpdateClinicClinicalTestResultRequest request, string actor, string? doctor)
-        => ExecuteWrite("sp_CanLamSang_CapNhatKetQua", "@MaCanLamSang", id,
-            "@MaBenhNhan", request.PatientId, "@MaLanKham", request.EncounterId,
-            "@KetQua", request.Result, "@DonVi", request.Unit, "@TepKetQua", request.ResultFile,
-            "@NguoiThucHien", actor, "@BacSi", doctor);
-
     public List<ClinicDrugModel> GetDrugs()
     {
         return Execute("sp_Thuoc_DanhSach").ConvertTo<ClinicDrugModel>().ToList();
@@ -165,8 +159,16 @@ public sealed class ClinicRepository : IClinicRepository
 
     public bool DeletePrescription(string id) => ExecuteWrite("sp_DonThuoc_Xoa", "@MaDonThuoc", id);
 
-    public bool ConfirmPrescription(string id, string doctor)
-        => ExecuteWrite("sp_DonThuoc_XacNhan", "@MaDonThuoc", id, "@BacSi", doctor);
+    public string SettlePrescription(string id, string paymentMethod, string pharmacist)
+    {
+        var error = string.Empty;
+        var result = _database.ExecuteSProcedureReturnDataTable(out error, "sp_DonThuoc_ThanhToan",
+            "@MaDonThuoc", id, "@PhuongThucThanhToan", paymentMethod, "@NguoiThucHien", pharmacist);
+        if (!string.IsNullOrWhiteSpace(error)) throw new InvalidOperationException(error);
+        return result.Rows.Count == 0
+            ? throw new InvalidOperationException("Prescription settlement returned no invoice identifier.")
+            : Convert.ToString(result.Rows[0]["InvoiceId"]) ?? throw new InvalidOperationException("Prescription settlement returned an empty invoice identifier.");
+    }
 
     public List<ClinicInvoiceModel> GetInvoices(
         string? patientId = null, string? keyword = null, string? status = null, DateTime? from = null, DateTime? to = null)
@@ -216,17 +218,31 @@ public sealed class ClinicRepository : IClinicRepository
             : Convert.ToString(result.Rows[0]["Id"]) ?? throw new InvalidOperationException("Invoice creation returned an empty identifier.");
     }
 
-    public bool PayInvoice(string id, string paymentMethod, string actor)
-        => ExecuteWrite("sp_HoaDon_ThanhToan", "@MaHoaDon", id,
-            "@PhuongThucThanhToan", paymentMethod, "@NguoiThucHien", actor);
+    public bool PayInvoice(string id, string paymentMethod)
+        => ExecuteWrite("sp_HoaDon_ThanhToan", "@MaHoaDon", id, "@PhuongThucThanhToan", paymentMethod);
 
-    public bool RefundInvoice(string id, RefundClinicInvoiceRequest request, string actor)
-        => ExecuteWrite("sp_HoaDon_HoanTien", "@MaHoaDon", id, "@SoTien", request.Amount,
-            "@PhuongThuc", request.PaymentMethod, "@LyDo", request.Reason, "@NguoiThucHien", actor);
+    public string StartVnPayPaymentAttempt(string invoiceId, string transactionReference, decimal amount, DateTime expiresAtUtc)
+    {
+        var result = Execute("sp_HoaDon_VnPay_BatDauGiaoDich",
+            "@MaHoaDon", invoiceId,
+            "@MaThamChieu", transactionReference,
+            "@SoTien", amount,
+            "@NgayHetHanUtc", expiresAtUtc);
+        return result.Rows.Count == 0 ? "ERROR" : Convert.ToString(result.Rows[0]["ResultCode"]) ?? "ERROR";
+    }
 
-    public bool ApproveInvoiceDiscount(string id, ApproveClinicInvoiceDiscountRequest request, string approver)
-        => ExecuteWrite("sp_HoaDon_DuyetGiamGia", "@MaHoaDon", id, "@TienGiam", request.Amount,
-            "@LyDo", request.Reason, "@NguoiDuyet", approver);
+    public string ConfirmVnPayPayment(string invoiceId, string transactionReference, long amountMinorUnits,
+        string responseCode, string transactionStatus, string externalTransactionId)
+    {
+        var result = Execute("sp_HoaDon_VnPay_XacNhanGiaoDich",
+            "@MaHoaDon", invoiceId,
+            "@MaThamChieu", transactionReference,
+            "@SoTienDonViNho", amountMinorUnits,
+            "@MaPhanHoi", responseCode,
+            "@TrangThaiGiaoDich", transactionStatus,
+            "@MaGiaoDichVnpay", externalTransactionId);
+        return result.Rows.Count == 0 ? "ERROR" : Convert.ToString(result.Rows[0]["ResultCode"]) ?? "ERROR";
+    }
 
     public bool DispensePrescription(string id, string pharmacist)
         => ExecuteWrite("sp_DonThuoc_CapPhat", "@MaDonThuoc", id, "@NguoiThucHien", pharmacist);
@@ -248,10 +264,6 @@ public sealed class ClinicRepository : IClinicRepository
     public ClinicUserProfileModel? GetUserProfile(string accountId)
         => Execute("sp_TaiKhoan_HoSoCaNhan", "@MaTaiKhoan", accountId)
             .ConvertTo<ClinicUserProfileModel>().FirstOrDefault();
-
-    public bool UpdateUserAvatar(string accountId, string avatarDataUrl)
-        => ExecuteWrite("sp_TaiKhoan_CapNhatAnhDaiDien", "@MaTaiKhoan", accountId,
-            "@AvatarDataUrl", avatarDataUrl);
 
     public bool UpdatePasswordHash(string accountId, string passwordHash)
         => ExecuteWrite("sp_TaiKhoan_CapNhatMatKhauHash", "@MaTaiKhoan", accountId, "@PasswordHash", passwordHash);
@@ -376,16 +388,16 @@ public sealed class ClinicRepository : IClinicRepository
     public bool MoveDrugStock(CreateClinicStockMovementRequest request, string changedBy)
         => ExecuteWrite("usp_KhoGiaoDich_Them", "@MaThuoc", request.DrugId, "@LoaiGiaoDich", request.Type,
             "@SoLuong", request.Quantity, "@LyDo", request.Reason.Trim(), "@NguoiThucHien", changedBy,
-            "@SoLo", request.BatchNumber, "@HanSuDung", request.ExpiryDate, "@DonGiaNhap", request.PurchaseUnitPrice);
-    public bool CreateAppointment(SaveClinicAppointmentRequest r) => ExecuteWrite("usp_LichHen_Them", "@MaBenhNhan", r.PatientId, "@BacSi", "", "@ChuyenKhoa", r.Specialty, "@ThoiGianHen", r.StartAt, "@LyDoKham", r.Reason, "@TrangThai", r.Status);
+            "@SoLo", request.LotNumber, "@HanSuDung", request.ExpiryDate);
+    public bool CreateAppointment(SaveClinicAppointmentRequest r) => ExecuteWrite("usp_LichHen_Them", "@MaBenhNhan", r.PatientId, "@BacSi", r.Doctor, "@ChuyenKhoa", r.Specialty, "@ThoiGianHen", r.StartAt, "@LyDoKham", r.Reason, "@TrangThai", r.Status);
     public string? CreatePatientAppointment(SaveClinicAppointmentRequest r)
     {
-        var result = Execute("usp_LichHen_Them", "@MaBenhNhan", r.PatientId, "@BacSi", "",
+        var result = Execute("usp_LichHen_Them", "@MaBenhNhan", r.PatientId, "@BacSi", r.Doctor,
             "@ChuyenKhoa", r.Specialty, "@ThoiGianHen", r.StartAt, "@LyDoKham", r.Reason,
             "@TrangThai", r.Status);
         return result.Rows.Count == 0 ? null : Convert.ToString(result.Rows[0]["MaLichHen"]);
     }
-    public bool UpdateAppointment(string id, SaveClinicAppointmentRequest r) => ExecuteWrite("usp_LichHen_Sua", "@MaLichHen", id, "@BacSi", "", "@ChuyenKhoa", r.Specialty, "@ThoiGianHen", r.StartAt, "@LyDoKham", r.Reason, "@TrangThai", r.Status);
+    public bool UpdateAppointment(string id, SaveClinicAppointmentRequest r) => ExecuteWrite("usp_LichHen_Sua", "@MaLichHen", id, "@BacSi", r.Doctor, "@ChuyenKhoa", r.Specialty, "@ThoiGianHen", r.StartAt, "@LyDoKham", r.Reason, "@TrangThai", r.Status);
     public bool DeleteAppointment(string id) => ExecuteWrite("usp_LichHen_Xoa", "@MaLichHen", id);
     public bool ConfirmAppointment(string id, string doctor) => ExecuteWrite("usp_LichHen_XacNhan", "@MaLichHen", id, "@BacSi", doctor);
     public bool ReceptionConfirmAppointment(string id) => ExecuteWrite("dbo.usp_LichHen_TiepNhanXacNhan", "@MaLichHen", id);

@@ -124,7 +124,7 @@ forgotForm.addEventListener("submit", async (event) => {
             showMessage(result.message || result.detail || "Không thể gửi yêu cầu khôi phục. Vui lòng thử lại.", true);
             return;
         }
-        // Email endpoint trả 200 khi tồn tại; phone endpoint trả cờ rõ ràng.
+        // API deliberately returns the same response for existing and missing accounts.
         const exists = usePhone ? (result.phoneExists ?? response.ok) : (result.emailExists ?? response.ok);
         if (exists) {
             resetCodeForm.elements.email.value = usePhone ? "" : identity;

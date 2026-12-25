@@ -226,6 +226,10 @@ async function openAdminEncounterForm(item = null) {
     form.elements.pulse.value = value(data, "pulse", "Pulse");
     form.elements.bloodPressure.value = value(data, "bloodPressure", "BloodPressure");
     form.elements.temperature.value = value(data, "temperature", "Temperature");
+    form.elements.respiratoryRate.value = value(data, "respiratoryRate", "RespiratoryRate");
+    form.elements.heightCm.value = value(data, "heightCm", "HeightCm");
+    form.elements.weightKg.value = value(data, "weightKg", "WeightKg");
+    form.elements.icd10Code.value = value(data, "icd10Code", "Icd10Code");
     const status = value(data, "status", "Status") || "Đang khám";
     if (![...form.elements.status.options].some((option) => option.value === status))
         form.elements.status.add(new Option(status, status));
@@ -248,6 +252,9 @@ async function saveAdminEncounter(event) {
     const fields = new FormData(form);
     const pulse = fields.get("pulse");
     const temperature = fields.get("temperature");
+    const respiratoryRate = fields.get("respiratoryRate");
+    const heightCm = fields.get("heightCm");
+    const weightKg = fields.get("weightKg");
     const request = {
         patientId: fields.get("patientId"),
         doctor: fields.get("doctor"),
@@ -256,6 +263,10 @@ async function saveAdminEncounter(event) {
         pulse: pulse === "" ? null : Number(pulse),
         bloodPressure: fields.get("bloodPressure"),
         temperature: temperature === "" ? null : Number(temperature),
+        respiratoryRate: respiratoryRate === "" ? null : Number(respiratoryRate),
+        heightCm: heightCm === "" ? null : Number(heightCm),
+        weightKg: weightKg === "" ? null : Number(weightKg),
+        icd10Code: String(fields.get("icd10Code") || "").trim().toUpperCase(),
         advice: fields.get("advice"),
         status: fields.get("status")
     };
@@ -314,6 +325,8 @@ async function renderEncounterDetails(data) {
         "Điện thoại": value(patient, "phone", "Phone"),
         "Email": value(patient, "email", "Email"),
         "Địa chỉ": value(patient, "address", "Address"),
+        "CCCD/CMND": value(patient, "governmentId", "GovernmentId"),
+        "Liên hệ khẩn cấp": `${value(patient, "emergencyContactName", "EmergencyContactName")} · ${value(patient, "emergencyContactPhone", "EmergencyContactPhone")}`,
         "Bác sĩ": value(data, "doctor", "Doctor"),
         "Triệu chứng": value(data, "symptoms", "Symptoms"),
         "Chẩn đoán": value(data, "diagnosis", "Diagnosis"),
@@ -322,8 +335,13 @@ async function renderEncounterDetails(data) {
         "Trạng thái": value(data, "status", "Status"),
         "Tiền sử": value(patient, "history", "History") || value(data, "history", "History"),
         "Dị ứng": value(patient, "allergy", "Allergy") || value(data, "allergy", "Allergy"),
+        "Mức độ dị ứng": value(patient, "allergySeverity", "AllergySeverity") || value(data, "allergySeverity", "AllergySeverity"),
         "Mạch": value(data, "pulse", "Pulse"),
-        "Nhiệt độ": value(data, "temperature", "Temperature")
+        "Nhiệt độ": value(data, "temperature", "Temperature"),
+        "Nhịp thở": value(data, "respiratoryRate", "RespiratoryRate"),
+        "Chiều cao": value(data, "heightCm", "HeightCm"),
+        "Cân nặng": value(data, "weightKg", "WeightKg"),
+        "ICD-10": value(data, "icd10Code", "Icd10Code")
     };
     const box = document.querySelector("#encounterDetails");
     box.replaceChildren();
@@ -362,6 +380,79 @@ function renderClinicalTests(tests) {
         const status = document.createElement("small");
         status.textContent = `Trạng thái: ${value(test, "status", "Status") || "Chưa cập nhật"}`;
         item.append(title, order, result, status);
+        const resultFile = value(test, "resultFile", "ResultFile");
+        if (resultFile && resultFile !== "—") {
+            const downloadButton = document.createElement("button");
+            downloadButton.type = "button"; downloadButton.className = "button button-light button-small"; downloadButton.textContent = "Tải tệp kết quả";
+            downloadButton.addEventListener("click", async () => {
+                try {
+                    const blob = await window.requestApiBlob(`/bac-si/can-lam-sang/${encodeURIComponent(value(test, "id", "Id"))}/tep-ket-qua`);
+                    const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `${value(test, "id", "Id")}-ket-qua`; link.click(); URL.revokeObjectURL(link.href);
+                } catch (error) { showToast(error.message); }
+            });
+            item.append(downloadButton);
+        }
+        if (["Bác sĩ", "Admin"].includes(getCurrentRole())) {
+            const editButton = document.createElement("button");
+            editButton.type = "button";
+            editButton.className = "button button-light button-small";
+            editButton.textContent = "Nhập kết quả";
+            editButton.addEventListener("click", () => {
+                const form = document.createElement("form");
+                form.className = "clinical-test-result-form";
+                const resultInput = document.createElement("textarea");
+                resultInput.name = "result";
+                resultInput.required = true;
+                resultInput.maxLength = 5000;
+                resultInput.rows = 3;
+                resultInput.value = value(test, "result", "Result");
+                resultInput.setAttribute("aria-label", "Kết quả xét nghiệm");
+                const unitInput = document.createElement("input");
+                unitInput.name = "unit";
+                unitInput.maxLength = 50;
+                unitInput.value = value(test, "unit", "Unit");
+                unitInput.placeholder = "Đơn vị (nếu có)";
+                const fileInput = document.createElement("input");
+                fileInput.name = "file";
+                fileInput.type = "file";
+                fileInput.accept = ".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg";
+                fileInput.setAttribute("aria-label", "Tệp kết quả PDF, PNG hoặc JPEG (tối đa 10 MB)");
+                const saveButton = document.createElement("button");
+                saveButton.type = "submit";
+                saveButton.className = "button button-primary button-small";
+                saveButton.textContent = "Lưu kết quả";
+                form.append(resultInput, unitInput, fileInput, saveButton);
+                form.addEventListener("submit", async (event) => {
+                    event.preventDefault();
+                    saveButton.disabled = true;
+                    try {
+                        await requestApi(`/bac-si/can-lam-sang/${encodeURIComponent(value(test, "id", "Id"))}/ket-qua`, {
+                            method: "PUT",
+                            body: JSON.stringify({
+                                patientId: value(test, "patientId", "PatientId"),
+                                encounterId: value(test, "encounterId", "EncounterId"),
+                                result: resultInput.value.trim(),
+                                unit: unitInput.value.trim(),
+                                resultFile: value(test, "resultFile", "ResultFile") || ""
+                            })
+                        });
+                        if (fileInput.files?.[0]) {
+                            const formData = new FormData(); formData.append("file", fileInput.files[0]);
+                            await requestApi(`/bac-si/can-lam-sang/${encodeURIComponent(value(test, "id", "Id"))}/tep-ket-qua`, { method: "POST", body: formData });
+                        }
+                        showToast("Đã lưu kết quả xét nghiệm.");
+                        await showEncounter({ id: value(test, "encounterId", "EncounterId") });
+                    } catch (error) {
+                        saveButton.disabled = false;
+                        showToast(error.message);
+                    }
+                });
+                item.append(form);
+                editButton.remove();
+                resultInput.focus();
+            });
+            item.append(editButton);
+        }
         container.append(item);
     });
 }
@@ -412,12 +503,17 @@ async function confirmEncounter(item, button) {
         form.elements.diagnosis.value = value(data, "diagnosis", "Diagnosis");
         form.elements.history.value = value(data, "history", "History");
         form.elements.allergy.value = value(data, "allergy", "Allergy");
+        form.elements.allergySeverity.value = value(data, "allergySeverity", "AllergySeverity");
         form.elements.clinicalTestType.value = "";
         form.elements.clinicalTestOrder.value = "";
         form.elements.clinicalTestPrice.value = "0";
         form.elements.pulse.value = value(data, "pulse", "Pulse");
         form.elements.bloodPressure.value = value(data, "bloodPressure", "BloodPressure");
         form.elements.temperature.value = value(data, "temperature", "Temperature");
+        form.elements.respiratoryRate.value = value(data, "respiratoryRate", "RespiratoryRate");
+        form.elements.heightCm.value = value(data, "heightCm", "HeightCm");
+        form.elements.weightKg.value = value(data, "weightKg", "WeightKg");
+        form.elements.icd10Code.value = value(data, "icd10Code", "Icd10Code");
         form.elements.advice.value = value(data, "advice", "Advice");
         await renderExamPatientDetails(data);
         dialog.showModal();
@@ -442,8 +538,11 @@ async function renderExamPatientDetails(encounter) {
         ["Điện thoại", value(patient, "phone", "Phone") || "—"],
         ["Email", value(patient, "email", "Email") || "—"],
         ["Địa chỉ", value(patient, "address", "Address") || "—"],
+        ["CCCD/CMND", value(patient, "governmentId", "GovernmentId") || "—"],
+        ["Liên hệ khẩn cấp", `${value(patient, "emergencyContactName", "EmergencyContactName")} · ${value(patient, "emergencyContactPhone", "EmergencyContactPhone")}`],
         ["Tiền sử", value(patient, "history", "History") || value(encounter, "history", "History") || "Chưa ghi nhận"],
-        ["Dị ứng", value(patient, "allergy", "Allergy") || value(encounter, "allergy", "Allergy") || "Chưa ghi nhận"]
+        ["Dị ứng", value(patient, "allergy", "Allergy") || value(encounter, "allergy", "Allergy") || "Chưa ghi nhận"],
+        ["Mức độ dị ứng", value(patient, "allergySeverity", "AllergySeverity") || value(encounter, "allergySeverity", "AllergySeverity") || "Chưa rõ"]
     ];
     container.replaceChildren();
     for (const [label, text] of fields) {
@@ -465,6 +564,9 @@ async function saveEncounterConfirmation(event) {
     const fields = new FormData(form);
     const pulse = fields.get("pulse");
     const temperature = fields.get("temperature");
+    const respiratoryRate = fields.get("respiratoryRate");
+    const heightCm = fields.get("heightCm");
+    const weightKg = fields.get("weightKg");
     const prescribing = submitButton?.value === "Kê đơn";
     const completing = submitButton?.value === "Hoàn thành";
     if ((prescribing || completing) && !String(fields.get("diagnosis") || "").trim()) {
@@ -491,11 +593,16 @@ async function saveEncounterConfirmation(event) {
                 pulse: pulse === "" ? null : Number(pulse),
                 bloodPressure: fields.get("bloodPressure"),
                 temperature: temperature === "" ? null : Number(temperature),
+                respiratoryRate: respiratoryRate === "" ? null : Number(respiratoryRate),
+                heightCm: heightCm === "" ? null : Number(heightCm),
+                weightKg: weightKg === "" ? null : Number(weightKg),
+                icd10Code: String(fields.get("icd10Code") || "").trim().toUpperCase(),
                 advice: fields.get("advice"),
                 status: completing ? "Hoàn thành" : "Đang khám",
                 updatePatientProfile: fields.get("updatePatientProfile") === "on",
                 history: fields.get("history"),
-                allergy: fields.get("allergy")
+                allergy: fields.get("allergy"),
+                allergySeverity: fields.get("allergySeverity")
             })
         });
         if (clinicalTestType || clinicalTestOrder) {

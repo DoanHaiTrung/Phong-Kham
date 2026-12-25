@@ -85,24 +85,6 @@ public sealed class CreateClinicClinicalTestRequest
     public decimal Price { get; set; }
 }
 
-public sealed class UpdateClinicClinicalTestResultRequest
-{
-    [Required, StringLength(30)]
-    public string PatientId { get; set; } = "";
-
-    [Required, StringLength(30)]
-    public string EncounterId { get; set; } = "";
-
-    [Required, StringLength(5000)]
-    public string Result { get; set; } = "";
-
-    [StringLength(50)]
-    public string Unit { get; set; } = "";
-
-    [StringLength(500)]
-    public string ResultFile { get; set; } = "";
-}
-
 public sealed class ClinicDrugModel
 {
     public string Id { get; set; } = "";
@@ -189,7 +171,6 @@ public sealed class ClinicInvoiceModel
     public decimal ExaminationFee { get; set; }
     public decimal MedicineFee { get; set; }
     public decimal ServiceFee { get; set; }
-    public decimal DiscountAmount { get; set; }
     public string PaymentMethod { get; set; } = "";
     public string Diagnosis { get; set; } = "";
     public List<ClinicInvoiceItemModel> Items { get; set; } = new();
@@ -220,27 +201,6 @@ public sealed class PayClinicInvoiceRequest
     [Required, MaxLength(50)] public string PaymentMethod { get; set; } = "";
 }
 
-public sealed class RefundClinicInvoiceRequest
-{
-    [Range(typeof(decimal), "0.01", "1000000000")]
-    public decimal Amount { get; set; }
-
-    [Required, MaxLength(50)]
-    public string PaymentMethod { get; set; } = "";
-
-    [Required, MaxLength(300)]
-    public string Reason { get; set; } = "";
-}
-
-public sealed class ApproveClinicInvoiceDiscountRequest
-{
-    [Range(typeof(decimal), "0", "1000000000")]
-    public decimal Amount { get; set; }
-
-    [Required, MaxLength(300)]
-    public string Reason { get; set; } = "";
-}
-
 public sealed class CreateClinicPrescriptionRequest
 {
     public string EncounterId { get; set; } = "";
@@ -249,6 +209,11 @@ public sealed class CreateClinicPrescriptionRequest
     public string? Diagnosis { get; set; }
     public string? Instructions { get; set; }
     public List<CreateClinicPrescriptionItemRequest> Items { get; set; } = new();
+}
+
+public sealed class SettleClinicPrescriptionRequest
+{
+    [Required, MaxLength(50)] public string PaymentMethod { get; set; } = "";
 }
 
 public sealed class CreateClinicPrescriptionItemRequest
@@ -383,13 +348,6 @@ public sealed class ClinicUserProfileModel
     public string Email { get; set; } = "";
     public string Phone { get; set; } = "";
     public string Role { get; set; } = "";
-    public string AvatarDataUrl { get; set; } = "";
-}
-
-public sealed class UpdateClinicAvatarRequest
-{
-    [Required]
-    public string AvatarDataUrl { get; set; } = "";
 }
 
 public sealed class ClinicChangePasswordRequest
@@ -544,24 +502,22 @@ public sealed record CreateClinicStockMovementRequest
     [Required, RegularExpression("^(NHAP|XUAT|DIEU_CHINH)$")]
     public required string Type { get; init; }
 
-    [Range(-1000000, 1000000)]
+    [Range(1, 1000000)]
     public int Quantity { get; init; }
 
     [Required, StringLength(300)]
     public required string Reason { get; init; }
 
     [StringLength(60)]
-    public string? BatchNumber { get; init; }
+    public string? LotNumber { get; init; }
 
     public DateTime? ExpiryDate { get; init; }
-
-    [Range(typeof(decimal), "0", "1000000000")]
-    public decimal PurchaseUnitPrice { get; init; }
 }
 
 public sealed class SaveClinicAppointmentRequest
 {
     public string PatientId { get; set; } = "";
+    public string Doctor { get; set; } = "";
     public string Specialty { get; set; } = "";
     public DateTime StartAt { get; set; }
     public string Reason { get; set; } = "";

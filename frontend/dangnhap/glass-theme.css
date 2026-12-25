@@ -92,7 +92,7 @@ body::before {
 .avatar { color: #eaf6ff; border: 1px solid rgba(125, 179, 255, .4); background: linear-gradient(135deg, rgba(57, 139, 255, .45), rgba(121, 91, 255, .38)); }
 
 /* Frosted surfaces */
-.card, .panel, .quick-link, .account-profile-section, .account-avatar-card,
+.card, .panel, .quick-link, .account-profile-section,
 .pharmacy-toolbar, .pharmacy-tabs, .report-detail-grid div, .invoice-detail-card,
 .invoice-breakdown div, .account-profile-grid > div, .report-invoice-grid div {
     color: #eaf0ff;
@@ -175,7 +175,7 @@ tbody tr:hover, .report-invoice-table tbody tr:hover { background: rgba(57, 139,
 .detail-grid > div { border-color: rgba(130, 160, 255, .14); }
 .detail-grid dt, .report-detail-grid span, .invoice-breakdown span { color: #a7b4d0; }
 .detail-grid dd, .account-profile-grid dd, .report-detail-grid strong { color: #eef3ff; }
-.account-dialog-heading p, .account-avatar-row p, .account-page .panel-head small { color: #a7b4d0; }
+.account-dialog-heading p, .account-page .panel-head small { color: #a7b4d0; }
 .account-close, .dialog-close { color: #b5c5e6; border: 1px solid rgba(130, 160, 255, .18); background: rgba(65, 90, 150, .2); }
 .account-close:hover, .dialog-close:hover { color: #fff; background: rgba(57, 139, 255, .24); }
 .account-profile-grid > div, .report-detail-grid div, .invoice-detail-grid div, .invoice-breakdown div { border-color: rgba(130, 160, 255, .17); background: rgba(10, 19, 48, .48); }
@@ -348,7 +348,7 @@ body::before {
 .topbar h1, h1, h2, h3, h4 { color: #382a25; }
 .user-chip, .panel-head small, .muted, .account-page-intro { color: #88766e; }
 .avatar { color: #c95738; border-color: #f4c7b7; background: #fce4da; }
-.card, .panel, .quick-link, .account-profile-section, .account-avatar-card, .pharmacy-toolbar, .pharmacy-tabs, .report-detail-grid div, .invoice-detail-card, .invoice-breakdown div, .account-profile-grid > div, .report-invoice-grid div {
+.card, .panel, .quick-link, .account-profile-section, .pharmacy-toolbar, .pharmacy-tabs, .report-detail-grid div, .invoice-detail-card, .invoice-breakdown div, .account-profile-grid > div, .report-invoice-grid div {
     color: #382a25; border-color: #eadbd2; background: #fffefc; box-shadow: var(--glass-shadow); backdrop-filter: none;
 }
 .card:hover, .quick-link:hover { border-color: #efb8a6; box-shadow: var(--glass-shadow-hover); }
