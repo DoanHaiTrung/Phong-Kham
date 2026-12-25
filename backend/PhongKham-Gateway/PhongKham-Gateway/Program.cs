@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.ResponseCompression;
+using System.IO.Compression;
 using Ocelot.DependencyInjection;
 using Ocelot.Middleware;
 using PhongKham.Gateway;
@@ -15,6 +17,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         AppSettings.CreateTokenValidationParameters(builder.Configuration));
 builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddAuthorization();
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
+builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
 builder.Services.AddCors(options =>
 {
     var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
@@ -32,6 +37,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddOcelot(builder.Configuration);
 
 var app = builder.Build();
+app.UseResponseCompression();
 
 if (app.Environment.IsDevelopment())
 {

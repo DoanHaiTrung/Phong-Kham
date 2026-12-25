@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using System.Data.SqlClient;
 
 namespace PhongKham.API.Middleware;
 
@@ -44,6 +45,10 @@ public sealed class ClinicExceptionHandler(ILogger<ClinicExceptionHandler> logge
                 (StatusCodes.Status400BadRequest, "Dữ liệu không hợp lệ", "Kiểm tra phí khám hoặc phương thức thanh toán."),
             InvalidOperationException when exception.Message.Contains("50120", StringComparison.Ordinal) =>
                 (StatusCodes.Status400BadRequest, "Giao dịch kho không hợp lệ", "Chọn loại giao dịch và số lượng thuốc hợp lệ."),
+            SqlException sqlException when sqlException.Number == 2812 =>
+                (StatusCodes.Status500InternalServerError, "Cơ sở dữ liệu chưa đồng bộ", "Stored procedure được API gọi chưa tồn tại trong cơ sở dữ liệu. Hãy chạy lại script database/02-thu-tuc-ham.sql."),
+            InvalidOperationException when exception.Message.Contains("Could not find stored procedure", StringComparison.OrdinalIgnoreCase) =>
+                (StatusCodes.Status500InternalServerError, "Cơ sở dữ liệu chưa đồng bộ", "Stored procedure được API gọi chưa tồn tại trong cơ sở dữ liệu. Hãy chạy lại script database/02-thu-tuc-ham.sql."),
             _ => (StatusCodes.Status500InternalServerError, "Lỗi máy chủ", "Yêu cầu chưa thể được xử lý.")
         };
 

@@ -85,9 +85,11 @@ IF COL_LENGTH(N'dbo.BenhNhanLichSu', N'Cccd') IS NULL ALTER TABLE dbo.BenhNhanLi
 IF COL_LENGTH(N'dbo.BenhNhanLichSu', N'LienHeKhanCapHoTen') IS NULL ALTER TABLE dbo.BenhNhanLichSu ADD LienHeKhanCapHoTen NVARCHAR(150) NULL;
 IF COL_LENGTH(N'dbo.BenhNhanLichSu', N'LienHeKhanCapSoDienThoai') IS NULL ALTER TABLE dbo.BenhNhanLichSu ADD LienHeKhanCapSoDienThoai VARCHAR(20) NULL;
 IF COL_LENGTH(N'dbo.BenhNhanLichSu', N'DiUngMucDo') IS NULL ALTER TABLE dbo.BenhNhanLichSu ADD DiUngMucDo NVARCHAR(30) NULL;
+GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.BenhNhan') AND name=N'UX_BenhNhan_Cccd')
     CREATE UNIQUE INDEX UX_BenhNhan_Cccd ON dbo.BenhNhan(Cccd) WHERE Cccd IS NOT NULL AND DaXoa=0;
 GO
+/* Tách batch sau khi bổ sung cột để trigger được compile theo schema mới. */
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.BenhNhanLichSu') AND name = N'IX_BenhNhanLichSu_BenhNhan_ThoiGian')
     CREATE NONCLUSTERED INDEX IX_BenhNhanLichSu_BenhNhan_ThoiGian
         ON dbo.BenhNhanLichSu(MaBenhNhan, ThoiGian DESC, MaLichSu DESC)

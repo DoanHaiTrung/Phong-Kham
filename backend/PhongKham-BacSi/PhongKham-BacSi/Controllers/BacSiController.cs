@@ -284,12 +284,6 @@ public sealed class BacSiController(IClinicBusiness clinic, IConfiguration confi
     }
 
     /// <summary>Xóa mềm hồ sơ khám.</summary>
-    [HttpDelete("lankham/{id}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Khám bệnh", PermissionAction.Delete)]
-    public ActionResult DeleteEncounter(string id)
-        => DeletedResponse(() => Clinic.DeleteEncounter(id), "Đã xóa lượt khám.");
-
     /// <summary>Tra cứu các thuốc đang có trong danh mục để kê đơn.</summary>
     [HttpGet("thuoc/getall")]
     [PermissionAuthorize("Đơn thuốc")]

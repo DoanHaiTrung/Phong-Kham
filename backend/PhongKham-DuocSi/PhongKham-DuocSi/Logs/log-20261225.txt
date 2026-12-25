@@ -1,0 +1,385 @@
+2026-12-25 19:17:40.527 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-25 19:17:40.863 +07:00 [INF] Now listening on: https://localhost:5105
+2026-12-25 19:17:40.864 +07:00 [INF] Now listening on: http://localhost:5005
+2026-12-25 19:17:40.868 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-25 19:17:40.869 +07:00 [INF] Hosting environment: Development
+2026-12-25 19:17:40.870 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi
+2026-12-25 19:18:08.055 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5005/swagger/index.html - null null
+2026-12-25 19:18:08.118 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5005/swagger/index.html - 200 null text/html;charset=utf-8 64.2351ms
+2026-12-25 19:18:50.235 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5005/api/thuoc/count - null null
+2026-12-25 19:18:50.257 +07:00 [INF] CORS policy execution successful.
+2026-12-25 19:18:53.028 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.ThuocController.GetDrugCount (PhongKham.DuocSi)'
+2026-12-25 19:18:53.043 +07:00 [INF] Route matched with {action = "GetDrugCount", controller = "Thuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Int64] GetDrugCount() on controller PhongKham.API.Controllers.ThuocController (PhongKham.DuocSi).
+2026-12-25 19:18:53.469 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Int64'.
+2026-12-25 19:18:53.487 +07:00 [INF] Executed action PhongKham.API.Controllers.ThuocController.GetDrugCount (PhongKham.DuocSi) in 440.9949ms
+2026-12-25 19:18:53.488 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.ThuocController.GetDrugCount (PhongKham.DuocSi)'
+2026-12-25 19:18:53.488 +07:00 [INF] API request GET /api/thuoc/count completed with 200 in 465.871 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-25 19:18:53.489 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5005/api/thuoc/count - 200 null application/json; charset=utf-8 3253.9943ms
+2026-12-25 22:04:23.528 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-25 22:04:23.745 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger - null null
+2026-12-25 22:04:23.787 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-25 22:04:23.788 +07:00 [INF] Hosting environment: Development
+2026-12-25 22:04:23.788 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi
+2026-12-25 22:04:23.894 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/index.html - null null
+2026-12-25 22:04:23.903 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger - 301 null null 163.3686ms
+2026-12-25 22:04:24.002 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/swagger-ui-bundle.js - null null
+2026-12-25 22:04:24.002 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/swagger-ui.css - null null
+2026-12-25 22:04:24.003 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/swagger-ui-standalone-preset.js - null null
+2026-12-25 22:04:24.011 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-25 22:04:24.016 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/index.html - 200 null text/html;charset=utf-8 121.5163ms
+2026-12-25 22:04:24.025 +07:00 [INF] Sending file. Request path: '/swagger-ui.css'. Physical path: 'N/A'
+2026-12-25 22:04:24.025 +07:00 [INF] Sending file. Request path: '/swagger-ui-standalone-preset.js'. Physical path: 'N/A'
+2026-12-25 22:04:24.031 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/swagger-ui.css - 200 null text/css 28.3147ms
+2026-12-25 22:04:24.031 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/swagger-ui-standalone-preset.js - 200 null text/javascript 28.1706ms
+2026-12-25 22:04:24.035 +07:00 [INF] Sending file. Request path: '/swagger-ui-bundle.js'. Physical path: 'N/A'
+2026-12-25 22:04:24.038 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/swagger-ui-bundle.js - 200 null text/javascript 35.7062ms
+2026-12-25 22:04:24.309 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - null null
+2026-12-25 22:04:24.348 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 39.4255ms
+2026-12-25 22:04:24.376 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/swagger/favicon-32x32.png - null null
+2026-12-25 22:04:24.384 +07:00 [INF] Sending file. Request path: '/favicon-32x32.png'. Physical path: 'N/A'
+2026-12-25 22:04:24.388 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/swagger/favicon-32x32.png - 200 628 image/png 11.1229ms
+2026-12-25 22:05:03.020 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/api/duocsi/kho/canh-bao - null null
+2026-12-25 22:05:04.555 +07:00 [WRN] API request rejected: GET /api/duocsi/kho/canh-bao; CredentialType=None; StatusCode=401
+2026-12-25 22:05:04.573 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/api/duocsi/kho/canh-bao - 401 null application/json; charset=utf-8 1554.0471ms
+2026-12-25 22:08:09.421 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5005/api/duocsi/kho/canh-bao - null null
+2026-12-25 22:08:09.559 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.ThuocController.GetDrugStockAlerts (PhongKham.DuocSi)'
+2026-12-25 22:08:09.587 +07:00 [INF] Route matched with {action = "GetDrugStockAlerts", controller = "Thuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicInventoryAlertModel]] GetDrugStockAlerts() on controller PhongKham.API.Controllers.ThuocController (PhongKham.DuocSi).
+2026-12-25 22:09:46.757 +07:00 [INF] Executed action PhongKham.API.Controllers.ThuocController.GetDrugStockAlerts (PhongKham.DuocSi) in 97161.928ms
+2026-12-25 22:09:46.759 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.ThuocController.GetDrugStockAlerts (PhongKham.DuocSi)'
+2026-12-25 22:09:48.028 +07:00 [ERR] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: System.Data.SqlClient.SqlException (0x80131904): Could not find stored procedure 'sp_Kho_CanhBao'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at System.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at System.Data.SqlClient.SqlCommand.ExecuteDbDataReader(CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.FillInternal(DataSet dataset, DataTable[] datatables, Int32 startRecord, Int32 maxRecords, String srcTable, IDbCommand command, CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.Fill(DataTable[] dataTables, Int32 startRecord, Int32 maxRecords, IDbCommand command, CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.Fill(DataTable dataTable)
+   at PhongKham.DAL.Helper.DatabaseHelper.ExecuteSProcedureReturnDataTable(String& msgError, String sprocedureName, Object[] paramObjects) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\Helper\HoTroCoSoDuLieu.cs:line 679
+ClientConnectionId:5c5fb06e-4b6e-471b-b948-ec594677a820
+Error Number:2812,State:62,Class:16
+   at PhongKham.DAL.ClinicRepository.Execute(String procedure, Object[] parameters) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 476
+   at PhongKham.DAL.ClinicRepository.GetDrugStockAlerts() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 122
+   at PhongKham.BLL.ClinicBusiness.GetDrugStockAlerts() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\BLL\ClinicBusiness.cs:line 118
+   at PhongKham.API.Controllers.ThuocController.GetDrugStockAlerts() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Controllers\ThuocController.cs:line 44
+   at lambda_method5(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ApiKeyMiddleware.InvokeAsync(HttpContext context, IConfiguration configuration, ILogger`1 logger) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ApiKeyMiddleware.cs:line 71
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ProviderMiddleware.InvokeAsync(HttpContext context) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ProviderMiddleware.cs:line 14
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at PhongKham.API.ClinicApiBootstrap.<>c.<<UseClinicApiPipeline>b__1_0>d.MoveNext() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\ClinicApiBootstrap.cs:line 154
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-12-25 22:09:48.067 +07:00 [ERR] Unhandled API exception for /api/duocsi/kho/canh-bao
+System.InvalidOperationException: System.Data.SqlClient.SqlException (0x80131904): Could not find stored procedure 'sp_Kho_CanhBao'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at System.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at System.Data.SqlClient.SqlCommand.ExecuteDbDataReader(CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.FillInternal(DataSet dataset, DataTable[] datatables, Int32 startRecord, Int32 maxRecords, String srcTable, IDbCommand command, CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.Fill(DataTable[] dataTables, Int32 startRecord, Int32 maxRecords, IDbCommand command, CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.Fill(DataTable dataTable)
+   at PhongKham.DAL.Helper.DatabaseHelper.ExecuteSProcedureReturnDataTable(String& msgError, String sprocedureName, Object[] paramObjects) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\Helper\HoTroCoSoDuLieu.cs:line 679
+ClientConnectionId:5c5fb06e-4b6e-471b-b948-ec594677a820
+Error Number:2812,State:62,Class:16
+   at PhongKham.DAL.ClinicRepository.Execute(String procedure, Object[] parameters) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 476
+   at PhongKham.DAL.ClinicRepository.GetDrugStockAlerts() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 122
+   at PhongKham.BLL.ClinicBusiness.GetDrugStockAlerts() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\BLL\ClinicBusiness.cs:line 118
+   at PhongKham.API.Controllers.ThuocController.GetDrugStockAlerts() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Controllers\ThuocController.cs:line 44
+   at lambda_method5(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ApiKeyMiddleware.InvokeAsync(HttpContext context, IConfiguration configuration, ILogger`1 logger) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ApiKeyMiddleware.cs:line 71
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ProviderMiddleware.InvokeAsync(HttpContext context) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ProviderMiddleware.cs:line 14
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at PhongKham.API.ClinicApiBootstrap.<>c.<<UseClinicApiPipeline>b__1_0>d.MoveNext() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\ClinicApiBootstrap.cs:line 154
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-12-25 22:09:48.754 +07:00 [ERR] An exception was thrown attempting to execute the error handler.
+System.OperationCanceledException: The operation was canceled.
+   at System.Threading.CancellationToken.ThrowOperationCanceledException()
+   at System.Threading.CancellationToken.ThrowIfCancellationRequested()
+   at Microsoft.AspNetCore.Server.IIS.Core.HttpResponseStream.ValidateState(CancellationToken cancellationToken)
+   at Microsoft.AspNetCore.Server.IIS.Core.HttpResponseStream.WriteAsync(ReadOnlyMemory`1 source, CancellationToken cancellationToken)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.SerializeAsync(Stream utf8Json, T rootValue, CancellationToken cancellationToken, Object rootValueBoxed)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.SerializeAsync(Stream utf8Json, T rootValue, CancellationToken cancellationToken, Object rootValueBoxed)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.SerializeAsync(Stream utf8Json, T rootValue, CancellationToken cancellationToken, Object rootValueBoxed)
+   at PhongKham.API.Middleware.ClinicExceptionHandler.TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\XuLyNgoaiLePhongKham.cs:line 56
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.HandleException(HttpContext context, ExceptionDispatchInfo edi)
+2026-12-25 22:09:48.761 +07:00 [ERR] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: System.Data.SqlClient.SqlException (0x80131904): Could not find stored procedure 'sp_Kho_CanhBao'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at System.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at System.Data.SqlClient.SqlCommand.ExecuteDbDataReader(CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.FillInternal(DataSet dataset, DataTable[] datatables, Int32 startRecord, Int32 maxRecords, String srcTable, IDbCommand command, CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.Fill(DataTable[] dataTables, Int32 startRecord, Int32 maxRecords, IDbCommand command, CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.Fill(DataTable dataTable)
+   at PhongKham.DAL.Helper.DatabaseHelper.ExecuteSProcedureReturnDataTable(String& msgError, String sprocedureName, Object[] paramObjects) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\Helper\HoTroCoSoDuLieu.cs:line 679
+ClientConnectionId:5c5fb06e-4b6e-471b-b948-ec594677a820
+Error Number:2812,State:62,Class:16
+   at PhongKham.DAL.ClinicRepository.Execute(String procedure, Object[] parameters) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 476
+   at PhongKham.DAL.ClinicRepository.GetDrugStockAlerts() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 122
+   at PhongKham.BLL.ClinicBusiness.GetDrugStockAlerts() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\BLL\ClinicBusiness.cs:line 118
+   at PhongKham.API.Controllers.ThuocController.GetDrugStockAlerts() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Controllers\ThuocController.cs:line 44
+   at lambda_method5(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ApiKeyMiddleware.InvokeAsync(HttpContext context, IConfiguration configuration, ILogger`1 logger) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ApiKeyMiddleware.cs:line 71
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ProviderMiddleware.InvokeAsync(HttpContext context) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ProviderMiddleware.cs:line 14
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at PhongKham.API.ClinicApiBootstrap.<>c.<<UseClinicApiPipeline>b__1_0>d.MoveNext() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\ClinicApiBootstrap.cs:line 154
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.HandleException(HttpContext context, ExceptionDispatchInfo edi)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+   at Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddlewareImpl.Invoke(HttpContext context)
+2026-12-25 22:09:48.842 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5005/api/duocsi/kho/canh-bao - 499 null application/problem+json 99421.8907ms
+2026-12-25 22:10:14.061 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/api/duocsi/kho/lo - null null
+2026-12-25 22:10:14.069 +07:00 [WRN] API request rejected: GET /api/duocsi/kho/lo; CredentialType=None; StatusCode=401
+2026-12-25 22:10:14.083 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/api/duocsi/kho/lo - 401 null application/json; charset=utf-8 21.9652ms
+2026-12-25 22:10:24.320 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5005/api/duocsi/kho/lo - null null
+2026-12-25 22:10:24.327 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.ThuocController.GetDrugLots (PhongKham.DuocSi)'
+2026-12-25 22:10:24.337 +07:00 [INF] Route matched with {action = "GetDrugLots", controller = "Thuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicDrugLotModel]] GetDrugLots() on controller PhongKham.API.Controllers.ThuocController (PhongKham.DuocSi).
+2026-12-25 22:11:01.267 +07:00 [INF] Executed action PhongKham.API.Controllers.ThuocController.GetDrugLots (PhongKham.DuocSi) in 36929.6743ms
+2026-12-25 22:11:01.271 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.ThuocController.GetDrugLots (PhongKham.DuocSi)'
+2026-12-25 22:11:01.375 +07:00 [ERR] An unhandled exception has occurred while executing the request.
+System.InvalidOperationException: System.Data.SqlClient.SqlException (0x80131904): Could not find stored procedure 'sp_KhoLo_DanhSach'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at System.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at System.Data.SqlClient.SqlCommand.ExecuteDbDataReader(CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.FillInternal(DataSet dataset, DataTable[] datatables, Int32 startRecord, Int32 maxRecords, String srcTable, IDbCommand command, CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.Fill(DataTable[] dataTables, Int32 startRecord, Int32 maxRecords, IDbCommand command, CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.Fill(DataTable dataTable)
+   at PhongKham.DAL.Helper.DatabaseHelper.ExecuteSProcedureReturnDataTable(String& msgError, String sprocedureName, Object[] paramObjects) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\Helper\HoTroCoSoDuLieu.cs:line 679
+ClientConnectionId:5c5fb06e-4b6e-471b-b948-ec594677a820
+Error Number:2812,State:62,Class:16
+   at PhongKham.DAL.ClinicRepository.Execute(String procedure, Object[] parameters) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 476
+   at PhongKham.DAL.ClinicRepository.GetDrugLots() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 119
+   at PhongKham.BLL.ClinicBusiness.GetDrugLots() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\BLL\ClinicBusiness.cs:line 117
+   at PhongKham.API.Controllers.ThuocController.GetDrugLots() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Controllers\ThuocController.cs:line 38
+   at lambda_method8(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ApiKeyMiddleware.InvokeAsync(HttpContext context, IConfiguration configuration, ILogger`1 logger) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ApiKeyMiddleware.cs:line 71
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ProviderMiddleware.InvokeAsync(HttpContext context) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ProviderMiddleware.cs:line 14
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at PhongKham.API.ClinicApiBootstrap.<>c.<<UseClinicApiPipeline>b__1_0>d.MoveNext() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\ClinicApiBootstrap.cs:line 154
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-12-25 22:11:01.379 +07:00 [ERR] Unhandled API exception for /api/duocsi/kho/lo
+System.InvalidOperationException: System.Data.SqlClient.SqlException (0x80131904): Could not find stored procedure 'sp_KhoLo_DanhSach'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at System.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior)
+   at System.Data.SqlClient.SqlCommand.ExecuteDbDataReader(CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.FillInternal(DataSet dataset, DataTable[] datatables, Int32 startRecord, Int32 maxRecords, String srcTable, IDbCommand command, CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.Fill(DataTable[] dataTables, Int32 startRecord, Int32 maxRecords, IDbCommand command, CommandBehavior behavior)
+   at System.Data.Common.DbDataAdapter.Fill(DataTable dataTable)
+   at PhongKham.DAL.Helper.DatabaseHelper.ExecuteSProcedureReturnDataTable(String& msgError, String sprocedureName, Object[] paramObjects) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\Helper\HoTroCoSoDuLieu.cs:line 679
+ClientConnectionId:5c5fb06e-4b6e-471b-b948-ec594677a820
+Error Number:2812,State:62,Class:16
+   at PhongKham.DAL.ClinicRepository.Execute(String procedure, Object[] parameters) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 476
+   at PhongKham.DAL.ClinicRepository.GetDrugLots() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\DAL\ClinicRepository.cs:line 119
+   at PhongKham.BLL.ClinicBusiness.GetDrugLots() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\BLL\ClinicBusiness.cs:line 117
+   at PhongKham.API.Controllers.ThuocController.GetDrugLots() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Controllers\ThuocController.cs:line 38
+   at lambda_method8(Closure, Object, Object[])
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.SyncObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeActionMethodAsync()
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeNextActionFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State& next, Scope& scope, Object& state, Boolean& isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.InvokeInnerFilterAsync()
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeFilterPipelineAsync>g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.<InvokeAsync>g__Logged|17_1(ResourceInvoker invoker)
+   at Microsoft.AspNetCore.Routing.EndpointMiddleware.<Invoke>g__AwaitRequestTask|7_0(Endpoint endpoint, Task requestTask, ILogger logger)
+   at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ApiKeyMiddleware.InvokeAsync(HttpContext context, IConfiguration configuration, ILogger`1 logger) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ApiKeyMiddleware.cs:line 71
+   at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)
+   at PhongKham.API.Middleware.ProviderMiddleware.InvokeAsync(HttpContext context) in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\Middleware\ProviderMiddleware.cs:line 14
+   at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)
+   at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)
+   at PhongKham.API.ClinicApiBootstrap.<>c.<<UseClinicApiPipeline>b__1_0>d.MoveNext() in D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-DuocSi\PhongKham-DuocSi\Code\ClinicApiBootstrap.cs:line 154
+--- End of stack trace from previous location ---
+   at Microsoft.AspNetCore.ResponseCompression.ResponseCompressionMiddleware.InvokeCore(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)
+   at Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddlewareImpl.<Invoke>g__Awaited|10_0(ExceptionHandlerMiddlewareImpl middleware, HttpContext context, Task task)
+2026-12-25 22:11:01.384 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5005/api/duocsi/kho/lo - 500 null application/json; charset=utf-8 37063.6101ms
+2026-12-25 22:11:16.738 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44305/api/thuoc/count - null null
+2026-12-25 22:11:16.739 +07:00 [WRN] API request rejected: GET /api/thuoc/count; CredentialType=None; StatusCode=401
+2026-12-25 22:11:16.741 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44305/api/thuoc/count - 401 null application/json; charset=utf-8 3.2461ms
+2026-12-25 22:11:40.850 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5005/api/thuoc/count - null null
+2026-12-25 22:11:40.856 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.ThuocController.GetDrugCount (PhongKham.DuocSi)'
+2026-12-25 22:11:40.861 +07:00 [INF] Route matched with {action = "GetDrugCount", controller = "Thuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Int64] GetDrugCount() on controller PhongKham.API.Controllers.ThuocController (PhongKham.DuocSi).
+2026-12-25 22:11:40.892 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Int64'.
+2026-12-25 22:11:40.898 +07:00 [INF] Executed action PhongKham.API.Controllers.ThuocController.GetDrugCount (PhongKham.DuocSi) in 37.5363ms
+2026-12-25 22:11:40.898 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.ThuocController.GetDrugCount (PhongKham.DuocSi)'
+2026-12-25 22:11:40.899 +07:00 [INF] API request GET /api/thuoc/count completed with 200 in 45.776 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 22:11:40.899 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5005/api/thuoc/count - 200 null application/json; charset=utf-8 49.3468ms
+2026-12-25 22:13:41.043 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5005/api/thuoc/getall - null null
+2026-12-25 22:13:41.043 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.ThuocController.GetDrugs (PhongKham.DuocSi)'
+2026-12-25 22:13:41.045 +07:00 [INF] Route matched with {action = "GetDrugs", controller = "Thuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicDrugModel]] GetDrugs() on controller PhongKham.API.Controllers.ThuocController (PhongKham.DuocSi).
+2026-12-25 22:13:41.101 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicDrugModel, PhongKham.DuocSi, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-25 22:13:41.106 +07:00 [INF] Executed action PhongKham.API.Controllers.ThuocController.GetDrugs (PhongKham.DuocSi) in 60.7745ms
+2026-12-25 22:13:41.106 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.ThuocController.GetDrugs (PhongKham.DuocSi)'
+2026-12-25 22:13:41.106 +07:00 [INF] API request GET /api/thuoc/getall completed with 200 in 62.768 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 22:13:41.107 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5005/api/thuoc/getall - 200 null application/json; charset=utf-8 64.3124ms
+2026-12-25 22:13:55.211 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5005/api/thuoc/TH000113 - null null
+2026-12-25 22:13:55.212 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.ThuocController.GetDrug (PhongKham.DuocSi)'
+2026-12-25 22:13:55.223 +07:00 [INF] Route matched with {action = "GetDrug", controller = "Thuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[PhongKham.Model.ClinicDrugModel] GetDrug(System.String) on controller PhongKham.API.Controllers.ThuocController (PhongKham.DuocSi).
+2026-12-25 22:13:55.244 +07:00 [INF] Executing OkObjectResult, writing value of type 'PhongKham.Model.ClinicDrugModel'.
+2026-12-25 22:13:55.245 +07:00 [INF] Executed action PhongKham.API.Controllers.ThuocController.GetDrug (PhongKham.DuocSi) in 22.01ms
+2026-12-25 22:13:55.245 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.ThuocController.GetDrug (PhongKham.DuocSi)'
+2026-12-25 22:13:55.245 +07:00 [INF] API request GET /api/thuoc/TH000113 completed with 200 in 32.666 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 22:13:55.245 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5005/api/thuoc/TH000113 - 200 null application/json; charset=utf-8 34.4579ms
+2026-12-25 22:14:24.524 +07:00 [INF] Request starting HTTP/1.1 PUT http://localhost:5005/api/thuoc/count - application/json 236
+2026-12-25 22:14:24.525 +07:00 [INF] Executing endpoint '405 HTTP Method Not Supported'
+2026-12-25 22:14:24.525 +07:00 [INF] Executed endpoint '405 HTTP Method Not Supported'
+2026-12-25 22:14:24.527 +07:00 [INF] Request finished HTTP/1.1 PUT http://localhost:5005/api/thuoc/count - 405 null application/problem+json 2.7055ms
+2026-12-25 22:14:37.061 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/thuoc/count - application/json 236
+2026-12-25 22:14:37.062 +07:00 [INF] Executing endpoint '405 HTTP Method Not Supported'
+2026-12-25 22:14:37.062 +07:00 [INF] Executed endpoint '405 HTTP Method Not Supported'
+2026-12-25 22:14:37.063 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/thuoc/count - 405 null application/problem+json 1.7422ms
+2026-12-25 22:15:15.241 +07:00 [INF] Request starting HTTP/2 POST https://localhost:44305/api/duocsi/kho/giaodich - application/json 193
+2026-12-25 22:15:15.244 +07:00 [INF] CORS policy execution failed.
+2026-12-25 22:15:15.245 +07:00 [INF] Request origin https://localhost:44305 does not have permission to access the resource.
+2026-12-25 22:15:15.246 +07:00 [WRN] API request rejected: POST /api/duocsi/kho/giaodich; CredentialType=None; StatusCode=401
+2026-12-25 22:15:15.248 +07:00 [INF] Request finished HTTP/2 POST https://localhost:44305/api/duocsi/kho/giaodich - 401 null application/json; charset=utf-8 8.5725ms
+2026-12-25 22:15:25.702 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/duocsi/kho/giaodich - application/json 236
+2026-12-25 22:15:25.703 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.ThuocController.MoveStock (PhongKham.DuocSi)'
+2026-12-25 22:15:25.707 +07:00 [INF] Route matched with {action = "MoveStock", controller = "Thuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult MoveStock(PhongKham.Model.CreateClinicStockMovementRequest) on controller PhongKham.API.Controllers.ThuocController (PhongKham.DuocSi).
+2026-12-25 22:15:25.737 +07:00 [INF] Authorization failed for the request at filter 'PhongKham.API.PermissionAuthorizationFilter'.
+2026-12-25 22:15:25.740 +07:00 [INF] Executing ForbidResult with authentication schemes ([]).
+2026-12-25 22:15:25.743 +07:00 [INF] AuthenticationScheme: Bearer was forbidden.
+2026-12-25 22:15:25.743 +07:00 [INF] Executed action PhongKham.API.Controllers.ThuocController.MoveStock (PhongKham.DuocSi) in 36.1226ms
+2026-12-25 22:15:25.743 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.ThuocController.MoveStock (PhongKham.DuocSi)'
+2026-12-25 22:15:25.743 +07:00 [INF] API request POST /api/duocsi/kho/giaodich completed with 403 in 40.428 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 22:15:25.751 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/duocsi/kho/giaodich - 403 null application/problem+json; charset=utf-8 49.5981ms
+2026-12-25 22:15:51.409 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/duocsi/kho/giaodich - application/json 236
+2026-12-25 22:15:51.410 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.ThuocController.MoveStock (PhongKham.DuocSi)'
+2026-12-25 22:15:51.411 +07:00 [INF] Route matched with {action = "MoveStock", controller = "Thuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult MoveStock(PhongKham.Model.CreateClinicStockMovementRequest) on controller PhongKham.API.Controllers.ThuocController (PhongKham.DuocSi).
+2026-12-25 22:15:51.412 +07:00 [INF] Authorization failed for the request at filter 'PhongKham.API.PermissionAuthorizationFilter'.
+2026-12-25 22:15:51.413 +07:00 [INF] Executing ForbidResult with authentication schemes ([]).
+2026-12-25 22:15:51.413 +07:00 [INF] AuthenticationScheme: Bearer was forbidden.
+2026-12-25 22:15:51.413 +07:00 [INF] Executed action PhongKham.API.Controllers.ThuocController.MoveStock (PhongKham.DuocSi) in 1.9816ms
+2026-12-25 22:15:51.413 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.ThuocController.MoveStock (PhongKham.DuocSi)'
+2026-12-25 22:15:51.413 +07:00 [INF] API request POST /api/duocsi/kho/giaodich completed with 403 in 2.796 ms; CredentialType=BearerToken; Subject=TK000005
+2026-12-25 22:15:51.414 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/duocsi/kho/giaodich - 403 null application/problem+json; charset=utf-8 5.4612ms
+2026-12-25 22:16:32.557 +07:00 [INF] Request starting HTTP/1.1 POST http://localhost:5005/api/duocsi/kho/giaodich - application/json 236
+2026-12-25 22:16:32.558 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.ThuocController.MoveStock (PhongKham.DuocSi)'
+2026-12-25 22:16:32.558 +07:00 [INF] Route matched with {action = "MoveStock", controller = "Thuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult MoveStock(PhongKham.Model.CreateClinicStockMovementRequest) on controller PhongKham.API.Controllers.ThuocController (PhongKham.DuocSi).
+2026-12-25 22:16:32.669 +07:00 [INF] Executing OkObjectResult, writing value of type '<>f__AnonymousType0`2[[System.Boolean, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.
+2026-12-25 22:16:32.673 +07:00 [INF] Executed action PhongKham.API.Controllers.ThuocController.MoveStock (PhongKham.DuocSi) in 114.6502ms
+2026-12-25 22:16:32.673 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.ThuocController.MoveStock (PhongKham.DuocSi)'
+2026-12-25 22:16:32.673 +07:00 [INF] API request POST /api/duocsi/kho/giaodich completed with 200 in 115.176 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-25 22:16:32.673 +07:00 [INF] Request finished HTTP/1.1 POST http://localhost:5005/api/duocsi/kho/giaodich - 200 null application/json; charset=utf-8 116.4558ms

@@ -41,6 +41,46 @@ public sealed class QuanTriController(IClinicBusiness clinic) : ControllerNenPho
     public ActionResult DeleteStaff(string accountId)
         => DeletedResponse(() => Clinic.DeleteStaff(accountId), "Đã xóa nhân viên.");
 
+    [HttpDelete("quantri/benhnhan/{id}")]
+    [PermissionAuthorize("Bệnh nhân", PermissionAction.Delete)]
+    public ActionResult DeletePatient(string id)
+    {
+        try { return DeletedResponse(() => Clinic.DeletePatient(id), "Đã xóa hồ sơ bệnh nhân."); }
+        catch (Exception) { return StatusCode(500, new { success = false, message = "Không thể xóa hồ sơ bệnh nhân." }); }
+    }
+
+    [HttpDelete("quantri/lichhen/{id}")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Delete)]
+    public ActionResult DeleteAppointment(string id)
+    {
+        try { return DeletedResponse(() => Clinic.DeleteAppointment(id), "Đã xóa lịch hẹn."); }
+        catch (Exception) { return StatusCode(500, new { success = false, message = "Không thể xóa lịch hẹn." }); }
+    }
+
+    [HttpDelete("duocsi/thuoc/{id}")]
+    [PermissionAuthorize("Kho thuốc", PermissionAction.Delete)]
+    public ActionResult DeleteDrug(string id)
+    {
+        try { return DeletedResponse(() => Clinic.DeleteDrug(id), "Đã xóa thuốc khỏi danh mục."); }
+        catch (Exception) { return StatusCode(500, new { success = false, message = "Không thể xóa thuốc." }); }
+    }
+
+    [HttpDelete("donthuoc/{id}")]
+    [PermissionAuthorize("Đơn thuốc", PermissionAction.Delete)]
+    public ActionResult DeletePrescription(string id)
+    {
+        try { return DeletedResponse(() => Clinic.DeletePrescription(id), "Đã xóa đơn thuốc."); }
+        catch (Exception) { return StatusCode(500, new { success = false, message = "Không thể xóa đơn thuốc." }); }
+    }
+
+    [HttpDelete("lankham/{id}")]
+    [PermissionAuthorize("Khám bệnh", PermissionAction.Delete)]
+    public ActionResult DeleteEncounter(string id)
+    {
+        try { return DeletedResponse(() => Clinic.DeleteEncounter(id), "Đã xóa lượt khám."); }
+        catch (Exception) { return StatusCode(500, new { success = false, message = "Không thể xóa lượt khám." }); }
+    }
+
     // Lấy quyền chức năng của một tài khoản.
     [HttpGet("quyen/{accountId}")]
     [PermissionAuthorize("Tài khoản & phân quyền")]

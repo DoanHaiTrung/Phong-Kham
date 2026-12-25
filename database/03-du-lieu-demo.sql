@@ -216,6 +216,31 @@ FROM Numbers n
 WHERE NOT EXISTS(SELECT 1 FROM dbo.BenhNhan b WHERE b.SoDienThoai=CONCAT('0999',RIGHT(CONCAT('000000',n.So),6)));
 GO
 
+/* Repair existing demo patient names after older runs used the wrong console code page. */
+;WITH Numbers AS
+(
+    SELECT TOP(2000) ROW_NUMBER() OVER(ORDER BY a.object_id,b.object_id) AS So
+    FROM sys.all_objects a CROSS JOIN sys.all_objects b
+), DemoNames AS
+(
+    SELECT CONCAT(
+        CASE (So-1)%20 WHEN 0 THEN N'Nguyễn' WHEN 1 THEN N'Trần' WHEN 2 THEN N'Lê' WHEN 3 THEN N'Phạm' WHEN 4 THEN N'Hoàng' WHEN 5 THEN N'Vũ' WHEN 6 THEN N'Võ' WHEN 7 THEN N'Đặng' WHEN 8 THEN N'Bùi' WHEN 9 THEN N'Đỗ' WHEN 10 THEN N'Hồ' WHEN 11 THEN N'Ngô' WHEN 12 THEN N'Dương' WHEN 13 THEN N'Lý' WHEN 14 THEN N'Mai' WHEN 15 THEN N'Đinh' WHEN 16 THEN N'Cao' WHEN 17 THEN N'Tạ' WHEN 18 THEN N'Phan' ELSE N'Huỳnh' END,
+        N' ',
+        CASE WHEN So%2=0 THEN CASE (So-1)%12 WHEN 0 THEN N'Thị' WHEN 1 THEN N'Ngọc' WHEN 2 THEN N'Thu' WHEN 3 THEN N'Thanh' WHEN 4 THEN N'Kim' WHEN 5 THEN N'Mỹ' WHEN 6 THEN N'Hồng' WHEN 7 THEN N'Bích' WHEN 8 THEN N'Hoài' WHEN 9 THEN N'Phương' WHEN 10 THEN N'Như' ELSE N'Khánh' END ELSE CASE (So-1)%12 WHEN 0 THEN N'Văn' WHEN 1 THEN N'Minh' WHEN 2 THEN N'Hoàng' WHEN 3 THEN N'Đức' WHEN 4 THEN N'Quang' WHEN 5 THEN N'Quốc' WHEN 6 THEN N'Hữu' WHEN 7 THEN N'Thành' WHEN 8 THEN N'Gia' WHEN 9 THEN N'Bảo' WHEN 10 THEN N'Tuấn' ELSE N'Anh' END END,
+        N' ',
+        CASE WHEN So%2=0 THEN CASE (So-1)%12 WHEN 0 THEN N'An' WHEN 1 THEN N'Bình' WHEN 2 THEN N'Chi' WHEN 3 THEN N'Hà' WHEN 4 THEN N'Hương' WHEN 5 THEN N'Linh' WHEN 6 THEN N'Mai' WHEN 7 THEN N'Ngân' WHEN 8 THEN N'Nhi' WHEN 9 THEN N'Trang' WHEN 10 THEN N'Thảo' ELSE N'Vy' END ELSE CASE (So-1)%12 WHEN 0 THEN N'An' WHEN 1 THEN N'Bình' WHEN 2 THEN N'Khánh' WHEN 3 THEN N'Duy' WHEN 4 THEN N'Huy' WHEN 5 THEN N'Khang' WHEN 6 THEN N'Long' WHEN 7 THEN N'Nam' WHEN 8 THEN N'Phúc' WHEN 9 THEN N'Quân' WHEN 10 THEN N'Khải' ELSE N'Hải' END END) AS HoTen,
+        CONCAT('0999',RIGHT(CONCAT('000000',So),6)) AS SoDienThoai
+    FROM Numbers
+)
+UPDATE b SET HoTen=d.HoTen
+FROM dbo.BenhNhan b JOIN DemoNames d ON d.SoDienThoai=b.SoDienThoai
+WHERE b.SoDienThoai LIKE '0999%';
+
+UPDATE t SET HoTen=b.HoTen
+FROM dbo.TaiKhoan t JOIN dbo.BenhNhan b ON b.MaTaiKhoan=t.MaTaiKhoan
+WHERE b.SoDienThoai LIKE '0999%';
+GO
+
 /* Seeded demo accounts use the demo credential; rerunning the seed updates their password hash. */
 DECLARE @DemoHash VARCHAR(255)='pbkdf2-sha256$210000$kRwJQ8okWMfzox5CbQp2kg==$I1AuYMJuIebXnPEuniYFJJd80zhI14TsXPCPccxjU/Y=';
 DECLARE @TaiKhoanDemo TABLE(MaTaiKhoan NVARCHAR(20),TenDangNhap VARCHAR(50),HoTen NVARCHAR(150),Email VARCHAR(150),SoDienThoai VARCHAR(20),TenVaiTro NVARCHAR(50));
@@ -229,7 +254,7 @@ INSERT @TaiKhoanDemo VALUES
 (N'TK000007','mai.vu',N'Vũ Ngọc Mai','mai.vu@phongkham.local','0900000007',N'Bệnh nhân'),
 (N'TK000008','anh.hoang',N'Hoàng Đức Anh','anh.hoang@phongkham.local','0900000008',N'Bệnh nhân'),
 (N'TK000009','linh.bui',N'Bùi Khánh Linh','linh.bui@phongkham.local','0900000009',N'Bệnh nhân'),
-(N'TK000010','vy.vo',N'Võ Thanh Vy','vy.vo@phongkham.local',NULL,N'Lễ tân'),
+(N'TK000010','vy.vo',N'Võ Thanh Vy','vy.vo@phongkham.local','0900000099',N'Lễ tân'),
 (N'TK000011','thu.dang',N'Đặng Hoài Thu','thu.dang@phongkham.local','0900000011',N'Lễ tân'),
 (N'TK000012','ha.le',N'Lê Thu Hà','ha.le@phongkham.local','0900000012',N'Bác sĩ'),
 (N'TK000013','bao.vo',N'Võ Quốc Bảo','bao.vo@phongkham.local','0900000013',N'Bác sĩ'),
@@ -267,10 +292,10 @@ FROM dbo.TaiKhoan t
 JOIN @TaiKhoanDemo d ON d.MaTaiKhoan=t.MaTaiKhoan
     AND d.TenDangNhap=t.TenDangNhap AND d.Email=t.Email;
 
-UPDATE t SET HoTen=d.HoTen
+UPDATE t SET HoTen=d.HoTen, SoDienThoai=d.SoDienThoai
 FROM dbo.TaiKhoan t
 JOIN @TaiKhoanDemo d ON d.MaTaiKhoan=t.MaTaiKhoan
-WHERE t.HoTen<>d.HoTen;
+WHERE t.HoTen<>d.HoTen OR ISNULL(t.SoDienThoai,'')<>ISNULL(d.SoDienThoai,'');
 
 /* Keep a few staff accounts disabled so role/status filters have both values. */
 UPDATE t SET DangHoatDong=0

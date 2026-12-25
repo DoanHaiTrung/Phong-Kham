@@ -1,0 +1,44 @@
+2026-12-25 19:17:40.267 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-25 19:17:40.654 +07:00 [INF] Now listening on: https://localhost:5104
+2026-12-25 19:17:40.655 +07:00 [INF] Now listening on: http://localhost:5004
+2026-12-25 19:17:40.658 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-25 19:17:40.659 +07:00 [INF] Hosting environment: Development
+2026-12-25 19:17:40.660 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-BacSi\PhongKham-BacSi
+2026-12-25 19:18:07.899 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5004/swagger/index.html - null null
+2026-12-25 19:18:07.992 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5004/swagger/index.html - 200 null text/html;charset=utf-8 94.4697ms
+2026-12-25 19:18:50.235 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5004/api/donthuoc/count - null null
+2026-12-25 19:18:50.257 +07:00 [INF] CORS policy execution successful.
+2026-12-25 19:18:52.997 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.DonThuocController.GetPrescriptionCount (PhongKham.BacSi)'
+2026-12-25 19:18:53.011 +07:00 [INF] Route matched with {action = "GetPrescriptionCount", controller = "DonThuoc"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Int64] GetPrescriptionCount() on controller PhongKham.API.Controllers.DonThuocController (PhongKham.BacSi).
+2026-12-25 19:18:53.457 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Int64'.
+2026-12-25 19:18:53.475 +07:00 [INF] Executed action PhongKham.API.Controllers.DonThuocController.GetPrescriptionCount (PhongKham.BacSi) in 459.2612ms
+2026-12-25 19:18:53.476 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.DonThuocController.GetPrescriptionCount (PhongKham.BacSi)'
+2026-12-25 19:18:53.476 +07:00 [INF] API request GET /api/donthuoc/count completed with 200 in 483.518 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-25 19:18:53.478 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5004/api/donthuoc/count - 200 null application/json; charset=utf-8 3242.8185ms
+2026-12-25 19:19:01.619 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5004/api/bacsi/donthuoc/getall - null null
+2026-12-25 19:19:01.622 +07:00 [INF] CORS policy execution successful.
+2026-12-25 19:19:01.625 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.BacSiController.GetPrescriptions (PhongKham.BacSi)'
+2026-12-25 19:19:01.628 +07:00 [INF] Route matched with {action = "GetPrescriptions", controller = "BacSi"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicPrescriptionModel]] GetPrescriptions() on controller PhongKham.API.Controllers.BacSiController (PhongKham.BacSi).
+2026-12-25 19:19:01.908 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicPrescriptionModel, PhongKham.BacSi, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-25 19:19:01.932 +07:00 [INF] Executed action PhongKham.API.Controllers.BacSiController.GetPrescriptions (PhongKham.BacSi) in 303.6236ms
+2026-12-25 19:19:01.933 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.BacSiController.GetPrescriptions (PhongKham.BacSi)'
+2026-12-25 19:19:01.933 +07:00 [INF] API request GET /api/bacsi/donthuoc/getall completed with 200 in 308.508 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-25 19:19:01.933 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5004/api/bacsi/donthuoc/getall - 200 null application/json; charset=utf-8 314.4245ms
+2026-12-25 19:19:03.141 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5004/api/bacsi/lankham/getall - null null
+2026-12-25 19:19:03.143 +07:00 [INF] CORS policy execution successful.
+2026-12-25 19:19:03.147 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.BacSiController.GetEncounters (PhongKham.BacSi)'
+2026-12-25 19:19:03.150 +07:00 [INF] Route matched with {action = "GetEncounters", controller = "BacSi"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicEncounterModel]] GetEncounters() on controller PhongKham.API.Controllers.BacSiController (PhongKham.BacSi).
+2026-12-25 19:19:03.291 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicEncounterModel, PhongKham.BacSi, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-25 19:19:03.312 +07:00 [INF] Executed action PhongKham.API.Controllers.BacSiController.GetEncounters (PhongKham.BacSi) in 160.9397ms
+2026-12-25 19:19:03.313 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.BacSiController.GetEncounters (PhongKham.BacSi)'
+2026-12-25 19:19:03.313 +07:00 [INF] API request GET /api/bacsi/lankham/getall completed with 200 in 166.909 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-25 19:19:03.313 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5004/api/bacsi/lankham/getall - 200 null application/json; charset=utf-8 171.8028ms
+2026-12-25 19:19:03.528 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5004/api/bacsi/lichhen/getall - null null
+2026-12-25 19:19:03.528 +07:00 [INF] CORS policy execution successful.
+2026-12-25 19:19:03.529 +07:00 [INF] Executing endpoint 'PhongKham.API.Controllers.BacSiController.GetAppointments (PhongKham.BacSi)'
+2026-12-25 19:19:03.531 +07:00 [INF] Route matched with {action = "GetAppointments", controller = "BacSi"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.ActionResult`1[System.Collections.Generic.IReadOnlyList`1[PhongKham.Model.ClinicAppointmentModel]] GetAppointments() on controller PhongKham.API.Controllers.BacSiController (PhongKham.BacSi).
+2026-12-25 19:19:03.684 +07:00 [INF] Executing OkObjectResult, writing value of type 'System.Collections.Generic.List`1[[PhongKham.Model.ClinicAppointmentModel, PhongKham.BacSi, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-12-25 19:19:03.687 +07:00 [INF] Executed action PhongKham.API.Controllers.BacSiController.GetAppointments (PhongKham.BacSi) in 155.8043ms
+2026-12-25 19:19:03.688 +07:00 [INF] Executed endpoint 'PhongKham.API.Controllers.BacSiController.GetAppointments (PhongKham.BacSi)'
+2026-12-25 19:19:03.688 +07:00 [INF] API request GET /api/bacsi/lichhen/getall completed with 200 in 159.374 ms; CredentialType=BearerToken; Subject=TK000001
+2026-12-25 19:19:03.689 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5004/api/bacsi/lichhen/getall - 200 null application/json; charset=utf-8 161.3799ms

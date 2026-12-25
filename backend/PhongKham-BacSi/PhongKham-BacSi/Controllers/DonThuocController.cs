@@ -95,20 +95,6 @@ public sealed class DonThuocController(IClinicBusiness clinic) : ControllerNenPh
     }
 
     /// <summary>Bác sĩ xóa mềm đơn thuốc chưa thanh toán.</summary>
-    [HttpDelete("donthuoc/{id}")]
-    [Authorize(Roles = "Bác sĩ,Admin")]
-    [PermissionAuthorize("Đơn thuốc", PermissionAction.Delete)]
-    public ActionResult DeletePrescription(string id)
-    {
-        var current = Clinic.GetPrescription(id);
-        if (current is null) return NotFound();
-        if (User.IsInRole("Bác sĩ") && !IsCurrentDoctor(current.Doctor))
-            return Forbid();
-        if (current.Status is "Đã cấp phát" or "Đã thanh toán")
-            return Conflict("Đơn thuốc đã được xử lý, không thể xóa.");
-        return DeletedResponse(() => Clinic.DeletePrescription(id), "Đã xóa đơn thuốc.");
-    }
-
     [HttpPost("donthuoc/{id}/xacnhan")]
     [Authorize(Roles = "Bác sĩ,Admin")]
     [PermissionAuthorize("Đơn thuốc", PermissionAction.Edit)]

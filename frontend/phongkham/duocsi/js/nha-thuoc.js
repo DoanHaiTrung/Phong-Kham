@@ -291,7 +291,7 @@ function setupDialogs() {
         stockMessage.textContent = "Đang lưu giao dịch kho…";
         stockMessage.classList.remove("error");
         try {
-            await pharmacyApi.move({ drugId: drugSelect.value, type: activeMovementType, quantity: Number(stockForm.elements.quantity.value), reason, lotNumber: stockForm.elements.lotNumber.value.trim(), expiryDate: stockForm.elements.expiryDate.value || null });
+            await pharmacyApi.move({ drugId: drugSelect.value, type: activeMovementType, quantity: Number(stockForm.elements.quantity.value), reason, batchNumber: stockForm.elements.lotNumber.value.trim(), expiryDate: stockForm.elements.expiryDate.value || null, purchaseUnitPrice: 0 });
             stockDialog.close();
             stockForm.reset();
             await loadDrugs();
