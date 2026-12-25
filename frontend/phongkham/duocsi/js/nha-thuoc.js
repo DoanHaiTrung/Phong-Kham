@@ -356,9 +356,9 @@ function openStockMovement(type) {
     form.elements.reasonType.selectedIndex = 0;
     form.elements.quantity.value = "1";
     form.elements.quantity.min = isAdjustment ? "-1000000" : "1";
-    form.elements.lotNumber.required = isIn || isAdjustment;
+    form.elements.lotNumber.required = isAdjustment;
     form.elements.expiryDate.required = isIn || isAdjustment;
-    form.querySelector(".lot-field").hidden = !isIn && !isAdjustment;
+    form.querySelector(".lot-field").hidden = !isAdjustment;
     form.querySelector(".expiry-field").hidden = !isIn && !isAdjustment;
     document.querySelector(".stock-form-message").textContent = "";
     dialog.showModal();

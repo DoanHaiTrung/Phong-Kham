@@ -181,6 +181,10 @@ INSERT dbo.Thuoc(TenThuoc,HoatChat,HamLuong,DonViTinh,SoLuongTon,HanSuDung,DonGi
 SELECT d.TenThuoc,d.HoatChat,d.HamLuong,d.DonViTinh,d.SoLuongTon,d.HanSuDung,d.DonGia
 FROM @DemoThuoc d
 WHERE NOT EXISTS(SELECT 1 FROM dbo.Thuoc t WHERE t.TenThuoc=d.TenThuoc AND ISNULL(t.HamLuong,N'')=ISNULL(d.HamLuong,N'') AND t.DonViTinh=d.DonViTinh);
+INSERT dbo.KhoThuoc(MaThuoc,SoLuongTon,HanSuDung,DonGiaNhap)
+SELECT t.MaThuoc,t.SoLuongTon,t.HanSuDung,t.DonGia
+FROM dbo.Thuoc t
+WHERE NOT EXISTS(SELECT 1 FROM dbo.KhoThuoc k WHERE k.MaThuoc=t.MaThuoc);
 
 ;WITH DemoDrugRows AS
 (

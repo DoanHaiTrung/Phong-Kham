@@ -114,7 +114,7 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
                 || request.Type is not ("NHAP" or "XUAT" or "DIEU_CHINH")
                 || (request.Type != "DIEU_CHINH" && request.Quantity < 0))
                 return BadRequest(new { success = false, message = "Loại giao dịch, thuốc hoặc số lượng không hợp lệ." });
-            if (request.Type is "NHAP" or "DIEU_CHINH")
+            if (request.Type == "DIEU_CHINH")
             {
                 if (string.IsNullOrWhiteSpace(request.BatchNumber) || !request.ExpiryDate.HasValue)
                     return BadRequest(new { success = false, message = "Nhập kho và điều chỉnh tồn cần số lô cùng hạn sử dụng." });

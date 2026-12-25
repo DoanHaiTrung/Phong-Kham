@@ -87,7 +87,7 @@
             <p class="muted" ng-if="!vm.loading && !vm.error && !vm.alerts.length">Kh&#244;ng c&#243; c&#7843;nh b&#225;o kho.</p>
             <div class="table-wrap" ng-if="vm.alerts.length"><table><thead><tr><th>Lo&#7841;i c&#7843;nh b&#225;o</th><th>Thu&#7889;c</th><th>T&#7891;n</th><th>S&#7889; l&#244;</th><th>H&#7841;n d&#249;ng</th></tr></thead>
                 <tbody><tr ng-repeat="alert in vm.alerts track by $index"><td>{{alert.alertType === 'TON_THAP' ? 'Tồn thấp' : 'Sắp hết hạn'}}</td><td>{{alert.drugName}}</td><td>{{alert.stock}}</td><td>{{alert.lotNumber || '—'}}</td><td>{{alert.expiryDate ? (alert.expiryDate | date:'dd/MM/yyyy') : '—'}}</td></tr></tbody></table></div>
-            <details ng-if="vm.batches.length"><summary>Xem c&#225;c l&#244; t&#7891;n hi&#7879;n t&#7841;i ({{vm.batches.length}})</summary><div class="table-wrap"><table><thead><tr><th>Thu&#7889;c</th><th>S&#7889; l&#244;</th><th>T&#7891;n l&#244;</th><th>H&#7841;n d&#249;ng</th></tr></thead>
+            <details hidden ng-if="vm.batches.length"><summary>Xem c&#225;c l&#244; t&#7891;n hi&#7879;n t&#7841;i ({{vm.batches.length}})</summary><div class="table-wrap"><table><thead><tr><th>Thu&#7889;c</th><th>S&#7889; l&#244;</th><th>T&#7891;n l&#244;</th><th>H&#7841;n d&#249;ng</th></tr></thead>
                 <tbody><tr ng-repeat="lot in vm.batches track by lot.id"><td>{{lot.drugName}}</td><td>{{lot.lotNumber}}</td><td>{{lot.quantity}}</td><td>{{lot.expiryDate ? (lot.expiryDate | date:'dd/MM/yyyy') : '—'}}</td></tr></tbody></table></div></details>
         </section>
         <section class="panel pharmacy-panel dispense-queue-panel">
