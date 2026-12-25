@@ -1,0 +1,42 @@
+[
+  {
+    "Name": "Chay tat ca",
+    "Projects": [
+      {
+        "Path": "PhongKham-Gateway\\PhongKham-Gateway\\PhongKham-Gateway.csproj",
+        "Action": "Start",
+        "DebugTarget": "IIS Express"
+      },
+      {
+        "Path": "PhongKham-DangNhap\\PhongKham-DangNhap\\PhongKham-DangNhap.csproj",
+        "Action": "Start",
+        "DebugTarget": "IIS Express"
+      },
+      {
+        "Path": "PhongKham-Admin\\PhongKham-Admin\\PhongKham-Admin.csproj",
+        "Action": "Start",
+        "DebugTarget": "IIS Express"
+      },
+      {
+        "Path": "PhongKham-LeTan\\PhongKham-LeTan\\PhongKham-LeTan.csproj",
+        "Action": "Start",
+        "DebugTarget": "IIS Express"
+      },
+      {
+        "Path": "PhongKham-BacSi\\PhongKham-BacSi\\PhongKham-BacSi.csproj",
+        "Action": "Start",
+        "DebugTarget": "IIS Express"
+      },
+      {
+        "Path": "PhongKham-DuocSi\\PhongKham-DuocSi\\PhongKham-DuocSi.csproj",
+        "Action": "Start",
+        "DebugTarget": "IIS Express"
+      },
+      {
+        "Path": "PhongKham-BenhNhan\\PhongKham-BenhNhan\\PhongKham-BenhNhan.csproj",
+        "Action": "Start",
+        "DebugTarget": "IIS Express"
+      }
+    ]
+  }
+]

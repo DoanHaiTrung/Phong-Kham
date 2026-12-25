@@ -1,11 +1,64 @@
+var current_url = window.MEDCARE_API_BASE;
+
 (() => {
     "use strict";
 
-    angular.module("MedCareCore", []).factory("ApiClient", ["$http", "$q", function ($http, $q) {
+    const apiBase = () => String(current_url || window.MEDCARE_API_BASE || "").replace(/\/+$/, "");
+    const loginUrl = () => window.MEDCARE_FRONTEND_ROOT
+        ? new URL("index.html", window.MEDCARE_FRONTEND_ROOT).href
+        : "../../index.html";
+    const isFormData = (data) => typeof FormData !== "undefined" && data instanceof FormData;
+
+    angular.module("MedCare", []).config(["$httpProvider", function ($httpProvider) {
+        $httpProvider.interceptors.push(["$q", function ($q) {
+            return {
+                request: function (config) {
+                    const base = apiBase();
+                    if (base && String(config.url || "").startsWith(base)) {
+                        const token = localStorage.getItem("token");
+                        if (token) {
+                            config.headers = config.headers || {};
+                            config.headers.Authorization = `Bearer ${token}`;
+                        }
+                    }
+
+                    if (isFormData(config.data)) {
+                        config.headers = config.headers || {};
+                        config.headers["Content-Type"] = undefined;
+                        config.transformRequest = angular.identity;
+                    }
+                    return config;
+                },
+                responseError: function (response) {
+                    const base = apiBase();
+                    const url = String(response?.config?.url || "");
+                    const method = String(response?.config?.method || "").toUpperCase();
+                    const isLoginRequest = method === "POST" && (url === `${base}/login` || url.startsWith(`${base}/login?`));
+
+                    if (response?.status === 401 && !isLoginRequest) {
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("currentUser");
+                        window.location.replace(loginUrl());
+                    }
+
+                    if (response?.status === -1) {
+                        const message = "Không kết nối được Gateway";
+                        if (response.data && typeof response.data === "object") response.data.message = message;
+                        else response.data = { message };
+                    }
+                    return $q.reject(response);
+                }
+            };
+        }]);
+    }]);
+
+    // Compatibility bridge for pages that are being migrated in later steps.
+    // New page controllers should call $http directly with current_url.
+    angular.module("MedCareCore", ["MedCare"]).factory("ApiClient", ["$http", "$q", function ($http, $q) {
         function request(path, options = {}) {
             const method = String(options.method || "GET").toUpperCase();
-            const apiBase = String(window.MEDCARE_API_BASE || "").replace(/\/+$/, "");
-            if (!apiBase) return $q.reject(new Error("Chưa cấu hình địa chỉ Gateway/API. Hãy kiểm tra api-config.js."));
+            const base = apiBase();
+            if (!base) return $q.reject(new Error("Chưa cấu hình địa chỉ Gateway/API. Hãy kiểm tra api-config.js."));
             const value = String(path);
             const queryIndex = value.indexOf("?");
             const route = queryIndex < 0 ? value : value.slice(0, queryIndex);
@@ -15,25 +68,22 @@
                 : route;
             const token = localStorage.getItem("token");
             if (!token) {
-                const loginPage = window.MEDCARE_FRONTEND_ROOT ? new URL("index.html", window.MEDCARE_FRONTEND_ROOT).href : "../../index.html";
-                window.location.replace(loginPage);
+                window.location.replace(loginUrl());
                 return $q.reject(new Error("Vui lòng đăng nhập để tiếp tục."));
             }
 
             const apiKey = localStorage.getItem("apiKey");
-            const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+            const formData = isFormData(options.body);
             const config = {
                 method,
-                url: `${apiBase}${translated}${query}`,
+                url: `${base}${translated}${query}`,
                 headers: {
                     ...(apiKey ? { "X-API-Key": apiKey } : {}),
-                    Authorization: `Bearer ${token}`,
-                    ...(isFormData ? {} : { "Content-Type": "application/json" }),
+                    ...(formData ? {} : { "Content-Type": "application/json" }),
                     ...(options.headers || {})
                 }
             };
             if (options.body !== undefined) config.data = options.body;
-            if (isFormData) config.headers["Content-Type"] = undefined;
 
             let abortHandler;
             if (options.signal) {
@@ -65,16 +115,10 @@
                     cancelled.name = "AbortError";
                     return $q.reject(cancelled);
                 }
-                if (response.status === 401) {
-                    localStorage.removeItem("token");
-                    localStorage.removeItem("currentUser");
-                    const loginPage = window.MEDCARE_FRONTEND_ROOT ? new URL("index.html", window.MEDCARE_FRONTEND_ROOT).href : "../../index.html";
-                    window.location.replace(loginPage);
-                }
                 const body = response.data;
                 const message = body && typeof body === "object" ? body.message || body.detail || body.title : body;
                 if (Number(response.status) <= 0)
-                    return $q.reject(new Error("Không thể kết nối Gateway. Vui lòng kiểm tra Gateway/API rồi thử lại."));
+                    return $q.reject(new Error(message || "Không kết nối được Gateway"));
                 return $q.reject(new Error(message || `Yêu cầu thất bại (${response.status}).`));
             }).finally(() => {
                 if (abortHandler) options.signal.removeEventListener("abort", abortHandler);
