@@ -12,7 +12,7 @@ const value = (item, ...keys) =>
     keys.map((key) => item?.[key]).find((entry) => entry !== undefined && entry !== null) ?? "";
 
 function isEncounterComplete(status) {
-    return ["hoàn thành", "đã hoàn thành"].includes(String(status).trim().toLocaleLowerCase("vi"));
+    return ["đã khám", "hoàn thành", "đã hoàn thành"].includes(String(status).trim().toLocaleLowerCase("vi"));
 }
 
 function isEncounterCancelled(status) {
@@ -162,9 +162,15 @@ function renderConfirmedAppointments() {
             row.lastElementChild.append(action);
             return row;
         });
+    const emptyRow = document.createElement("tr");
+    const emptyCell = document.createElement("td");
+    emptyCell.className = "empty";
+    emptyCell.colSpan = 6;
+    emptyCell.textContent = "Không còn bệnh nhân chờ mở hồ sơ.";
+    emptyRow.append(emptyCell);
     fillTable(document.querySelector("#pendingAppointmentsTable"),
         ["Mã lịch", "Mã bệnh nhân", "Bác sĩ", "Thời gian", "Chuyên khoa", "Thao tác"],
-        rows.length ? rows : [Object.assign(document.createElement("tr"), { innerHTML: '<td class="empty" colspan="6">Không còn bệnh nhân chờ mở hồ sơ.</td>' })]);
+        rows.length ? rows : [emptyRow]);
 }
 
 async function openConfirmedAppointment(appointment, button) {
@@ -564,10 +570,9 @@ async function saveEncounterConfirmation(event) {
     const respiratoryRate = fields.get("respiratoryRate");
     const heightCm = fields.get("heightCm");
     const weightKg = fields.get("weightKg");
-    const prescribing = submitButton?.value === "Kê đơn";
-    const completing = submitButton?.value === "Hoàn thành";
-    if ((prescribing || completing) && !String(fields.get("diagnosis") || "").trim()) {
-        showToast("Vui lòng ghi rõ kết luận/chẩn đoán trước khi kê đơn hoặc hoàn tất lượt khám.");
+    const prescribing = fields.get("prescribeMedication") === "on";
+    if (!String(fields.get("diagnosis") || "").trim()) {
+        showToast("Vui lòng ghi rõ kết luận/chẩn đoán trước khi xác nhận đã khám.");
         form.elements.diagnosis.focus();
         return;
     }
@@ -595,7 +600,7 @@ async function saveEncounterConfirmation(event) {
                 weightKg: weightKg === "" ? null : Number(weightKg),
                 icd10Code: String(fields.get("icd10Code") || "").trim().toUpperCase(),
                 advice: fields.get("advice"),
-                status: completing ? "Hoàn thành" : "Đang khám",
+                status: "Đã khám",
                 updatePatientProfile: fields.get("updatePatientProfile") === "on",
                 history: fields.get("history"),
                 allergy: fields.get("allergy"),
@@ -627,9 +632,9 @@ async function saveEncounterConfirmation(event) {
             window.location.href = `don-thuoc.html?${query}`;
             return;
         }
-        showToast(completing
-            ? "Đã lưu kết quả khám và hoàn tất lượt khám."
-            : "Đã lưu triệu chứng và thông tin khám. Lượt khám vẫn đang được xử lý.");
+        showToast(prescribing
+            ? "Đã xác nhận khám. Tiếp tục kê đơn thuốc."
+            : "Đã xác nhận khám. Lượt khám chờ thu phí.");
         confirmingEncounter = null;
         await loadEncounters();
     } catch (error) {

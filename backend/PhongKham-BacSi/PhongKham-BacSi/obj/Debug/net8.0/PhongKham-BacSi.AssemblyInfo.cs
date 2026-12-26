@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PhongKham.BacSi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3df02066034bc74de33f6f64002eef7b83e0b74e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f2554f29e47a840721441a885e4106b140d2d9ac")]
 [assembly: System.Reflection.AssemblyProductAttribute("PhongKham.BacSi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PhongKham.BacSi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

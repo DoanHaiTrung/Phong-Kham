@@ -1,4 +1,4 @@
-SET ANSI_NULLS ON;
+﻿SET ANSI_NULLS ON;
 SET ANSI_PADDING ON;
 SET ANSI_WARNINGS ON;
 SET ARITHABORT ON;
@@ -189,11 +189,14 @@ CREATE TABLE dbo.DonThuoc
     BacSi NVARCHAR(150) NOT NULL,
     ChanDoan NVARCHAR(500) NULL,
     LoiDan NVARCHAR(MAX) NULL,
+    GhiChu NVARCHAR(MAX) NULL,
     NgayKe DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Chờ cấp phát',
     DaXoa BIT NOT NULL DEFAULT 0
 );
 GO
+IF COL_LENGTH(N'dbo.DonThuoc', N'GhiChu') IS NULL
+    ALTER TABLE dbo.DonThuoc ADD GhiChu NVARCHAR(MAX) NULL;
 IF OBJECT_ID(N'dbo.ChiTietDonThuoc', N'U') IS NULL
 CREATE TABLE dbo.ChiTietDonThuoc
 (
@@ -695,4 +698,19 @@ IF OBJECT_ID(N'dbo.ThanhToanSandboxWebhook',N'U') IS NOT NULL
 GO
 IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.ThuocLo') AND name=N'IX_ThuocLo_FEFO')
     CREATE INDEX IX_ThuocLo_FEFO ON dbo.ThuocLo(MaThuoc,HanSuDung,MaLo) INCLUDE(SoLuongTon,SoLo);
+GO
+
+/* Bảng lưu lịch sử hoàn tiền (hỗ trợ hoàn một phần và nhiều lần, không ghi đè thanh toán gốc). */
+IF OBJECT_ID(N'dbo.HoaDonHoanTien', N'U') IS NULL
+CREATE TABLE dbo.HoaDonHoanTien
+(
+    MaHoanTien BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    MaHoaDon NVARCHAR(30) NOT NULL,
+    SoTien DECIMAL(18,2) NOT NULL CHECK (SoTien > 0),
+    PhuongThuc NVARCHAR(50) NOT NULL,
+    LyDo NVARCHAR(300) NOT NULL,
+    NguoiThucHien NVARCHAR(150) NOT NULL,
+    NgayHoan DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT FK_HoaDonHoanTien_HoaDon FOREIGN KEY (MaHoaDon) REFERENCES dbo.HoaDon(MaHoaDon)
+);
 GO

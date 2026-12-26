@@ -11,7 +11,23 @@ const appointmentDateKey = (value) => {
     return Number.isNaN(date.getTime()) ? "" : `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 };
 
+function renderReceptionSummary() {
+    const today = appointmentDateKey(new Date());
+    const todaysAppointments = appointmentItems.filter((item) =>
+        appointmentDateKey(appointmentValue(item, "startAt", "StartAt")) === today);
+    const countFor = (selector, count) => {
+        const element = document.querySelector(selector);
+        if (element) element.textContent = String(count);
+    };
+    countFor("#todayAppointmentCount", todaysAppointments.length);
+    countFor("#todayWaitingCount", todaysAppointments.filter((item) =>
+        ["Chờ xác nhận", "Đã xác nhận"].includes(appointmentValue(item, "status", "Status"))).length);
+    countFor("#todayCheckedInCount", todaysAppointments.filter((item) =>
+        appointmentValue(item, "status", "Status") === "Đã tiếp nhận").length);
+}
+
 function renderAppointments() {
+    renderReceptionSummary();
     const query = document.querySelector("#appointmentSearch").value.trim().toLocaleLowerCase("vi");
     const selectedStatus = document.querySelector("#appointmentStatusFilter").value;
     const selectedDate = document.querySelector("#appointmentDateFilter").value;
@@ -36,7 +52,9 @@ function renderAppointments() {
             setActionButtonIcon(examButton, "view", "Mở hồ sơ khám từ lịch hẹn");
             actions.append(examButton);
         }
-        if (!doctorView && canConfirmAppointments && ["Chờ xác nhận", "Đã xác nhận"].includes(status)) {
+        const startAt = new Date(appointmentValue(item, "startAt", "StartAt"));
+        const isToday = appointmentDateKey(startAt) === appointmentDateKey(new Date());
+        if (!doctorView && canConfirmAppointments && isToday && ["Chờ xác nhận", "Đã xác nhận"].includes(status)) {
             const checkInButton = document.createElement("button");
             checkInButton.type = "button";
             checkInButton.className = "btn btn-success btn-sm";
@@ -44,7 +62,6 @@ function renderAppointments() {
             checkInButton.addEventListener("click", () => handleAppointmentCheckIn(item, checkInButton));
             actions.append(checkInButton);
 
-            const startAt = new Date(appointmentValue(item, "startAt", "StartAt"));
             if (!Number.isNaN(startAt.getTime()) && startAt <= new Date()) {
                 const noShowButton = document.createElement("button");
                 noShowButton.type = "button";
@@ -78,6 +95,13 @@ function renderAppointments() {
             setActionButtonIcon(editButton, "edit", "Sửa lịch hẹn");
             editButton.addEventListener("click", () => openAppointmentEditor(item));
             actions.append(editButton);
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "btn btn-danger btn-sm";
+            deleteButton.textContent = "Xóa";
+            setActionButtonIcon(deleteButton, "delete", "Xóa lịch hẹn");
+            deleteButton.addEventListener("click", () => handleAppointmentDelete(item, deleteButton));
+            actions.append(deleteButton);
         }
         const row = document.createElement("tr");
         row.append(
@@ -109,6 +133,10 @@ function getFilteredAppointments() {
 async function handleAppointmentCheckIn(item, button) {
     const id = appointmentValue(item, "id", "Id");
     if (!id) return;
+    if (appointmentDateKey(appointmentValue(item, "startAt", "StartAt")) !== appointmentDateKey(new Date())) {
+        showToast("Chỉ có thể check-in trong ngày hẹn.");
+        return;
+    }
     button.disabled = true;
     try {
         const result = await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/check-in`, { method: "POST" });
@@ -135,6 +163,23 @@ async function handleAppointmentNoShow(item, button) {
         renderAppointments();
     } catch (error) {
         showToast(error.message || "Không thể đánh dấu bệnh nhân không đến.");
+    } finally {
+        if (button.isConnected) button.disabled = false;
+    }
+}
+
+async function handleAppointmentDelete(item, button) {
+    const id = appointmentValue(item, "id", "Id");
+    if (!id || !window.confirm("Bạn có chắc muốn xóa lịch hẹn này?")) return;
+    button.disabled = true;
+    try {
+        await requestApi(`/appointments/${encodeURIComponent(id)}`, { method: "DELETE" });
+        showToast("Đã xóa lịch hẹn.");
+        appointmentItems = await requestApi(appointmentListPath);
+        fillAppointmentStatuses();
+        renderAppointments();
+    } catch (error) {
+        showToast(error.message || "Không thể xóa lịch hẹn.");
     } finally {
         if (button.isConnected) button.disabled = false;
     }
@@ -171,6 +216,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch { /* Keep the cached session if the profile endpoint is temporarily unavailable. */ }
     const currentRole = String(currentUser?.role ?? currentUser?.Role ?? "").trim();
     doctorView = currentRole === "Bác sĩ" && !mine;
+    const receptionSummary = document.querySelector("#receptionSummary");
+    if (receptionSummary) receptionSummary.hidden = mine || doctorView;
     mountPage(mine ? "Lịch hẹn của tôi" : doctorView ? "Lịch đã xác nhận" : "Quản lý lịch hẹn", "appointments");
     const permissions = currentUser?.permissions ?? currentUser?.Permissions;
     const appointmentPermission = Array.isArray(permissions)

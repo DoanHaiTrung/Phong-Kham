@@ -243,6 +243,12 @@ public sealed class ClinicBusiness : IClinicBusiness
         InvalidateDrugCache();
         return dispensed;
     }
+    public bool ReturnPrescriptionToDoctor(string id, string reason, string pharmacist)
+    {
+        var returned = _repository.ReturnPrescriptionToDoctor(id, reason, pharmacist);
+        InvalidatePrescriptionCache();
+        return returned;
+    }
     public bool AccountExists(string identity) => _repository.AccountExists(identity);
     public ClinicLoginResponse? Login(string username, string password)
     {

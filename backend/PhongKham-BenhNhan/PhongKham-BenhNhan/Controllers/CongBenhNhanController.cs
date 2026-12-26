@@ -121,9 +121,10 @@ public sealed class CongBenhNhanController(IClinicBusiness clinic, IConfiguratio
         connection.Open();
         using var transaction = connection.BeginTransaction(IsolationLevel.Serializable);
         string? ownerId;
+        string? status;
         DateTime startAt;
         using (var readCommand = new SqlCommand(@"
-            SELECT MaBenhNhan,ThoiGianHen FROM dbo.LichHen WITH (UPDLOCK,HOLDLOCK)
+            SELECT MaBenhNhan,ThoiGianHen,TrangThai FROM dbo.LichHen WITH (UPDLOCK,HOLDLOCK)
             WHERE MaLichHen=@MaLichHen AND DaXoa=0;", connection, transaction))
         {
             readCommand.Parameters.Add("@MaLichHen", SqlDbType.NVarChar, 30).Value = id;
@@ -131,8 +132,11 @@ public sealed class CongBenhNhanController(IClinicBusiness clinic, IConfiguratio
             if (!reader.Read()) return NotFound(new { success = false, message = "Không tìm thấy lịch hẹn." });
             ownerId = reader.GetString(0);
             startAt = DateTime.SpecifyKind(reader.GetDateTime(1), DateTimeKind.Utc);
+            status = reader.IsDBNull(2) ? null : reader.GetString(2);
         }
         if (!string.Equals(ownerId, patientId, StringComparison.Ordinal)) return Forbid();
+        if (status is not ("Chờ xác nhận" or "Đã xác nhận"))
+            return Conflict(new { success = false, message = "Không thể hủy lịch hẹn đã tiếp nhận hoặc đã được xử lý." });
         if (startAt <= DateTime.UtcNow)
             return Conflict(new { success = false, message = "Không thể hủy lịch đã bắt đầu." });
         using (var updateCommand = new SqlCommand(@"

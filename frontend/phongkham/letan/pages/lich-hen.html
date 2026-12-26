@@ -51,6 +51,21 @@
                 <code></code>
             </div>
             <div id="pageContent">
+                <section class="reception-summary" id="receptionSummary" aria-label="Tình hình tiếp nhận hôm nay">
+                    <article class="reception-summary-card">
+                        <span class="reception-summary-icon" aria-hidden="true">◷</span>
+                        <div><p>Lịch hẹn hôm nay</p><strong id="todayAppointmentCount">0</strong></div>
+                    </article>
+                    <article class="reception-summary-card reception-summary-card-pending">
+                        <span class="reception-summary-icon" aria-hidden="true">◉</span>
+                        <div><p>Chờ check-in</p><strong id="todayWaitingCount">0</strong></div>
+                    </article>
+                    <article class="reception-summary-card reception-summary-card-checked">
+                        <span class="reception-summary-icon" aria-hidden="true">✓</span>
+                        <div><p>Đã tiếp nhận</p><strong id="todayCheckedInCount">0</strong></div>
+                    </article>
+                    <p class="reception-summary-note">Check-in khả dụng trong ngày hẹn. Sau khi tiếp nhận, hồ sơ sẽ vào hàng đợi bác sĩ.</p>
+                </section>
                 <div class="toolbar">
                     <input class="search" id="appointmentSearch" placeholder="⌕  Tìm kiếm lịch hẹn">
                     <select id="appointmentStatusFilter" class="select filter-select" aria-label="Lọc trạng thái lịch hẹn"><option value="">Tất cả trạng thái</option></select>

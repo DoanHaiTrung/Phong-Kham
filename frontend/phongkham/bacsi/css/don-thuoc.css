@@ -72,3 +72,6 @@
     .prescription-row .drug-field, .prescription-row .remove-drug { grid-column: 1 / -1; }
 }
 
+
+.btn-return-doctor { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 7px 14px; border: 1px solid #f0cfa0; border-radius: 10px; color: #a15207; background: #fff8ed; font-size: 12.5px; font-weight: 700; box-shadow: 0 2px 6px #d9770614; transition: transform .14s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease, color .16s ease; }
+.btn-return-doctor:hover:not(:disabled) { transform: translateY(-1px); border-color: #e4b572; color: #874305; background: #ffefd6; box-shadow: 0 4px 12px #d9770624; }

@@ -16,6 +16,14 @@
 @keyframes pharmacy-panel-in { from { opacity: .6; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 .stock-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .stock-actions .btn { min-height: 34px; padding: 6px 10px; white-space: nowrap; font-size: 12px; }
+.dispense-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dispense-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; transition: transform .14s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease, color .16s ease; }
+.dispense-actions .btn:hover:not(:disabled) { transform: translateY(-1px); }
+.dispense-actions .btn:active:not(:disabled) { transform: translateY(0); }
+.btn-dispense { border: 1px solid #1e8a5c; color: #fff; background: linear-gradient(180deg, #27a36e 0%, #1d8a5b 100%); box-shadow: 0 3px 10px #1d8a5b33; }
+.btn-dispense:hover:not(:disabled) { background: linear-gradient(180deg, #239664 0%, #187a50 100%); box-shadow: 0 5px 14px #1d8a5b45; }
+.btn-return-doctor { border: 1px solid #f0cfa0; color: #a15207; background: #fff8ed; box-shadow: 0 2px 6px #d9770614; }
+.btn-return-doctor:hover:not(:disabled) { border-color: #e4b572; color: #874305; background: #ffefd6; box-shadow: 0 4px 12px #d9770624; }
 .stock-dialog { width: min(520px, calc(100% - 28px)); max-width: none; max-height: 90vh; overflow: auto; padding: 24px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--white); box-shadow: 0 24px 70px #12243b40; }
 .stock-dialog::backdrop { background: #12243b70; backdrop-filter: blur(2px); }
 .stock-dialog h2 { margin: 0 42px 8px 0; font-size: 20px; }

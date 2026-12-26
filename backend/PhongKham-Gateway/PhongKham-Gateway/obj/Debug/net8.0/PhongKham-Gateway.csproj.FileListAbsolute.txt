@@ -81,4 +81,3 @@ D:\Gateway\PhongKham-Gateway.runtimeconfig.json
 D:\Gateway\PhongKham-Gateway.runtimeconfig.dev.json
 D:\Gateway\PhongKham-Gateway.dll
 D:\Gateway\PhongKham-Gateway.pdb
-D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-Gateway\PhongKham-Gateway\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

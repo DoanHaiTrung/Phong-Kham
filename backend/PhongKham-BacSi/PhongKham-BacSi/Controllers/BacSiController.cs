@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PhongKham.API;
 using PhongKham.BLL;
@@ -332,27 +332,14 @@ public sealed class BacSiController(IClinicBusiness clinic, IConfiguration confi
                 || string.IsNullOrWhiteSpace(item.Dosage) || string.IsNullOrWhiteSpace(item.Route)))
             return BadRequest("Thông tin bệnh nhân, lượt khám, bác sĩ và ít nhất một dòng thuốc hợp lệ là bắt buộc.");
 
-        var patient = Clinic.GetPatient(request.PatientId);
-        if (patient is null) return NotFound("Không tìm thấy hồ sơ bệnh nhân.");
-        var selectedDrugs = request.Items.Select(item => Clinic.GetDrug(item.DrugId)).ToList();
-        if (selectedDrugs.Any(item => item is null)) return BadRequest("Đơn có thuốc không còn tồn tại hoặc đã ngừng bán.");
-        var duplicateIngredients = selectedDrugs.Where(item => !string.IsNullOrWhiteSpace(item!.ActiveIngredient))
-            .GroupBy(item => NormalizeIngredient(item!.ActiveIngredient), StringComparer.OrdinalIgnoreCase)
-            .Where(group => group.Key.Length > 0 && group.Count() > 1)
-            .Select(group => string.Join(", ", group.Select(item => item!.Name))).ToList();
-        if (duplicateIngredients.Count > 0)
-            return Conflict(new { code = "DUPLICATE_ACTIVE_INGREDIENT", message = "Phát hiện trùng hoạt chất trong đơn thuốc.", warnings = duplicateIngredients });
-        var allergyText = patient.Allergy.Trim();
-        var allergyWarnings = selectedDrugs.Where(item => item is not null && !string.IsNullOrWhiteSpace(item.ActiveIngredient)
-                && allergyText.Contains(item.ActiveIngredient, StringComparison.OrdinalIgnoreCase))
-            .Select(item => item!.ActiveIngredient).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (allergyWarnings.Count > 0)
-            return Conflict(new
+        var safetyIssue = Clinic.ValidatePrescriptionSafety(request.PatientId, request.Items);
+        if (safetyIssue is not null)
+            return safetyIssue.Value.Code switch
             {
-                code = "PATIENT_ALLERGY_MATCH",
-                message = $"Cảnh báo dị ứng mức {patient.AllergySeverity}: hồ sơ bệnh nhân ghi nhận dị ứng khớp hoạt chất kê đơn.",
-                warnings = allergyWarnings
-            });
+                "PATIENT_NOT_FOUND" => NotFound(safetyIssue.Value.Message),
+                "DRUG_NOT_FOUND" => BadRequest(safetyIssue.Value.Message),
+                _ => Conflict(new { code = safetyIssue.Value.Code, message = safetyIssue.Value.Message, warnings = safetyIssue.Value.Warnings })
+            };
 
         var encounter = Clinic.GetEncounter(request.EncounterId);
         if (encounter is null || !string.Equals(encounter.PatientCode, request.PatientId, StringComparison.Ordinal))

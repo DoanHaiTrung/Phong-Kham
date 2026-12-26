@@ -47,6 +47,11 @@ public sealed class HoaDonController(IClinicBusiness clinic, IConfiguration conf
     public ActionResult<IReadOnlyList<ClinicUncollectedEncounterModel>> GetUncollectedEncounters()
         => Ok(Clinic.GetUncollectedEncounters());
 
+    [HttpGet("billing/encounters")]
+    [Authorize(Roles = "Admin,Lễ tân")]
+    public ActionResult<IReadOnlyList<ClinicUncollectedEncounterModel>> GetBillingEncounters()
+        => Ok(Clinic.GetUncollectedEncounters());
+
     [HttpGet("hoadon/bang-gia-kham")]
     [Authorize(Roles = "Admin")]
     public ActionResult<IReadOnlyList<ClinicConsultationFeeModel>> GetConsultationFees()
@@ -155,6 +160,8 @@ public sealed class HoaDonController(IClinicBusiness clinic, IConfiguration conf
     [Authorize(Roles = "Admin,Lễ tân")]
     public ActionResult CreateSandboxCheckout(string id)
     {
+        if (!_configuration.GetValue<bool>("Payments:Sandbox:Enabled"))
+            return NotFound(new { message = "Cổng thanh toán sandbox đã tắt." });
         var checkout = Clinic.CreateSandboxCheckout(id, $"sbx_{Guid.NewGuid():N}");
         if (checkout is null) return Conflict(new { message = "Hóa đơn không tồn tại hoặc không còn chờ thanh toán." });
         var secret = _configuration["Payments:Sandbox:WebhookSecret"];
@@ -177,6 +184,8 @@ public sealed class HoaDonController(IClinicBusiness clinic, IConfiguration conf
     [AllowAnonymous]
     public ActionResult ReceiveSandboxWebhook([FromBody] ClinicSandboxWebhookRequest request)
     {
+        if (!_configuration.GetValue<bool>("Payments:Sandbox:Enabled"))
+            return NotFound(new { message = "Cổng thanh toán sandbox đã tắt." });
         var secret = _configuration["Payments:Sandbox:WebhookSecret"];
         if (string.IsNullOrWhiteSpace(secret) || Encoding.UTF8.GetByteCount(secret) < 32)
             return StatusCode(StatusCodes.Status503ServiceUnavailable,

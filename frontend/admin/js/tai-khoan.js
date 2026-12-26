@@ -7,6 +7,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const pageSize = 20;
     let page = 1;
     let accounts = [];
+    let permissionAccount = null;
+
+    const isStaffAccount = (account) => roleLabel(account) !== "Bệnh nhân";
 
     const roleLabel = (account) => account.role ?? account.Role ?? "";
     const accountId = (account) => String(account.id ?? account.Id ?? "");
@@ -26,6 +29,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     roleSelect.addEventListener("change", () => { page = 1; render(); });
     statusFilter.addEventListener("change", () => { page = 1; render(); });
+    document.querySelector("#closePermissionDialog")?.addEventListener("click", () => document.querySelector("#permissionDialog")?.close());
+    document.querySelector("#cancelPermissionDialog")?.addEventListener("click", () => document.querySelector("#permissionDialog")?.close());
+    document.querySelector("#permissionForm")?.addEventListener("submit", savePermissions);
+    document.querySelector("#newStaffFromAccounts")?.addEventListener("click", () => { window.location.href = "nhan-su.html"; });
 
     function visibleAccounts() {
         return accounts.filter((account) => {
@@ -58,6 +65,31 @@ document.addEventListener("DOMContentLoaded", async () => {
         detail.textContent = "Xem chi tiết";
         detail.addEventListener("click", () => showAccountDetails(account));
 
+        if (isStaffAccount(account)) {
+            const edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "btn btn-edit btn-sm";
+            edit.textContent = "Sửa";
+            edit.addEventListener("click", () => void editStaffAccount(account));
+            actions.append(edit);
+
+            const permission = document.createElement("button");
+            permission.type = "button";
+            permission.className = "btn btn-outline btn-sm";
+            permission.textContent = "Phân quyền";
+            permission.addEventListener("click", () => void openPermissionEditor(account));
+            actions.append(permission);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "btn btn-danger btn-sm";
+            deleteButton.textContent = "Xóa";
+            deleteButton.disabled = isCurrentAccount(account);
+            deleteButton.title = deleteButton.disabled ? "Không thể xóa tài khoản đang đăng nhập" : "Xóa hồ sơ nhân sự";
+            deleteButton.addEventListener("click", () => void deleteStaffAccount(account, deleteButton));
+            actions.append(deleteButton);
+        }
+
         const toggle = document.createElement("button");
         toggle.type = "button";
         toggle.className = isActive(account) ? "btn btn-danger btn-sm" : "btn btn-success btn-sm";
@@ -74,6 +106,99 @@ document.addEventListener("DOMContentLoaded", async () => {
             createCell("", { node: actions })
         );
         return row;
+    }
+
+    function isCurrentAccount(account) {
+        try {
+            const current = JSON.parse(localStorage.getItem("currentUser") || "null");
+            return String(current?.id ?? current?.accountId ?? current?.AccountId ?? "") === accountId(account);
+        } catch { return false; }
+    }
+
+    async function editStaffAccount(account) {
+        const name = window.prompt("Họ tên:", nameOf(account));
+        if (name === null || !name.trim()) return;
+        const position = window.prompt("Chức danh:", account.position ?? account.Position ?? roleLabel(account)) ?? "";
+        const department = window.prompt("Bộ phận:", account.department ?? account.Department ?? "") ?? "";
+        const email = window.prompt("Email:", account.email ?? account.Email ?? "") ?? "";
+        const phone = window.prompt("Số điện thoại:", account.phone ?? account.Phone ?? "") ?? "";
+        try {
+            await requestApi(`/staff/${encodeURIComponent(accountId(account))}`, {
+                method: "PUT",
+                body: JSON.stringify({
+                    accountId: accountId(account), name: name.trim(), position: position.trim(),
+                    department: department.trim(), email: email.trim(), phone: phone.trim(),
+                    startDate: null, isWorking: isActive(account)
+                })
+            });
+            const result = await requestApi("/permissions/accounts");
+            accounts = Array.isArray(result) ? result : result?.items ?? result?.Items ?? [];
+            render();
+            showToast("Đã cập nhật tài khoản.");
+        } catch (error) { showToast(error.message || "Không thể cập nhật tài khoản."); }
+    }
+
+    async function deleteStaffAccount(account, button) {
+        if (isCurrentAccount(account) || !window.confirm(`Xóa hồ sơ nhân sự ${nameOf(account) || usernameOf(account)}?`)) return;
+        button.disabled = true;
+        try {
+            await requestApi(`/staff/${encodeURIComponent(accountId(account))}`, { method: "DELETE" });
+            accounts = accounts.filter((item) => accountId(item) !== accountId(account));
+            render();
+            showToast("Đã xóa hồ sơ nhân sự.");
+        } catch (error) {
+            button.disabled = false;
+            showToast(error.message || "Không thể xóa hồ sơ nhân sự.");
+        }
+    }
+
+    async function openPermissionEditor(account) {
+        try {
+            const result = await requestApi(`/permissions/${encodeURIComponent(accountId(account))}`);
+            const permissions = Array.isArray(result) ? result : result?.items ?? result?.Items ?? [];
+            permissionAccount = account;
+            document.querySelector("#permissionDialogTitle").textContent = `Phân quyền · ${nameOf(account) || usernameOf(account)}`;
+            const rows = document.querySelector("#permissionRows");
+            rows.replaceChildren(...permissions.map((permission) => {
+                const feature = permission.feature ?? permission.Feature ?? "";
+                const row = document.createElement("div");
+                row.className = "permission-editor-row";
+                const title = document.createElement("strong");
+                title.textContent = feature;
+                row.append(title);
+                [["canView", "Xem"], ["canCreate", "Thêm"], ["canEdit", "Sửa"], ["canDelete", "Xóa"]].forEach(([key, label]) => {
+                    const field = document.createElement("label");
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.dataset.permissionKey = key;
+                    checkbox.checked = Boolean(permission[key] ?? permission[key[0].toUpperCase() + key.slice(1)]);
+                    checkbox.disabled = key === "canDelete" && roleLabel(account) !== "Admin";
+                    field.append(checkbox, document.createTextNode(label));
+                    row.append(field);
+                });
+                row.dataset.feature = feature;
+                return row;
+            }));
+            document.querySelector("#permissionDialog").showModal();
+        } catch (error) { showToast(error.message || "Không thể tải phân quyền."); }
+    }
+
+    async function savePermissions(event) {
+        event.preventDefault();
+        if (!permissionAccount) return;
+        const button = event.currentTarget.querySelector('[type="submit"]');
+        button.disabled = true;
+        try {
+            const rows = [...document.querySelectorAll("#permissionRows .permission-editor-row")];
+            for (const row of rows) {
+                const body = { feature: row.dataset.feature };
+                row.querySelectorAll("input[data-permission-key]").forEach((input) => { body[input.dataset.permissionKey] = input.checked; });
+                await requestApi(`/permissions/${encodeURIComponent(accountId(permissionAccount))}`, { method: "PUT", body: JSON.stringify(body) });
+            }
+            document.querySelector("#permissionDialog").close();
+            showToast("Đã cập nhật phân quyền.");
+        } catch (error) { showToast(error.message || "Không thể cập nhật phân quyền."); }
+        finally { button.disabled = false; }
     }
 
     function showAccountDetails(account) {

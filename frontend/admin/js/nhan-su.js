@@ -281,7 +281,7 @@ async function deleteStaff(staff, button) {
     if (!window.confirm(`Bạn có chắc muốn xóa hồ sơ nhân sự ${staff.name || accountId}?`)) return;
     button.disabled = true;
     try {
-        throw new Error("Tính năng xóa đã bị tắt.");
+        await requestApi(`/staff/${encodeURIComponent(accountId)}`, { method: "DELETE" });
         staffAccounts = await requestApi("/staff");
         renderRoleCards(); renderStaffTable(); showToast("Đã xóa hồ sơ nhân sự.");
     } catch (error) { button.disabled = false; showToast(error.message || "Không thể xóa nhân sự."); }

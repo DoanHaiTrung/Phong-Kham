@@ -43,6 +43,7 @@
                 <section class="panel permission-toolbar">
                     <label class="field"><span>Loại tài khoản</span><select class="select" id="accountRole"><option value="">Tất cả loại tài khoản</option></select></label>
                     <label class="field"><span>Trạng thái</span><select class="select" id="accountStatusFilter"><option value="">Tất cả trạng thái</option><option value="active">Đang hoạt động</option><option value="inactive">Đã vô hiệu hóa</option></select></label>
+                    <button class="btn btn-primary" id="newStaffFromAccounts" type="button">＋ Thêm nhân sự</button>
                 </section>
                 <section class="panel account-list-panel">
                     <div class="panel-head"><div><h2>Danh sách toàn bộ tài khoản</h2></div></div>
@@ -55,6 +56,19 @@
                     <div id="accountPagination" class="account-pagination" aria-label="Phân trang tài khoản"></div>
                 </section>
             </div>
+            <dialog id="permissionDialog" class="detail-dialog">
+                <button class="btn btn-icon btn-secondary dialog-close" id="closePermissionDialog" type="button" aria-label="Đóng">×</button>
+                <p class="detail-eyebrow">PHÂN QUYỀN TÀI KHOẢN</p>
+                <h2 id="permissionDialogTitle">Phân quyền</h2>
+                <p class="muted">Chọn quyền xem, thêm, sửa và xóa theo từng chức năng.</p>
+                <form id="permissionForm">
+                    <div id="permissionRows" class="permission-editor-rows"></div>
+                    <div class="actions">
+                        <button class="btn btn-secondary" id="cancelPermissionDialog" type="button">Hủy</button>
+                        <button class="btn btn-primary" type="submit">Lưu phân quyền</button>
+                    </div>
+                </form>
+            </dialog>
         </main>
     </div>
     <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>

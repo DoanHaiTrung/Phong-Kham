@@ -73,8 +73,9 @@ public sealed class LanKhamController(IClinicBusiness clinic) : ControllerNenPho
         if (encounter is null) return NotFound();
         if (User.IsInRole("Bác sĩ") && !IsCurrentDoctor(encounter.Doctor))
             return Forbid();
-        if ((request.Status is "Hoàn thành" or "Đã hoàn thành") && string.IsNullOrWhiteSpace(request.Symptoms))
-            return BadRequest("Vui lòng ghi triệu chứng trước khi hoàn tất lượt khám.");
+        if ((request.Status is "Hoàn thành" or "Đã hoàn thành" or "Đã khám")
+            && (string.IsNullOrWhiteSpace(request.Symptoms) || string.IsNullOrWhiteSpace(request.Diagnosis)))
+            return BadRequest("Vui lòng ghi đủ triệu chứng và chẩn đoán trước khi xác nhận đã khám.");
         if (request.UpdatePatientProfile && (request.History.Length > 1000 || request.Allergy.Length > 1000))
             return BadRequest("Tiền sử và dị ứng không được vượt quá 1000 ký tự.");
         request.Symptoms = request.Symptoms?.Trim() ?? "";

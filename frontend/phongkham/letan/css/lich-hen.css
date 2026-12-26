@@ -18,5 +18,57 @@
 .appointments-page .booking-note strong { color: #bfdbfe; }
 .appointments-page .appointment-booking-actions { display: flex; justify-content: flex-end; gap: 9px; padding-top: 2px; }
 
+.appointments-page .reception-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 16px;
+}
+.appointments-page .reception-summary[hidden] { display: none; }
+.appointments-page .reception-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 94px;
+    padding: 17px 19px;
+    border: 1px solid rgba(130,160,255,.18);
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(19,35,72,.88), rgba(10,20,48,.74));
+    box-shadow: 0 12px 30px rgba(1,6,24,.18);
+}
+.appointments-page .reception-summary-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    border-radius: 13px;
+    background: rgba(96,165,250,.14);
+    color: #93c5fd;
+    font-size: 21px;
+    font-weight: 750;
+}
+.appointments-page .reception-summary-card-pending .reception-summary-icon { background: rgba(251,191,36,.13); color: #fcd34d; }
+.appointments-page .reception-summary-card-checked .reception-summary-icon { background: rgba(52,211,153,.13); color: #6ee7b7; }
+.appointments-page .reception-summary-card p { margin: 0 0 5px; color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.appointments-page .reception-summary-card strong { color: var(--text-primary); font-size: 25px; line-height: 1; }
+.appointments-page .reception-summary-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 11px 14px;
+    border: 1px solid rgba(96,165,250,.14);
+    border-radius: 11px;
+    background: rgba(37,99,235,.07);
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.appointments-page .appointment-actions .btn-success { box-shadow: 0 5px 14px rgba(16,185,129,.2); }
+.appointments-page .appointment-actions .btn-success:hover { transform: translateY(-1px); }
+@media (max-width: 760px) {
+    .appointments-page .reception-summary { grid-template-columns: 1fr; gap: 9px; }
+    .appointments-page .reception-summary-card { min-height: 76px; }
+}
+
 
 .modal-backdrop[hidden] { display: none; }

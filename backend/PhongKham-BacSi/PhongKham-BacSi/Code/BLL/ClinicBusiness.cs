@@ -183,6 +183,36 @@ public sealed class ClinicBusiness : IClinicBusiness
         InvalidateReportCache();
         return saved;
     }
+    public (string? Code, string? Message, List<string> Warnings)? ValidatePrescriptionSafety(
+        string patientId, IReadOnlyList<CreateClinicPrescriptionItemRequest> items)
+    {
+        var patient = _repository.GetPatient(patientId);
+        if (patient is null)
+            return ("PATIENT_NOT_FOUND", "Không tìm thấy hồ sơ bệnh nhân.", new List<string>());
+        var selectedDrugs = items.Select(item => _repository.GetDrug(item.DrugId)).ToList();
+        if (selectedDrugs.Any(item => item is null))
+            return ("DRUG_NOT_FOUND", "Đơn có thuốc không còn tồn tại hoặc đã ngừng bán.", new List<string>());
+        var duplicateIngredients = selectedDrugs
+            .Where(item => !string.IsNullOrWhiteSpace(item!.ActiveIngredient))
+            .GroupBy(item => string.Join(" ", item!.ActiveIngredient.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries)), StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Key.Length > 0 && group.Count() > 1)
+            .Select(group => string.Join(", ", group.Select(item => item!.Name)))
+            .ToList();
+        if (duplicateIngredients.Count > 0)
+            return ("DUPLICATE_ACTIVE_INGREDIENT", "Phát hiện trùng hoạt chất trong đơn thuốc.", duplicateIngredients);
+        var allergyText = (patient.Allergy ?? string.Empty).Trim();
+        var allergyWarnings = selectedDrugs
+            .Where(item => item is not null && !string.IsNullOrWhiteSpace(item.ActiveIngredient)
+                && allergyText.Contains(item.ActiveIngredient, StringComparison.OrdinalIgnoreCase))
+            .Select(item => item!.ActiveIngredient)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (allergyWarnings.Count > 0)
+            return ("PATIENT_ALLERGY_MATCH",
+                $"Cảnh báo dị ứng mức {patient.AllergySeverity}: hồ sơ bệnh nhân ghi nhận dị ứng khớp hoạt chất kê đơn.",
+                allergyWarnings);
+        return null;
+    }
     public bool DeletePrescription(string id)
     {
         var deleted = _repository.DeletePrescription(id);

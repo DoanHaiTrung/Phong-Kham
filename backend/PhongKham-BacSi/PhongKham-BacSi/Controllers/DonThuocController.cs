@@ -67,6 +67,14 @@ public sealed class DonThuocController(IClinicBusiness clinic) : ControllerNenPh
             return Conflict("Lượt khám đã có đơn thuốc; chỉ được sửa đơn hiện có.");
         if (Clinic.GetInvoices(request.PatientId, null, null, null, null).Any(invoice => invoice.EncounterId == request.EncounterId))
             return Conflict("Lượt khám đã có hóa đơn và không thể nhận thêm đơn thuốc.");
+        var safetyIssue = Clinic.ValidatePrescriptionSafety(request.PatientId, request.Items);
+        if (safetyIssue is not null)
+            return safetyIssue.Value.Code switch
+            {
+                "PATIENT_NOT_FOUND" => NotFound(safetyIssue.Value.Message),
+                "DRUG_NOT_FOUND" => BadRequest(safetyIssue.Value.Message),
+                _ => Conflict(new { code = safetyIssue.Value.Code, message = safetyIssue.Value.Message, warnings = safetyIssue.Value.Warnings })
+            };
 
         request.Doctor = User.FindFirst("display_name")?.Value ?? User.Identity?.Name ?? "Bác sĩ";
         Clinic.CreatePrescription(request);
@@ -91,6 +99,16 @@ public sealed class DonThuocController(IClinicBusiness clinic) : ControllerNenPh
             return Forbid();
         if (current.Status is "Đã cấp phát" or "Đã thanh toán")
             return Conflict("Đơn thuốc đã được xử lý, không thể sửa.");
+        if (current.Status is "Chờ cấp phát")
+            return Conflict("Đơn thuốc đã được xác nhận; chỉ được sửa sau khi dược sĩ trả lại.");
+        var safetyIssue = Clinic.ValidatePrescriptionSafety(current.PatientId, request.Items);
+        if (safetyIssue is not null)
+            return safetyIssue.Value.Code switch
+            {
+                "PATIENT_NOT_FOUND" => NotFound(safetyIssue.Value.Message),
+                "DRUG_NOT_FOUND" => BadRequest(safetyIssue.Value.Message),
+                _ => Conflict(new { code = safetyIssue.Value.Code, message = safetyIssue.Value.Message, warnings = safetyIssue.Value.Warnings })
+            };
         return UpdatedResponse(() => Clinic.UpdatePrescription(id, request), "Cập nhật đơn thuốc thành công.");
     }
 

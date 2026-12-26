@@ -51,6 +51,7 @@ public interface IClinicBusiness
     bool RefundInvoice(string id, RefundClinicInvoiceRequest request, string actor);
     bool ApproveInvoiceDiscount(string id, ApproveClinicInvoiceDiscountRequest request, string approver);
     bool DispensePrescription(string id, string pharmacist);
+    bool ReturnPrescriptionToDoctor(string id, string reason, string pharmacist);
     bool AccountExists(string identity);
     ClinicLoginResponse? Login(string username, string password);
     ClinicUserProfileModel? GetUserProfile(string accountId);

@@ -1,1 +1,110 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Yuna | Lịch hẹn</title><link rel="stylesheet" href="../../dangnhap/app-shell.css?v=20261225-account-avatar-removed"><link rel="stylesheet" href="../css/ho-so-suc-khoe.css"></head><body class="patient-portal" data-patient-page="appointments" data-angular-api="PatientApi"><div class="app-shell"><aside class="sidebar"><a class="brand" href="ho-so-suc-khoe.html"><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></a><div class="nav-label">CỔNG BỆNH NHÂN</div><nav class="side-nav"><a data-page="dashboard" href="ho-so-suc-khoe.html">Tổng quan</a><a data-page="appointments" href="lich-hen.html">Lịch hẹn</a><a data-page="encounters" href="lich-su-kham.html">Lịch sử khám</a><a data-page="clinical" href="can-lam-sang.html">Cận lâm sàng</a><a data-page="prescriptions" href="don-thuoc.html">Đơn thuốc</a><a data-page="invoices" href="hoa-don.html">Hóa đơn</a></nav><div class="side-bottom"><a href="../../dangnhap/account.html">Tài khoản</a><a href="../../index.html" data-logout>Đăng xuất</a></div></aside><main class="main"><header class="topbar patient-topbar"><div><p class="crumb">YUNA · BỆNH NHÂN</p><h1>Lịch hẹn</h1><p class="page-subtitle">Quản lý lịch khám và đăng ký lịch hẹn mới</p></div><button class="patient-action" id="openBooking" type="button">+ Đăng ký khám</button></header><div id="patientPortalError" class="panel api-error" hidden></div><div class="patient-content"><section class="panel booking-panel" id="bookingPanel" hidden><div class="panel-head"><div><p class="eyebrow">LỊCH KHÁM MỚI</p><h2>Đăng ký khám</h2></div><button class="patient-close" id="closeBooking" type="button">×</button></div><form id="bookingForm" class="booking-form"><label><span>Chuyên khoa</span><select name="specialty" required><option value="">Chọn chuyên khoa</option><option>Nội tổng quát</option><option>Tai - Mũi - Họng</option><option>Nhi khoa</option><option>Da liễu</option><option>Răng - Hàm - Mặt</option></select></label><label><span>Thời gian mong muốn</span><input name="startAt" type="datetime-local" required></label><label class="booking-reason"><span>Lý do khám</span><textarea name="reason" maxlength="300" rows="3" placeholder="Mô tả ngắn triệu chứng hoặc nhu cầu khám"></textarea></label><div class="booking-actions"><p id="bookingMessage" role="status"></p><button class="patient-action" type="submit">Gửi đăng ký</button></div></form></section><section class="panel data-section"><div class="panel-head"><div><p class="eyebrow">LỊCH TRÌNH</p><h2>Lịch hẹn của tôi</h2></div><span class="section-count" data-count-for="appointments">—</span></div><p class="muted section-description">Lịch mới sẽ ở trạng thái chờ xác nhận cho đến khi phòng khám tiếp nhận.</p><div class="patient-table-wrap"><table id="appointmentsTable" class="patient-table"></table></div></section></div></main></div><script src="../../dangnhap/api-config.js?v=20261225-direct-api"></script><script src="../../dangnhap/app-shell.js?v=20261225-account-avatar-removed"></script><script src="../js/api.js"></script><script src="../../angular/angular-1.8.2.min.js"></script><script src="../../angular/global.js?v=20261225-direct-api"></script><script src="../../angular/home.js?v=20261224-home-permissions-2"></script><script src="../../angular/benhnhan.js?v=20261224-flat-angular"></script><script src="../js/patient-pages.js?v=20261225-direct-api"></script><script>angular.bootstrap(document,["MedCareShell","MedCarePatient"]);</script></body></html>
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yuna | Lịch hẹn</title>
+  <link rel="stylesheet" href="../../dangnhap/app-shell.css?v=20261225-account-avatar-removed">
+  <link rel="stylesheet" href="../css/ho-so-suc-khoe.css">
+</head>
+<body class="patient-portal" data-patient-page="appointments" data-angular-api="PatientApi">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="ho-so-suc-khoe.html"><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></a>
+      <div class="nav-label">CỔNG BỆNH NHÂN</div>
+      <nav class="side-nav">
+        <a data-page="dashboard" href="ho-so-suc-khoe.html">Tổng quan</a>
+        <a data-page="appointments" href="lich-hen.html">Lịch hẹn</a>
+        <a data-page="encounters" href="lich-su-kham.html">Lịch sử khám</a>
+        <a data-page="clinical" href="can-lam-sang.html">Cận lâm sàng</a>
+        <a data-page="prescriptions" href="don-thuoc.html">Đơn thuốc</a>
+        <a data-page="invoices" href="hoa-don.html">Hóa đơn</a>
+      </nav>
+      <div class="side-bottom">
+        <a href="../../dangnhap/account.html">Tài khoản</a>
+        <a href="../../index.html" data-logout>Đăng xuất</a>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar patient-topbar">
+        <div>
+          <p class="crumb">YUNA · BỆNH NHÂN</p>
+          <h1>Lịch hẹn</h1>
+          <p class="page-subtitle">Quản lý lịch khám và đăng ký lịch hẹn mới</p>
+        </div>
+        <button class="patient-action" id="openBooking" type="button">+ Đăng ký khám</button>
+      </header>
+      <div id="patientPortalError" class="panel api-error" hidden></div>
+      <div class="patient-content">
+        <section class="panel booking-panel" id="bookingPanel" hidden>
+          <div class="panel-head">
+            <div><p class="eyebrow">LỊCH KHÁM MỚI</p><h2>Đăng ký khám</h2></div>
+            <button class="patient-close" id="closeBooking" type="button">×</button>
+          </div>
+          <form id="bookingForm" class="booking-form">
+            <label>
+              <span>Chuyên khoa</span>
+              <select name="specialty" required>
+                <option value="">Chọn chuyên khoa</option>
+                <option>Nội tổng quát</option><option>Tai - Mũi - Họng</option>
+                <option>Nhi khoa</option><option>Da liễu</option><option>Răng - Hàm - Mặt</option>
+              </select>
+            </label>
+            <label id="bookingDoctorLabel">
+              <span>Bác sĩ</span>
+              <select name="doctor" required><option value="">Chọn bác sĩ</option></select>
+            </label>
+            <label>
+              <span>Thời gian mong muốn</span>
+              <input name="startAt" type="datetime-local" required>
+            </label>
+            <label id="bookingSlotLabel">
+              <span>Khung giờ trống</span>
+              <select name="slot" required disabled>
+                <option value="">Chọn chuyên khoa, bác sĩ và ngày trước</option>
+              </select>
+            </label>
+            <label class="booking-reason">
+              <span>Lý do khám</span>
+              <textarea name="reason" maxlength="300" rows="3" placeholder="Mô tả ngắn triệu chứng hoặc nhu cầu khám"></textarea>
+            </label>
+            <div class="booking-actions">
+              <p id="bookingMessage" role="status"></p>
+              <button class="patient-action" type="submit">Gửi đăng ký</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel data-section">
+          <div class="panel-head">
+            <div><p class="eyebrow">LỊCH TRÌNH</p><h2>Lịch hẹn của tôi</h2></div>
+            <span class="section-count" data-count-for="appointments">—</span>
+          </div>
+          <p class="muted section-description">Lịch mới sẽ ở trạng thái chờ xác nhận cho đến khi phòng khám tiếp nhận.</p>
+          <div class="patient-table-wrap"><table id="appointmentsTable" class="patient-table"></table></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <template id="patientDetailModalTemplate">
+    <div class="patient-detail-modal" hidden>
+      <div class="patient-detail-backdrop" data-detail-close></div>
+      <section class="patient-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="patientDetailTitle">
+        <header>
+          <h2 id="patientDetailTitle"></h2>
+          <button type="button" class="patient-close" data-detail-close aria-label="Đóng">×</button>
+        </header>
+        <div id="patientDetailBody" class="patient-detail-body"></div>
+      </section>
+    </div>
+  </template>
+  <script src="../../dangnhap/api-config.js?v=20261225-direct-api"></script>
+  <script src="../../dangnhap/app-shell.js?v=20261225-account-avatar-removed"></script>
+  <script src="../js/api.js"></script>
+  <script src="../../angular/angular-1.8.2.min.js"></script>
+  <script src="../../angular/global.js?v=20261225-direct-api"></script>
+  <script src="../../angular/home.js?v=20261224-home-permissions-2"></script>
+  <script src="../../angular/benhnhan.js?v=20261224-flat-angular"></script>
+  <script src="../js/patient-pages.js?v=20261225-direct-api"></script>
+  <script>angular.bootstrap(document, ["MedCareShell", "MedCarePatient"]);</script>
+</body>
+</html>

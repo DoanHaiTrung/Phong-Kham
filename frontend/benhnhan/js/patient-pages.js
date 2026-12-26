@@ -16,11 +16,10 @@ function patientPageItems(response) { if (Array.isArray(response)) return respon
 function patientPageEnsureDetailModal() {
     let modal = document.querySelector("#patientDetailModal");
     if (modal) return modal;
-    modal = document.createElement("div");
+    const template = document.querySelector("#patientDetailModalTemplate");
+    if (!template) return null;
+    modal = template.content.firstElementChild.cloneNode(true);
     modal.id = "patientDetailModal";
-    modal.className = "patient-detail-modal";
-    modal.hidden = true;
-    modal.innerHTML = '<div class="patient-detail-backdrop" data-detail-close></div><section class="patient-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="patientDetailTitle"><header><h2 id="patientDetailTitle"></h2><button type="button" class="patient-close" data-detail-close aria-label="Đóng">×</button></header><div id="patientDetailBody" class="patient-detail-body"></div></section>';
     document.body.append(modal);
     modal.querySelectorAll("[data-detail-close]").forEach((button) => button.addEventListener("click", () => { modal.hidden = true; }));
     return modal;
@@ -87,13 +86,12 @@ async function loadPatientProfilePage() {
 async function setupBooking() {
     const open = document.querySelector("#openBooking"), panel = document.querySelector("#bookingPanel"), close = document.querySelector("#closeBooking"), form = document.querySelector("#bookingForm"); if (!open || !panel || !form) return;
     const specialty = form.elements.specialty;
-    const doctorLabel = document.createElement("label"); doctorLabel.innerHTML = '<span>Bác sĩ</span><select name="doctor" required><option value="">Chọn bác sĩ</option></select>';
+    const doctorLabel = document.querySelector("#bookingDoctorLabel");
     const doctor = doctorLabel.querySelector("select");
-    specialty.closest("label").insertAdjacentElement("afterend", doctorLabel);
     const dateInput = form.elements.startAt; dateInput.type = "date"; dateInput.name = "bookingDate"; dateInput.required = true;
     const dateLabel = dateInput.closest("label"); dateLabel.querySelector("span").textContent = "Ngày khám";
-    const slotLabel = document.createElement("label"); slotLabel.innerHTML = '<span>Khung giờ trống</span><select name="slot" required disabled><option value="">Chọn chuyên khoa, bác sĩ và ngày trước</option></select>';
-    const slot = slotLabel.querySelector("select"); dateLabel.insertAdjacentElement("afterend", slotLabel);
+    const slotLabel = document.querySelector("#bookingSlotLabel");
+    const slot = slotLabel.querySelector("select");
     const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset()); dateInput.min = today.toISOString().slice(0, 10);
     const renderDoctors = () => {
         const current = doctor.value; doctor.replaceChildren(new Option("Chọn bác sĩ", ""));

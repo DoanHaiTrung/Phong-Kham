@@ -146,17 +146,19 @@ async function loadPrescriptionPage() {
             setActionButtonIcon(detailButton, "view", "Xem chi tiết đơn thuốc");
             action.append(detailButton);
             if (canManage) {
-                const editButton = document.createElement("button");
-                editButton.type = "button";
-                editButton.className = "btn btn-edit btn-sm";
-                editButton.textContent = "Sửa";
-                editButton.addEventListener("click", () => void editPrescriptionFromList(item));
-                action.append(editButton);
-                const deleteButton = document.createElement("button");
-                deleteButton.type = "button";
-                deleteButton.className = "btn btn-danger btn-sm";
-                deleteButton.textContent = "Xóa";
-                deleteButton.addEventListener("click", () => void deletePrescriptionFromList(item, deleteButton));
+                if (["Chờ xác nhận", "Chờ thanh toán"].includes(prescriptionValue(item, "status"))) {
+                    const editButton = document.createElement("button");
+                    editButton.type = "button";
+                    editButton.className = "btn btn-edit btn-sm";
+                    editButton.textContent = "Sửa";
+                    editButton.addEventListener("click", () => void editPrescriptionFromList(item));
+                    action.append(editButton);
+                    const deleteButton = document.createElement("button");
+                    deleteButton.type = "button";
+                    deleteButton.className = "btn btn-danger btn-sm";
+                    deleteButton.textContent = "Xóa";
+                    deleteButton.addEventListener("click", () => void deletePrescriptionFromList(item, deleteButton));
+                }
             }
             const row = document.createElement("tr");
             row.append(
@@ -567,6 +569,28 @@ async function openPrescriptionDetail(id) {
                 showToast(error.message);
             }
         });
+        const returnButton = document.createElement("button");
+        returnButton.type = "button";
+        returnButton.className = "btn btn-return-doctor btn-sm";
+        returnButton.textContent = "↩ Trả lại bác sĩ";
+        returnButton.addEventListener("click", async () => {
+            const reason = window.prompt("Nhập lý do trả lại bác sĩ:");
+            if (!reason || !reason.trim()) return;
+            returnButton.disabled = true;
+            try {
+                await requestApi(`/api/donthuoc/${encodeURIComponent(prescription.id)}/tralai`, {
+                    method: "POST",
+                    body: JSON.stringify({ reason: reason.trim() })
+                });
+                modal.remove();
+                showToast("Đã trả lại đơn thuốc cho bác sĩ.");
+                await loadPrescriptionPage();
+            } catch (error) {
+                returnButton.disabled = false;
+                showToast(error.message);
+            }
+        });
+        modal.querySelector(".actions").prepend(returnButton);
         modal.querySelector(".actions").prepend(dispenseButton);
     }
     if (canManage && canEdit) {
@@ -632,9 +656,14 @@ function printPrescription(prescription) {
     printWindow.document.body.append(printDocument);
     const actions = printWindow.document.createElement("div");
     actions.className = "document-actions";
-    actions.innerHTML = '<button type="button">In / Lưu PDF</button><button type="button">Tải Word</button>';
+    const printButton = printWindow.document.createElement("button");
+    printButton.type = "button";
+    printButton.textContent = "In / Lưu PDF";
+    const wordButton = printWindow.document.createElement("button");
+    wordButton.type = "button";
+    wordButton.textContent = "Tải Word";
+    actions.append(printButton, wordButton);
     printWindow.document.body.prepend(actions);
-    const [printButton, wordButton] = actions.querySelectorAll("button");
     printButton.addEventListener("click", () => printWindow.print());
     wordButton.addEventListener("click", () => {
         const blob = new Blob([printWindow.document.documentElement.outerHTML], { type: "application/msword" });

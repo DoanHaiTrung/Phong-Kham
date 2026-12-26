@@ -597,6 +597,23 @@
       }
     },
     {
+      "UpstreamPathTemplate": "/Yuna/billing/encounters",
+      "UpstreamHttpMethod": ["GET", "OPTIONS"],
+      "DownstreamPathTemplate": "/api/billing/encounters",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "letan",
+          "Port": 8080
+        }
+      ],
+      "Priority": 10,
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "Bearer",
+        "AllowedScopes": []
+      }
+    },
+    {
       "UpstreamPathTemplate": "/Yuna/hoadon/sandbox/webhook",
       "UpstreamHttpMethod": [
         "GET",

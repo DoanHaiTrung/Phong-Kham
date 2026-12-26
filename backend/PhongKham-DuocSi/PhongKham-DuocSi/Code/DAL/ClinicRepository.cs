@@ -288,6 +288,8 @@ public sealed class ClinicRepository : IClinicRepository
 
     public bool DispensePrescription(string id, string pharmacist)
         => ExecuteWrite("sp_DonThuoc_CapPhat", "@MaDonThuoc", id, "@NguoiThucHien", pharmacist);
+    public bool ReturnPrescriptionToDoctor(string id, string reason, string pharmacist)
+        => ExecuteWrite("sp_DonThuoc_TraLaiBacSi", "@MaDonThuoc", id, "@LyDo", reason, "@NguoiThucHien", pharmacist);
 
     public bool AccountExists(string identity)
     {

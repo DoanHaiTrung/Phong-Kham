@@ -36,6 +36,7 @@ public interface IClinicBusiness
     ClinicPrescriptionModel? GetPrescription(string id);
     bool CreatePrescription(CreateClinicPrescriptionRequest request);
     bool UpdatePrescription(string id, CreateClinicPrescriptionRequest request);
+    (string? Code, string? Message, List<string> Warnings)? ValidatePrescriptionSafety(string patientId, IReadOnlyList<CreateClinicPrescriptionItemRequest> items);
     bool DeletePrescription(string id);
     bool ConfirmPrescription(string id, string doctor);
     List<ClinicInvoiceModel> GetInvoices(string? patientId, string? keyword, string? status, DateTime? from, DateTime? to);

@@ -47,13 +47,14 @@ async function loadPrescriptionQueue() {
     try {
         const response = await pharmacyApi.prescriptions();
         const items = Array.isArray(response) ? response : response?.items ?? response?.Items ?? [];
-        const pending = items.filter((item) => ["Ch\u1EDD thanh to\u00E1n", "Ch\u1EDD c\u1EA5p ph\u00E1t", "\u0110\u00E3 x\u00E1c nh\u1EADn"].includes(item.status ?? item.Status));
+        const actionsTemplate = document.querySelector("#dispenseActionsTemplate");
+        const pending = items.filter((item) => (item.status ?? item.Status) === "Ch\u1EDD c\u1EA5p ph\u00E1t");
         const rows = pending.map((item) => {
             const id = item.id ?? item.Id;
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "btn btn-success btn-sm";
-            button.textContent = "C\u1EA5p ph\u00E1t (kh\u00F4ng thu ti\u1EC1n)";
+            const actions = actionsTemplate.content.firstElementChild.cloneNode(true);
+            const button = actions.querySelector('[data-action="dispense"]');
+            const returnButton = actions.querySelector('[data-action="return"]');
+
             button.addEventListener("click", async () => {
                 button.disabled = true;
                 try {
@@ -65,10 +66,28 @@ async function loadPrescriptionQueue() {
                     showToast(error.message || "Kh\u00F4ng th\u1EC3 c\u1EA5p ph\u00E1t \u0111\u01A1n.");
                 }
             });
+
+            returnButton.addEventListener("click", async () => {
+                const reason = window.prompt("Nh\u1EADp l\u00FD do tr\u1EA3 l\u1EA1i b\u00E1c s\u0129:");
+                if (!reason || !reason.trim()) return;
+                returnButton.disabled = true;
+                try {
+                    await requestApi(`/api/donthuoc/${encodeURIComponent(id)}/tralai`, {
+                        method: "POST",
+                        body: JSON.stringify({ reason: reason.trim() })
+                    });
+                    showToast("\u0110\u00E3 tr\u1EA3 l\u1EA1i \u0111\u01A1n thu\u1ED1c cho b\u00E1c s\u0129.");
+                    await loadPrescriptionQueue();
+                } catch (error) {
+                    returnButton.disabled = false;
+                    showToast(error.message || "Kh\u00F4ng th\u1EC3 tr\u1EA3 l\u1EA1i \u0111\u01A1n thu\u1ED1c.");
+                }
+            });
+
             const row = document.createElement("tr");
             row.append(createCell(businessCode("DT", id, item.code ?? item.Code, 6), { bold: true }),
                 createCell(item.patientName ?? item.PatientName), createCell(item.status ?? item.Status),
-                createCell(item.medicationSummary ?? item.MedicationSummary ?? ""), createCell(null, { node: button }));
+                createCell(item.medicationSummary ?? item.MedicationSummary ?? ""), createCell(null, { node: actions }));
             return row;
         });
         if (!pending.length) {
@@ -356,9 +375,9 @@ function openStockMovement(type) {
     form.elements.reasonType.selectedIndex = 0;
     form.elements.quantity.value = "1";
     form.elements.quantity.min = isAdjustment ? "-1000000" : "1";
-    form.elements.lotNumber.required = isAdjustment;
+    form.elements.lotNumber.required = isIn || isAdjustment;
     form.elements.expiryDate.required = isIn || isAdjustment;
-    form.querySelector(".lot-field").hidden = !isAdjustment;
+    form.querySelector(".lot-field").hidden = !isIn && !isAdjustment;
     form.querySelector(".expiry-field").hidden = !isIn && !isAdjustment;
     document.querySelector(".stock-form-message").textContent = "";
     dialog.showModal();

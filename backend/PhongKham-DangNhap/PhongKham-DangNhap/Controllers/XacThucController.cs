@@ -40,19 +40,17 @@ public sealed class XacThucController(IClinicBusiness clinic) : ControllerNenPho
     [EnableRateLimiting("auth")]
     public ActionResult ForgotPassword([FromBody] ClinicForgotPasswordRequest request)
     {
-        var emailExists = Clinic.RequestPasswordReset(request.Email);
-        return Ok(new { success = true, message = emailExists
-            ? "Hướng dẫn đặt lại mật khẩu đã được tạo."
-            : "Nếu email thuộc tài khoản đang hoạt động, hướng dẫn đặt lại mật khẩu sẽ được gửi." });
+        _ = Clinic.RequestPasswordReset(request.Email);
+        return Ok(new { success = true, message = "Nếu email thuộc tài khoản đang hoạt động, hướng dẫn đặt lại mật khẩu sẽ được gửi." });
     }
 
     [HttpPost("forgot-password/phone")]
     [EnableRateLimiting("auth")]
     public ActionResult<ClinicForgotPasswordPhoneResponse> ForgotPasswordByPhone([FromBody] ClinicForgotPasswordPhoneRequest request)
     {
-        var exists = Clinic.RequestPasswordResetByPhone(request.Phone);
+        _ = Clinic.RequestPasswordResetByPhone(request.Phone);
         return Ok(new ClinicForgotPasswordPhoneResponse(true,
-            exists ? "Mã xác minh đã được tạo." : "Nếu số điện thoại thuộc tài khoản đang hoạt động, mã xác minh sẽ được gửi."));
+            "Nếu số điện thoại thuộc tài khoản đang hoạt động, mã xác minh sẽ được gửi."));
     }
 
     [HttpPost("verify-reset-code")]
