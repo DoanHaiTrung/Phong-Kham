@@ -5,29 +5,29 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Báo cáo & thống kê</title>
-    <link rel="stylesheet" href="../../dangnhap/app-shell.css?v=20261225-account-avatar-removed">
-    <link rel="stylesheet" href="../../dangnhap/glass-theme.css">
+    <link rel="stylesheet" href="../../nguoi-dung/dungchung/common.css?v=20261220-hide-hints">
+    <link rel="stylesheet" href="../../nguoi-dung/dungchung/glass-theme.css">
     <link rel="stylesheet" href="../css/bao-cao.css?v=20261217-warm-light">
 </head>
-<body class="reports-page" data-angular-api="AdminApi">
+<body class="reports-page">
     <div class="app-shell">
         <aside class="sidebar">
-            <a class="brand" href="../../index.html"><span class="brand-mark">✚</span><span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span></a>
+            <a class="brand" href="../../nguoi-dung/dungchung/index.html"><span class="brand-mark">✚</span><span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span></a>
             <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
             <nav class="side-nav">
                 <a data-page="dashboard" href="../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
-                <a data-page="appointments" href="../../phongkham/letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
-                <a data-page="patients" href="../../phongkham/letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
-                <a data-page="encounters" href="../../phongkham/bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
-                <a data-page="prescriptions" href="../../phongkham/bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
-                <a data-page="pharmacy" href="../../phongkham/duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
-                <a data-page="invoices" href="../../phongkham/letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="appointments" href="../../nguoi-dung/letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../nguoi-dung/letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../nguoi-dung/bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../nguoi-dung/bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../nguoi-dung/duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../nguoi-dung/letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
                 <a data-page="reports" href="../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
                 <a data-page="staff" href="../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
                 <a data-page="users" href="../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
                 <a data-page="audit" href="../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
-            </nav>
-            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../../index.html">↪ Đăng xuất</a></div>
+            <a data-page="services" href="../../admin/pages/dich-vu.html"><span class="nav-icon">▤</span>Danh mục dịch vụ & bảng giá</a></nav>
+            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../../nguoi-dung/dungchung/index.html">↪ Đăng xuất</a></div>
         </aside>
         <main class="main">
             <header class="topbar">
@@ -49,11 +49,9 @@
                             <option value="paid">Đã thanh toán</option>
                             <option value="encounters">Lượt khám</option>
                             <option value="prescriptions">Đơn thuốc</option>
-                            <option value="revenue-by-doctor">Doanh thu theo bác sĩ</option>
                             <option value="revenue-by-service">Doanh thu theo dịch vụ</option>
                             <option value="no-show-rate">Tỷ lệ bỏ hẹn</option>
                             <option value="top-drugs">Top thuốc kê nhiều</option>
-                            <option value="patient-activity">Bệnh nhân mới / quay lại</option>
                         </select>
                     </div>
                     <div class="field">
@@ -63,15 +61,6 @@
                             <option value="line">Biểu đồ đường</option>
                             <option value="pie">Biểu đồ tròn</option>
                             <option value="doughnut">Biểu đồ vòng</option>
-                        </select>
-                    </div>
-                    <div class="field">
-                        <label for="reportPeriod">Khoảng nhanh</label>
-                        <select class="select" id="reportPeriod" name="period">
-                            <option value="custom">Tùy chỉnh</option>
-                            <option value="week">Tuần hiện tại</option>
-                            <option value="quarter">Quý hiện tại</option>
-                            <option value="year">Năm hiện tại</option>
                         </select>
                     </div>
                     <div class="field">
@@ -169,12 +158,8 @@
         </main>
     </div>
     <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
-    <script src="../../dangnhap/api-config.js?v=20261225-direct-api"></script>
-    <script src="../../dangnhap/app-shell.js?v=20261225-account-avatar-removed"></script>
-    <script src="../../angular/angular-1.8.2.min.js"></script>
-    <script src="../../angular/global.js?v=20261225-direct-api"></script><script src="../../angular/home.js?v=20261224-home-permissions-2"></script>
-    <script src="../../angular/admin.js?v=20261224-flat-angular"></script>
-        <script>angular.bootstrap(document, ["MedCareShell", "MedCareAdmin"]);</script>
+    <script src="../../nguoi-dung/dungchung/api-config.js?v=20261220-yuna-routes"></script>
+    <script src="../../nguoi-dung/dungchung/common.js?v=20261220-nav-unlock"></script>
     <script src="../js/bao-cao.js?v=20261217-browser-export"></script>
 </body>
 </html>

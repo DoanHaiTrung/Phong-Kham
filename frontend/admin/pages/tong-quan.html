@@ -4,34 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Tổng quan hôm nay</title>
-    <link rel="stylesheet" href="../../dangnhap/app-shell.css?v=20261225-account-avatar-removed">
+    <link rel="stylesheet" href="../../nguoi-dung/dungchung/common.css?v=20261220-hide-hints">
     <link rel="stylesheet" href="../css/tong-quan.css?v=20261218-responsive-panel">
-    <link rel="stylesheet" href="../../dangnhap/glass-theme.css">
+    <link rel="stylesheet" href="../../nguoi-dung/dungchung/glass-theme.css">
+    <script src="../../nguoi-dung/dungchung/angular.min.js"></script>
 </head>
-<body class="dashboard-page" data-angular-api="AdminApi">
+<body class="dashboard-page" ng-app="MedCare.Admin" data-login-url="../../nguoi-dung/dungchung/index.html">
     <div class="app-shell">
         <aside class="sidebar">
-            <a class="brand" href="../../index.html">
+            <a class="brand" href="../../nguoi-dung/dungchung/index.html">
                 <span class="brand-mark">✚</span>
                 <span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span>
             </a>
             <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
             <nav class="side-nav">
                 <a data-page="dashboard" href="../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
-                <a data-page="appointments" href="../../phongkham/letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
-                <a data-page="patients" href="../../phongkham/letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
-                <a data-page="encounters" href="../../phongkham/bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
-                <a data-page="prescriptions" href="../../phongkham/bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
-                <a data-page="pharmacy" href="../../phongkham/duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
-                <a data-page="invoices" href="../../phongkham/letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="appointments" href="../../nguoi-dung/letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../nguoi-dung/letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../nguoi-dung/bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../nguoi-dung/bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../nguoi-dung/duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../nguoi-dung/letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
                 <a data-page="reports" href="../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="services" href="../../admin/pages/dich-vu.html"><span class="nav-icon">▤</span>Danh mục dịch vụ & bảng giá</a>
                 <a data-page="staff" href="../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
                 <a data-page="users" href="../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
                 <a data-page="audit" href="../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
             </nav>
             <div class="side-bottom">
                 <a href="#">▣ Cài đặt hệ thống</a>
-                <a href="../../index.html">↪ Đăng xuất</a>
+                <a href="../../nguoi-dung/dungchung/index.html">↪ Đăng xuất</a>
             </div>
         </aside>
         <main class="main">
@@ -45,6 +47,42 @@
                     <span class="avatar">U</span>
                 </div>
             </header>
+            <details class="angular-context" ng-controller="AdminPortalController">
+                <summary>
+                    <span ng-if="portal.loading">AngularJS · Đang tải danh mục và quyền qua Gateway...</span>
+                    <span ng-if="portal.error" class="angular-context-error">{{portal.error}}</span>
+                    <span ng-if="portal.ready">AngularJS · {{portal.user.displayName}} · {{portal.permissions.length}} quyền chức năng</span>
+                    <span ng-if="portal.ready">Dịch vụ {{portal.services.length}} · Chuyên khoa {{portal.specialties.length}}</span>
+                </summary>
+                <div class="angular-context-content" ng-if="portal.ready">
+                    <section>
+                        <h3>Dịch vụ khám</h3>
+                        <ul>
+                            <li ng-if="portal.serviceError" class="angular-context-error">{{portal.serviceError}}</li>
+                            <li ng-repeat="service in portal.services track by (service.id || service.Id || $index)">{{service.name || service.Name}} <span ng-if="service.price || service.Price">· {{service.price || service.Price | number}} đ</span></li>
+                            <li ng-if="!portal.services.length && !portal.serviceError">Chưa có danh mục dịch vụ.</li>
+                        </ul>
+                    </section>
+                    <section>
+                        <h3>Chuyên khoa</h3>
+                        <ul>
+                            <li ng-if="portal.specialtyError" class="angular-context-error">{{portal.specialtyError}}</li>
+                            <li ng-repeat="specialty in portal.specialties track by (specialty.id || specialty.Id || $index)">{{specialty.name || specialty.Name}}</li>
+                            <li ng-if="!portal.specialties.length && !portal.specialtyError">Chưa có danh mục chuyên khoa.</li>
+                        </ul>
+                    </section>
+                    <section>
+                        <h3>Quyền do máy chủ cấp</h3>
+                        <ul>
+                            <li ng-repeat="permission in portal.permissions track by permission.feature">
+                                <span class="permission-label">{{permission.feature}}:</span>
+                                {{permission.canView ? 'Xem' : ''}}{{permission.canCreate ? ' · Thêm' : ''}}{{permission.canEdit ? ' · Sửa' : ''}}{{permission.canDelete ? ' · Xóa' : ''}}
+                            </li>
+                            <li ng-if="!portal.permissions.length">Chưa được cấp quyền chức năng.</li>
+                        </ul>
+                    </section>
+                </div>
+            </details>
             <div id="apiError" class="panel api-error" hidden>
                 <h2>Không tải được dữ liệu</h2>
                 <p>Không thể tải dữ liệu từ hệ thống.</p>
@@ -76,7 +114,7 @@
                 <section class="panel" id="dashboardQueuePanel">
                     <div class="panel-head">
                         <div><h2 id="dashboardQueueTitle">Lịch hẹn sắp tới</h2><small class="muted" id="dashboardQueueNote"></small></div>
-                        <a class="btn btn-outline" id="dashboardQueueLink" href="../../phongkham/letan/pages/lich-hen.html">Xem tất cả</a>
+                        <a class="btn btn-outline" id="dashboardQueueLink" href="../../nguoi-dung/letan/pages/lich-hen.html">Xem tất cả</a>
                     </div>
                     <div class="table-wrap">
                         <table id="dashboardAppointmentsTable">
@@ -91,12 +129,10 @@
     <template id="toastTemplate">
         <div class="toast">✓ <span class="toast-message"></span></div>
     </template>
-    <script src="../../dangnhap/api-config.js?v=20261225-direct-api"></script>
-    <script src="../../dangnhap/app-shell.js?v=20261225-account-avatar-removed"></script>
-    <script src="../../angular/angular-1.8.2.min.js"></script>
-    <script src="../../angular/global.js?v=20261225-direct-api"></script><script src="../../angular/home.js?v=20261224-home-permissions-2"></script>
-    <script src="../../angular/admin.js?v=20261224-flat-angular"></script>
-        <script>angular.bootstrap(document, ["MedCareShell", "MedCareAdmin"]);</script>
+    <script src="../../nguoi-dung/dungchung/api-config.js?v=20261219-gateway"></script>
+    <script src="../../angular/global.js"></script>
+    <script src="../../angular/admin.js"></script>
+    <script src="../../nguoi-dung/dungchung/common.js?v=20261223-route-callback"></script>
     <script src="../js/tong-quan.js?v=20261218-route-fix"></script>
 </body>
 </html>

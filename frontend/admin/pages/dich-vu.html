@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yuna | Danh mục dịch vụ</title>
+<link rel="stylesheet" href="../../nguoi-dung/dungchung/common.css">
+<link rel="stylesheet" href="../../nguoi-dung/dungchung/glass-theme.css">
+<style>
+.catalog-wrap{padding:24px}.catalog-toolbar{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.catalog-table{width:100%;border-collapse:collapse}.catalog-table th,.catalog-table td{padding:12px;border-bottom:1px solid #e5edf0;text-align:left}
+.catalog-table th{font-size:12px;text-transform:uppercase;color:#667}.catalog-actions{display:flex;gap:6px;flex-wrap:wrap}
+.catalog-actions button,.primary{border:0;border-radius:9px;padding:8px 12px;cursor:pointer;background:#e8f2f4;color:#174b55}
+.primary{background:#087f8c;color:white}.catalog-modal{max-width:520px;width:calc(100% - 32px);border:0;border-radius:16px;padding:24px;box-shadow:0 20px 70px #1233}
+.catalog-modal::backdrop{background:#102b3577}.catalog-modal label{display:block;margin:12px 0}.catalog-modal input{display:block;width:100%;padding:10px;border:1px solid #ccd8dc;border-radius:8px}
+#catalogMessage{color:#a43b32;min-height:24px}
+</style></head>
+<body class="dashboard-page" ng-app="MedCareApp">
+<div class="app-shell" ng-controller="ServiceCatalogController"><aside class="sidebar"><a class="brand" href="tong-quan.html"><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></a>
+<div class="nav-label">QUẢN TRỊ</div><nav class="side-nav">
+<a href="tong-quan.html">Tổng quan</a><a class="active" href="dich-vu.html">Danh mục dịch vụ & bảng giá</a>
+<a href="nhan-su.html">Quản lý nhân sự</a><a href="tai-khoan.html">Tài khoản & quyền</a><a href="nhat-ky.html">Audit log</a></nav>
+<div class="side-bottom"><a href="../../nguoi-dung/dungchung/index.html">Đăng xuất</a></div></aside>
+<main class="main"><header class="topbar"><div><p class="crumb">YUNA · QUẢN TRỊ</p><h1>Danh mục dịch vụ & bảng giá</h1><p class="page-subtitle">Quản lý dịch vụ được chọn khi bệnh nhân đặt lịch.</p></div><button id="addService" class="primary" ng-click="open()">+ Thêm dịch vụ</button></header>
+<section class="panel catalog-wrap"><div class="catalog-toolbar"><input id="searchService" type="search" ng-model="searchText" placeholder="Tìm tên dịch vụ..." aria-label="Tìm dịch vụ"><span>{{visibleItems().length}} dịch vụ</span></div>
+<p id="catalogMessage" role="status">{{message}}</p><div class="patient-table-wrap"><table class="catalog-table"><thead><tr><th>Mã</th><th>Tên dịch vụ</th><th>Nhóm</th><th>Đơn giá</th><th>Thao tác</th></tr></thead><tbody><tr ng-repeat="item in visibleItems() track by (item.Id || item.id)">
+<td>{{item.Id || item.id}}</td><td>{{item.Name || item.name}}</td><td>{{item.Group || item.group}}</td><td>{{money(item.Price || item.price)}}</td>
+<td><div class="catalog-actions"><button type="button" ng-click="detail(item)">Xem</button><button type="button" ng-click="open(item)">Sửa</button><button type="button" ng-click="remove(item)">Xóa</button></div></td>
+</tr><tr ng-if="!visibleItems().length"><td colspan="5">Không có dịch vụ phù hợp.</td></tr></tbody></table></div></section>
+</main></div>
+<dialog class="catalog-modal" id="serviceDialog"><form id="serviceForm" ng-submit="save()"><h2>{{dialogTitle}}</h2>
+<label>Tên dịch vụ<input name="name" ng-model="form.name" maxlength="200" required></label><label>Nhóm dịch vụ<input name="group" ng-model="form.group" maxlength="100"></label>
+<label>Đơn giá (VNĐ)<input name="price" ng-model="form.price" type="number" min="0" step="1000" required></label><label><input name="active" ng-model="form.isActive" type="checkbox" style="display:inline;width:auto"> Đang hoạt động</label>
+<p id="dialogMessage">{{message}}</p><div class="catalog-actions"><button type="button" ng-click="close()">Đóng</button><button class="primary" type="submit" ng-disabled="loading">{{loading ? 'Đang lưu…' : 'Lưu'}}</button></div></form></dialog>
+<script src="../../nguoi-dung/dungchung/api-config.js"></script><script src="../../nguoi-dung/dungchung/angular.min.js"></script><script src="../../nguoi-dung/dungchung/angular-clinic.js"></script><script src="../../nguoi-dung/dungchung/common.js"></script>
+</body></html>

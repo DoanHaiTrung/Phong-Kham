@@ -102,9 +102,7 @@ function renderAudit() {
     const keyword = document.querySelector("#auditSearch")?.value.trim().toLocaleLowerCase("vi") || "";
     const action = document.querySelector("#auditAction")?.value || "";
     const filtered = dateRangeInvalid ? [] : auditLogs.filter((item) => {
-        const text = [auditValue(item, "actor"), auditValue(item, "action"), auditValue(item, "objectName"),
-            auditValue(item, "recordCode"), auditValue(item, "oldValue"), auditValue(item, "newValue"),
-            auditValue(item, "ipAddress"), auditValue(item, "device")]
+        const text = [auditValue(item, "actor"), auditValue(item, "action"), auditValue(item, "objectName"), auditValue(item, "recordCode")]
             .join(" ").toLocaleLowerCase("vi");
         const createdAt = auditValue(item, "createdAt");
         const day = createdAt ? new Date(createdAt).toISOString().slice(0, 10) : "";
@@ -142,11 +140,6 @@ function openAuditDetail(item) {
     if (!dialog || !content) return;
     const createdAt = auditValue(item, "createdAt");
     const date = createdAt ? new Date(createdAt) : null;
-    const formatAuditValue = (value) => {
-        if (!value) return "—";
-        try { return JSON.stringify(JSON.parse(value), null, 2); }
-        catch { return value; }
-    };
     const fields = [
         ["Mã nhật ký", auditValue(item, "id")],
         ["Người thao tác", auditValue(item, "actor")],
@@ -154,10 +147,6 @@ function openAuditDetail(item) {
         ["Đối tượng", auditValue(item, "objectName")],
         ["Mã bản ghi", auditValue(item, "recordCode")],
         ["Thời gian", date && !Number.isNaN(date.getTime()) ? date.toLocaleString("vi-VN") : "—"],
-        ["Giá trị cũ", formatAuditValue(auditValue(item, "oldValue"))],
-        ["Giá trị mới", formatAuditValue(auditValue(item, "newValue"))],
-        ["Địa chỉ IP", auditValue(item, "ipAddress")],
-        ["Thiết bị / User-Agent", auditValue(item, "device")],
         ["Nội dung", auditValue(item, "description") || auditValue(item, "details") || "Không có nội dung chi tiết."]
     ];
     content.replaceChildren(...fields.map(([label, value]) => {

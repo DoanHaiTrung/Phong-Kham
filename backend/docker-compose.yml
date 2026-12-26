@@ -53,17 +53,16 @@ services:
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
     restart: "no"
 
-  api-le-tan:
+  clinic-api:
     build:
       context: ..
-      dockerfile: backend/PhongKham-LeTan/PhongKham-LeTan/Dockerfile
+      dockerfile: backend/NguoiDung/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
       Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
       Jwt__Issuer: MedCare
       Jwt__Audience: MedCare.UI
-      Payments__Sandbox__WebhookSecret: ${SANDBOX_WEBHOOK_SECRET:?Set SANDBOX_WEBHOOK_SECRET in .env (at least 32 bytes)}
       Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:5500}
       Redis__ConnectionString: redis:6379,abortConnect=false
       Notifications__SmtpHost: mailhog
@@ -78,84 +77,15 @@ services:
     ports:
       - "5001:8080"
 
-  api-bac-si:
-    build:
-      context: ..
-      dockerfile: backend/PhongKham-BacSi/PhongKham-BacSi/Dockerfile
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
-      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
-      Jwt__Issuer: MedCare
-      Jwt__Audience: MedCare.UI
-      CLINICAL_RESULTS_DIR: /data/ClinicalResults
-      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:5500}
-      Redis__ConnectionString: redis:6379,abortConnect=false
-    depends_on:
-      db-init:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-    volumes:
-      - clinical-results:/data/ClinicalResults
-    ports:
-      - "5004:8080"
-
-  api-duoc-si:
-    build:
-      context: ..
-      dockerfile: backend/PhongKham-DuocSi/PhongKham-DuocSi/Dockerfile
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
-      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
-      Jwt__Issuer: MedCare
-      Jwt__Audience: MedCare.UI
-      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:5500}
-      Redis__ConnectionString: redis:6379,abortConnect=false
-    depends_on:
-      db-init:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-    ports:
-      - "5005:8080"
-
-  api-benh-nhan:
-    build:
-      context: ..
-      dockerfile: backend/PhongKham-BenhNhan/PhongKham-BenhNhan/Dockerfile
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
-      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
-      Jwt__Issuer: MedCare
-      Jwt__Audience: MedCare.UI
-      CLINICAL_RESULTS_DIR: /data/ClinicalResults
-      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:5500}
-      Redis__ConnectionString: redis:6379,abortConnect=false
-    depends_on:
-      db-init:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-    volumes:
-      - clinical-results:/data/ClinicalResults
-    ports:
-      - "5006:8080"
-
   api-quan-tri:
     build:
       context: ..
-      dockerfile: backend/PhongKham-Admin/PhongKham-Admin/Dockerfile
+      dockerfile: backend/QuanTri/Dockerfile
     environment:
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
-      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:5500}
       Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
       Jwt__Issuer: MedCare
       Jwt__Audience: MedCare.UI
-      Redis__ConnectionString: redis:6379,abortConnect=false
     depends_on:
       db-init:
         condition: service_completed_successfully
@@ -165,15 +95,12 @@ services:
   api-dang-nhap:
     build:
       context: ..
-      dockerfile: backend/PhongKham-DangNhap/PhongKham-DangNhap/Dockerfile
+      dockerfile: backend/DangNhap/Dockerfile
     environment:
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
-      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:5500}
       Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
       Jwt__Issuer: MedCare
       Jwt__Audience: MedCare.UI
-      Redis__ConnectionString: redis:6379,abortConnect=false
     depends_on:
       db-init:
         condition: service_completed_successfully
@@ -183,24 +110,30 @@ services:
   gateway:
     build:
       context: ..
-      dockerfile: backend/PhongKham-Gateway/PhongKham-Gateway/Dockerfile
+      dockerfile: backend/Gateway/Dockerfile
     environment:
       ASPNETCORE_URLS: http://+:8080
       Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 bytes)}
       Jwt__Issuer: MedCare
       Jwt__Audience: MedCare.UI
-      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=PhongKhamm;User Id=medcare_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};TrustServerCertificate=True;Encrypt=True;ConnectRetryCount=3;ConnectRetryInterval=5"
-      Cors__AllowedOrigins__0: ${CORS_ALLOWED_ORIGIN:-http://localhost:5500}
-      Ocelot__ConfigFile: ocelot.Docker.json
-      AllowedHosts: "localhost;127.0.0.1;gateway"
+      Routes__0__DownstreamHostAndPorts__0__Host: api-dang-nhap
+      Routes__0__DownstreamHostAndPorts__0__Port: 8080
+      Routes__1__DownstreamHostAndPorts__0__Host: api-dang-nhap
+      Routes__1__DownstreamHostAndPorts__0__Port: 8080
+      Routes__2__DownstreamHostAndPorts__0__Host: api-dang-nhap
+      Routes__2__DownstreamHostAndPorts__0__Port: 8080
+      Routes__3__DownstreamHostAndPorts__0__Host: api-quan-tri
+      Routes__3__DownstreamHostAndPorts__0__Port: 8080
+      Routes__4__DownstreamHostAndPorts__0__Host: api-quan-tri
+      Routes__4__DownstreamHostAndPorts__0__Port: 8080
+      Routes__5__DownstreamHostAndPorts__0__Host: api-quan-tri
+      Routes__5__DownstreamHostAndPorts__0__Port: 8080
+      Routes__6__DownstreamHostAndPorts__0__Host: clinic-api
+      Routes__6__DownstreamHostAndPorts__0__Port: 8080
+      Routes__7__DownstreamHostAndPorts__0__Host: clinic-api
+      Routes__7__DownstreamHostAndPorts__0__Port: 8080
     depends_on:
-      api-le-tan:
-        condition: service_started
-      api-bac-si:
-        condition: service_started
-      api-duoc-si:
-        condition: service_started
-      api-benh-nhan:
+      clinic-api:
         condition: service_started
       api-quan-tri:
         condition: service_started
@@ -212,4 +145,3 @@ services:
 volumes:
   sqlserver-data:
   redis-data:
-  clinical-results:

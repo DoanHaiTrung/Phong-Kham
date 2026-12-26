@@ -1,8 +1,0 @@
-2026-12-25 19:17:40.076 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
-2026-12-25 19:17:40.487 +07:00 [INF] Now listening on: https://localhost:5106
-2026-12-25 19:17:40.488 +07:00 [INF] Now listening on: http://localhost:5006
-2026-12-25 19:17:40.491 +07:00 [INF] Application started. Press Ctrl+C to shut down.
-2026-12-25 19:17:40.492 +07:00 [INF] Hosting environment: Development
-2026-12-25 19:17:40.493 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\PhongKham-BenhNhan\PhongKham-BenhNhan
-2026-12-25 19:18:08.203 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5006/swagger/index.html - null null
-2026-12-25 19:18:08.303 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5006/swagger/index.html - 200 null text/html;charset=utf-8 132.7976ms

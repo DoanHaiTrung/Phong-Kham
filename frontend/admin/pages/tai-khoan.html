@@ -4,29 +4,29 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Tài khoản & phân quyền</title>
-    <link rel="stylesheet" href="../../dangnhap/app-shell.css?v=20261225-account-avatar-removed">
+    <link rel="stylesheet" href="../../nguoi-dung/dungchung/common.css?v=20261220-hide-hints">
     <link rel="stylesheet" href="../css/tai-khoan.css?v=20261220-full-width">
-    <link rel="stylesheet" href="../../dangnhap/glass-theme.css">
+    <link rel="stylesheet" href="../../nguoi-dung/dungchung/glass-theme.css">
 </head>
-<body class="users-page" data-angular-api="AdminApi">
+<body class="users-page">
     <div class="app-shell">
         <aside class="sidebar">
-            <a class="brand" href="../../index.html"><span class="brand-mark">✚</span><span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span></a>
+            <a class="brand" href="../../nguoi-dung/dungchung/index.html"><span class="brand-mark">✚</span><span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span></a>
             <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
             <nav class="side-nav">
                 <a data-page="dashboard" href="../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
-                <a data-page="appointments" href="../../phongkham/letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
-                <a data-page="patients" href="../../phongkham/letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
-                <a data-page="encounters" href="../../phongkham/bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
-                <a data-page="prescriptions" href="../../phongkham/bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
-                <a data-page="pharmacy" href="../../phongkham/duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
-                <a data-page="invoices" href="../../phongkham/letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="appointments" href="../../nguoi-dung/letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../nguoi-dung/letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../nguoi-dung/bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../nguoi-dung/bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../nguoi-dung/duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../nguoi-dung/letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
                 <a data-page="reports" href="../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
                 <a data-page="staff" href="../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
                 <a data-page="users" href="../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
                 <a data-page="audit" href="../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
-            </nav>
-            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../../index.html">↪ Đăng xuất</a></div>
+            <a data-page="services" href="../../admin/pages/dich-vu.html"><span class="nav-icon">▤</span>Danh mục dịch vụ & bảng giá</a></nav>
+            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../../nguoi-dung/dungchung/index.html">↪ Đăng xuất</a></div>
         </aside>
         <main class="main">
             <header class="topbar">
@@ -43,7 +43,6 @@
                 <section class="panel permission-toolbar">
                     <label class="field"><span>Loại tài khoản</span><select class="select" id="accountRole"><option value="">Tất cả loại tài khoản</option></select></label>
                     <label class="field"><span>Trạng thái</span><select class="select" id="accountStatusFilter"><option value="">Tất cả trạng thái</option><option value="active">Đang hoạt động</option><option value="inactive">Đã vô hiệu hóa</option></select></label>
-                    <button class="btn btn-primary" id="newStaffFromAccounts" type="button">＋ Thêm nhân sự</button>
                 </section>
                 <section class="panel account-list-panel">
                     <div class="panel-head"><div><h2>Danh sách toàn bộ tài khoản</h2></div></div>
@@ -56,28 +55,11 @@
                     <div id="accountPagination" class="account-pagination" aria-label="Phân trang tài khoản"></div>
                 </section>
             </div>
-            <dialog id="permissionDialog" class="detail-dialog">
-                <button class="btn btn-icon btn-secondary dialog-close" id="closePermissionDialog" type="button" aria-label="Đóng">×</button>
-                <p class="detail-eyebrow">PHÂN QUYỀN TÀI KHOẢN</p>
-                <h2 id="permissionDialogTitle">Phân quyền</h2>
-                <p class="muted">Chọn quyền xem, thêm, sửa và xóa theo từng chức năng.</p>
-                <form id="permissionForm">
-                    <div id="permissionRows" class="permission-editor-rows"></div>
-                    <div class="actions">
-                        <button class="btn btn-secondary" id="cancelPermissionDialog" type="button">Hủy</button>
-                        <button class="btn btn-primary" type="submit">Lưu phân quyền</button>
-                    </div>
-                </form>
-            </dialog>
         </main>
     </div>
     <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
-    <script src="../../dangnhap/api-config.js?v=20261225-direct-api"></script>
-    <script src="../../dangnhap/app-shell.js?v=20261225-account-avatar-removed"></script>
-    <script src="../../angular/angular-1.8.2.min.js"></script>
-    <script src="../../angular/global.js?v=20261225-direct-api"></script><script src="../../angular/home.js?v=20261224-home-permissions-2"></script>
-    <script src="../../angular/admin.js?v=20261224-flat-angular"></script>
-        <script>angular.bootstrap(document, ["MedCareShell", "MedCareAdmin"]);</script>
+    <script src="../../nguoi-dung/dungchung/api-config.js?v=20261219-gateway"></script>
+    <script src="../../nguoi-dung/dungchung/common.js?v=20261220-nav-unlock"></script>
     <script src="../js/tai-khoan.js?v=20261220-account-detail"></script>
 </body>
 </html>

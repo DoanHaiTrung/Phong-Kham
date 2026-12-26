@@ -1,16 +1,14 @@
-(() => {
+(function () {
     "use strict";
-
-    angular.module("MedCarePatient", ["MedCareCore"]).factory("PatientApi", ["ApiClient", function (api) {
-        return {
-            request: (path, options) => api.request(path, options),
-            profile: () => api.request("/portal/profile"),
-            appointments: () => api.request("/portal/appointments"),
-            createAppointment: (appointment) => api.request("/portal/appointments", { method: "POST", body: appointment }),
-            encounters: () => api.request("/portal/encounters"),
-            clinicalTests: () => api.request("/portal/clinical-tests"),
-            prescriptions: () => api.request("/portal/prescriptions"),
-            invoices: () => api.request("/portal/invoices")
-        };
-    }]);
+    angular.module("MedCare.Patient", ["MedCare.Shared"])
+        .controller("PatientPortalController", ["$scope", "PortalBootstrap", function ($scope, portal) {
+            $scope.portal = { loading: true, ready: false, error: "", services: [], specialties: [], permissions: [] };
+            portal.load("Bệnh nhân").then(function (data) {
+                angular.extend($scope.portal, data, { ready: true });
+            }, function (error) {
+                $scope.portal.error = error.message || "Không xác thực được tài khoản.";
+            }).finally(function () {
+                $scope.portal.loading = false;
+            });
+        }]);
 })();

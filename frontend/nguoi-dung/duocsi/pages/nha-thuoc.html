@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yuna | Nhà thuốc</title>
+    <link rel="stylesheet" href="../../dungchung/common.css?v=20261220-hide-hints">
+    <link rel="stylesheet" href="../css/nha-thuoc.css">
+    <link rel="stylesheet" href="../../dungchung/glass-theme.css">
+    <script src="../../dungchung/angular.min.js"></script>
+</head>
+<body class="pharmacy-page" ng-app="MedCare.Pharmacist" data-login-url="../../dungchung/index.html">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../dungchung/index.html">
+                <span class="brand-mark">✚</span>
+                <span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span>
+            </a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="../../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="../../letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="../../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="staff" href="../../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
+                <a data-page="users" href="../../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="../../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            </nav>
+            <div class="side-bottom">
+                <a href="#">▣ Cài đặt hệ thống</a>
+                <a href="../../dungchung/index.html">↪ Đăng xuất</a>
+            </div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <p class="crumb" id="pageCrumb">YUNA · NGHIỆP VỤ</p>
+                    <h1 id="pageTitle">Nhà thuốc</h1>
+                </div>
+                <div class="user-chip">
+                    <span>Xin chào, <b>Người dùng</b></span>
+                    <span class="avatar">U</span>
+                </div>
+            </header>
+            <details class="angular-context" ng-controller="PharmacistPortalController">
+                <summary>
+                    <span ng-if="portal.loading">AngularJS · Đang tải danh mục và quyền qua Gateway...</span>
+                    <span ng-if="portal.error" class="angular-context-error">{{portal.error}}</span>
+                    <span ng-if="portal.ready">AngularJS · {{portal.user.displayName}} · {{portal.permissions.length}} quyền chức năng</span>
+                    <span ng-if="portal.ready">Dịch vụ {{portal.services.length}} · Chuyên khoa {{portal.specialties.length}}</span>
+                </summary>
+                <div class="angular-context-content" ng-if="portal.ready">
+                    <section><h3>Dịch vụ khám</h3><ul><li ng-if="portal.serviceError" class="angular-context-error">{{portal.serviceError}}</li><li ng-repeat="service in portal.services track by (service.id || service.Id || $index)">{{service.name || service.Name}} <span ng-if="service.price || service.Price">· {{service.price || service.Price | number}} đ</span></li><li ng-if="!portal.services.length && !portal.serviceError">Chưa có danh mục dịch vụ.</li></ul></section>
+                    <section><h3>Chuyên khoa</h3><ul><li ng-if="portal.specialtyError" class="angular-context-error">{{portal.specialtyError}}</li><li ng-repeat="specialty in portal.specialties track by (specialty.id || specialty.Id || $index)">{{specialty.name || specialty.Name}}</li><li ng-if="!portal.specialties.length && !portal.specialtyError">Chưa có danh mục chuyên khoa.</li></ul></section>
+                    <section><h3>Quyền do máy chủ cấp</h3><ul><li ng-repeat="permission in portal.permissions track by permission.feature"><span class="permission-label">{{permission.feature}}:</span> {{permission.canView ? 'Xem' : ''}}{{permission.canCreate ? ' · Thêm' : ''}}{{permission.canEdit ? ' · Sửa' : ''}}{{permission.canDelete ? ' · Xóa' : ''}}</li><li ng-if="!portal.permissions.length">Chưa được cấp quyền chức năng.</li></ul></section>
+                </div>
+            </details>
+            <div id="apiError" class="panel api-error" hidden>
+                <h2>Không tải được dữ liệu</h2>
+                <p>Không thể tải dữ liệu từ hệ thống.</p>
+                <code></code>
+            </div>
+            <div id="pageContent">
+                <div class="toolbar pharmacy-toolbar">
+                    <input class="search" id="drugSearch" type="search" placeholder="Tìm theo tên thuốc, hoạt chất hoặc mã...">
+                    <select id="drugStockFilter" class="select filter-select" aria-label="Lọc tình trạng tồn kho">
+                        <option value="">Tất cả mức tồn</option><option value="low">Sắp hết</option><option value="available">Còn hàng</option>
+                    </select>
+                    <button class="btn btn-export" id="exportDrugsButton" type="button">Xuất Excel</button>
+                    <button class="btn btn-primary" id="newDrugButton" type="button">＋ Thêm thuốc</button>
+                    <button class="btn btn-success" id="stockInButton" type="button">＋ Nhập kho</button>
+                    <button class="btn btn-danger-outline" id="stockOutButton" type="button">− Xuất kho</button>
+                </div>
+                <nav class="pharmacy-tabs" role="tablist" aria-label="Khu vực quản lý thuốc">
+                    <button type="button" class="pharmacy-tab" role="tab" id="catalogTab" aria-controls="catalogPanel" data-pharmacy-view="catalog" aria-selected="false"><span>▤</span> Danh mục thuốc</button>
+                    <button type="button" class="pharmacy-tab is-active" role="tab" id="stockTab" aria-controls="stockPanel" data-pharmacy-view="stock" aria-selected="true"><span>▣</span> Kho thuốc</button>
+                </nav>
+                <section class="panel pharmacy-panel" id="catalogPanel" role="tabpanel" aria-labelledby="catalogTab" data-pharmacy-panel="catalog" hidden>
+                    <div class="panel-head"><div><h2>Danh mục thuốc</h2><p class="muted">Thông tin, hoạt chất, hàm lượng và giá của từng loại thuốc.</p></div></div>
+                    <div class="table-wrap">
+                        <p class="table-loading catalog-loading" role="status" hidden>Đang tải danh mục thuốc…</p>
+                        <table id="drugCatalogTable" hidden><thead></thead><tbody></tbody></table>
+                    </div>
+                </section>
+                <section class="panel pharmacy-panel" id="stockPanel" role="tabpanel" aria-labelledby="stockTab" data-pharmacy-panel="stock">
+                    <div class="panel-head"><div><h2>Kho thuốc</h2><p class="muted">Theo dõi số lượng hiện có, hạn dùng và nhập/xuất kho.</p></div></div>
+                    <div class="table-wrap">
+                        <p id="drugsLoading" class="table-loading" role="status">Đang tải tồn kho…</p>
+                        <table id="drugsTable" hidden><thead></thead><tbody></tbody></table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <dialog id="stockMovementDialog" class="detail-dialog stock-dialog">
+        <button class="btn btn-icon btn-secondary dialog-close" type="button" aria-label="Đóng" title="Đóng">×</button>
+        <h2 id="stockMovementTitle">Nhập kho</h2>
+        <p class="muted" id="stockMovementDescription"></p>
+        <form id="stockMovementForm">
+            <label class="field"><span>Thuốc</span><select name="drugId" required></select></label>
+            <label class="field"><span>Số lượng</span><input name="quantity" type="number" min="1" step="1" required></label>
+            <label class="field"><span>Lý do</span><select name="reasonType" required></select></label>
+            <label class="field"><span>Ghi chú thêm (không bắt buộc)</span><textarea name="note" maxlength="250" rows="2"></textarea></label>
+            <p class="stock-form-message" role="status"></p>
+            <div class="actions"><button type="button" class="btn btn-secondary" data-cancel>Hủy</button><button type="submit" class="btn btn-success">Xác nhận</button></div>
+        </form>
+    </dialog>
+    <dialog id="drugEditorDialog" class="detail-dialog stock-dialog">
+        <button class="btn btn-icon btn-secondary dialog-close" type="button" aria-label="Đóng" title="Đóng">×</button>
+        <h2 id="drugEditorTitle">Thêm thuốc vào danh mục</h2>
+        <form id="drugEditorForm">
+            <label class="field"><span>Tên thuốc</span><input name="name" maxlength="200" required></label>
+            <label class="field"><span>Hoạt chất</span><input name="activeIngredient" maxlength="200" required></label>
+            <label class="field"><span>Hàm lượng/quy cách</span><input name="strength" maxlength="100" required></label>
+            <label class="field"><span>Đơn vị quản lý</span><select name="unit" required><option>Viên</option><option>Gói</option><option>Ống</option><option>Lọ</option><option>Chai</option><option>Tuýp</option><option>Vỉ</option><option>Hộp</option></select></label>
+            <label class="field"><span>Hạn sử dụng</span><input name="expiryDate" type="date"></label>
+            <label class="field"><span>Giá tham khảo/đơn vị (VNĐ)</span><input name="price" type="number" min="0" step="100" required></label>
+            <label class="field"><span>Trạng thái</span><select name="isActive"><option value="true">Đang bán</option><option value="false">Ngừng bán</option></select></label>
+            <p class="stock-form-message" role="status"></p>
+            <div class="actions"><button type="button" class="btn btn-secondary" data-cancel>Hủy</button><button type="submit" class="btn btn-success">Lưu thuốc</button></div>
+        </form>
+    </dialog>
+    <template id="toastTemplate">
+        <div class="toast">✓ <span class="toast-message"></span></div>
+    </template>
+    <script src="../../dungchung/api-config.js?v=20261219-gateway"></script>
+    <script src="../../../angular/global.js"></script>
+    <script src="../../../angular/duocsi.js"></script>
+    <script src="../../dungchung/common.js?v=20261220-nav-unlock"></script>
+    <script src="../js/nha-thuoc.js?v=20261220-admin-crud"></script>
+</body>
+</html>
+

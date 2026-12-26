@@ -12,30 +12,3 @@
 .account-pagination-controls .btn { min-width: 42px; padding-inline: 14px; }
 .account-pagination-ellipsis { align-self: center; color: var(--muted, #64748b); }
 @media (max-width: 600px) { .account-pagination { align-items: stretch; flex-direction: column; } }
-.permission-editor-rows {
-    display: grid;
-    gap: 10px;
-    margin: 18px 0;
-}
-
-.permission-editor-row {
-    display: grid;
-    grid-template-columns: minmax(180px, 1fr) repeat(4, auto);
-    gap: 14px;
-    align-items: center;
-    padding: 10px 12px;
-    border: 1px solid var(--line, #dfe5ed);
-    border-radius: 10px;
-}
-
-.permission-editor-row label {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-}
-
-@media (max-width: 760px) {
-    .permission-editor-row { grid-template-columns: 1fr 1fr; }
-    .permission-editor-row strong { grid-column: 1 / -1; }
-}

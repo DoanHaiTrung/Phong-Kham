@@ -1,4 +1,4 @@
-USE PhongKhamm;
+﻿USE PhongKhamm;
 GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
@@ -26,13 +26,13 @@ GO
         (N'Admin',N'Đơn thuốc',1,1,1,1),(N'Admin',N'Kho thuốc',1,1,1,1),
         (N'Admin',N'Hóa đơn',1,1,1,1),(N'Admin',N'Báo cáo',1,1,1,1),
         (N'Admin',N'Tài khoản & phân quyền',1,1,1,1),(N'Admin',N'Nhật ký hệ thống',1,1,1,1),
-        (N'Lễ tân',N'Tổng quan',1,0,0,0),(N'Lễ tân',N'Lịch hẹn',1,0,1,0),
+        (N'Lễ tân',N'Tổng quan',1,0,0,0),(N'Lễ tân',N'Lịch hẹn',1,1,1,0),
         (N'Lễ tân',N'Bệnh nhân',1,1,1,0),(N'Lễ tân',N'Hóa đơn',1,1,1,0),
         (N'Bác sĩ',N'Tổng quan',1,0,0,0),(N'Bác sĩ',N'Lịch hẹn',1,0,0,0),
         (N'Bác sĩ',N'Bệnh nhân',1,0,0,0),(N'Bác sĩ',N'Khám bệnh',1,1,1,0),
         (N'Bác sĩ',N'Đơn thuốc',1,1,1,0),
         (N'Dược sĩ',N'Tổng quan',1,0,0,0),(N'Dược sĩ',N'Đơn thuốc',1,0,0,0),
-        (N'Dược sĩ',N'Kho thuốc',1,1,1,1)
+        (N'Dược sĩ',N'Kho thuốc',1,1,1,0)
     ) AS seed(RoleName, Feature, CanView, CanCreate, CanEdit, CanDelete)
 )
 INSERT dbo.VaiTroQuyen(MaVaiTro, MaChucNang, DuocXem, DuocThem, DuocSua, DuocXoa)
@@ -44,13 +44,6 @@ WHERE NOT EXISTS
     SELECT 1 FROM dbo.VaiTroQuyen existing
     WHERE existing.MaVaiTro = role.MaVaiTro AND existing.MaChucNang = permission.Feature
 );
-GO
-
--- Dược sĩ được ngừng hoạt động thuốc; quyền xóa vẫn được kiểm tra theo tài khoản ở API.
-UPDATE dbo.VaiTroQuyen
-SET DuocXoa=1, NgayCapNhat=SYSUTCDATETIME()
-WHERE MaVaiTro=(SELECT MaVaiTro FROM dbo.VaiTro WHERE TenVaiTro=N'Dược sĩ')
-  AND MaChucNang=N'Kho thuốc';
 GO
 
 /* Reference retail prices per managed unit (VND), estimates for demo data. */
@@ -181,10 +174,6 @@ INSERT dbo.Thuoc(TenThuoc,HoatChat,HamLuong,DonViTinh,SoLuongTon,HanSuDung,DonGi
 SELECT d.TenThuoc,d.HoatChat,d.HamLuong,d.DonViTinh,d.SoLuongTon,d.HanSuDung,d.DonGia
 FROM @DemoThuoc d
 WHERE NOT EXISTS(SELECT 1 FROM dbo.Thuoc t WHERE t.TenThuoc=d.TenThuoc AND ISNULL(t.HamLuong,N'')=ISNULL(d.HamLuong,N'') AND t.DonViTinh=d.DonViTinh);
-INSERT dbo.KhoThuoc(MaThuoc,SoLuongTon,HanSuDung,DonGiaNhap)
-SELECT t.MaThuoc,t.SoLuongTon,t.HanSuDung,t.DonGia
-FROM dbo.Thuoc t
-WHERE NOT EXISTS(SELECT 1 FROM dbo.KhoThuoc k WHERE k.MaThuoc=t.MaThuoc);
 
 ;WITH DemoDrugRows AS
 (
@@ -220,31 +209,6 @@ FROM Numbers n
 WHERE NOT EXISTS(SELECT 1 FROM dbo.BenhNhan b WHERE b.SoDienThoai=CONCAT('0999',RIGHT(CONCAT('000000',n.So),6)));
 GO
 
-/* Repair existing demo patient names after older runs used the wrong console code page. */
-;WITH Numbers AS
-(
-    SELECT TOP(2000) ROW_NUMBER() OVER(ORDER BY a.object_id,b.object_id) AS So
-    FROM sys.all_objects a CROSS JOIN sys.all_objects b
-), DemoNames AS
-(
-    SELECT CONCAT(
-        CASE (So-1)%20 WHEN 0 THEN N'Nguyễn' WHEN 1 THEN N'Trần' WHEN 2 THEN N'Lê' WHEN 3 THEN N'Phạm' WHEN 4 THEN N'Hoàng' WHEN 5 THEN N'Vũ' WHEN 6 THEN N'Võ' WHEN 7 THEN N'Đặng' WHEN 8 THEN N'Bùi' WHEN 9 THEN N'Đỗ' WHEN 10 THEN N'Hồ' WHEN 11 THEN N'Ngô' WHEN 12 THEN N'Dương' WHEN 13 THEN N'Lý' WHEN 14 THEN N'Mai' WHEN 15 THEN N'Đinh' WHEN 16 THEN N'Cao' WHEN 17 THEN N'Tạ' WHEN 18 THEN N'Phan' ELSE N'Huỳnh' END,
-        N' ',
-        CASE WHEN So%2=0 THEN CASE (So-1)%12 WHEN 0 THEN N'Thị' WHEN 1 THEN N'Ngọc' WHEN 2 THEN N'Thu' WHEN 3 THEN N'Thanh' WHEN 4 THEN N'Kim' WHEN 5 THEN N'Mỹ' WHEN 6 THEN N'Hồng' WHEN 7 THEN N'Bích' WHEN 8 THEN N'Hoài' WHEN 9 THEN N'Phương' WHEN 10 THEN N'Như' ELSE N'Khánh' END ELSE CASE (So-1)%12 WHEN 0 THEN N'Văn' WHEN 1 THEN N'Minh' WHEN 2 THEN N'Hoàng' WHEN 3 THEN N'Đức' WHEN 4 THEN N'Quang' WHEN 5 THEN N'Quốc' WHEN 6 THEN N'Hữu' WHEN 7 THEN N'Thành' WHEN 8 THEN N'Gia' WHEN 9 THEN N'Bảo' WHEN 10 THEN N'Tuấn' ELSE N'Anh' END END,
-        N' ',
-        CASE WHEN So%2=0 THEN CASE (So-1)%12 WHEN 0 THEN N'An' WHEN 1 THEN N'Bình' WHEN 2 THEN N'Chi' WHEN 3 THEN N'Hà' WHEN 4 THEN N'Hương' WHEN 5 THEN N'Linh' WHEN 6 THEN N'Mai' WHEN 7 THEN N'Ngân' WHEN 8 THEN N'Nhi' WHEN 9 THEN N'Trang' WHEN 10 THEN N'Thảo' ELSE N'Vy' END ELSE CASE (So-1)%12 WHEN 0 THEN N'An' WHEN 1 THEN N'Bình' WHEN 2 THEN N'Khánh' WHEN 3 THEN N'Duy' WHEN 4 THEN N'Huy' WHEN 5 THEN N'Khang' WHEN 6 THEN N'Long' WHEN 7 THEN N'Nam' WHEN 8 THEN N'Phúc' WHEN 9 THEN N'Quân' WHEN 10 THEN N'Khải' ELSE N'Hải' END END) AS HoTen,
-        CONCAT('0999',RIGHT(CONCAT('000000',So),6)) AS SoDienThoai
-    FROM Numbers
-)
-UPDATE b SET HoTen=d.HoTen
-FROM dbo.BenhNhan b JOIN DemoNames d ON d.SoDienThoai=b.SoDienThoai
-WHERE b.SoDienThoai LIKE '0999%';
-
-UPDATE t SET HoTen=b.HoTen
-FROM dbo.TaiKhoan t JOIN dbo.BenhNhan b ON b.MaTaiKhoan=t.MaTaiKhoan
-WHERE b.SoDienThoai LIKE '0999%';
-GO
-
 /* Seeded demo accounts use the demo credential; rerunning the seed updates their password hash. */
 DECLARE @DemoHash VARCHAR(255)='pbkdf2-sha256$210000$kRwJQ8okWMfzox5CbQp2kg==$I1AuYMJuIebXnPEuniYFJJd80zhI14TsXPCPccxjU/Y=';
 DECLARE @TaiKhoanDemo TABLE(MaTaiKhoan NVARCHAR(20),TenDangNhap VARCHAR(50),HoTen NVARCHAR(150),Email VARCHAR(150),SoDienThoai VARCHAR(20),TenVaiTro NVARCHAR(50));
@@ -258,7 +222,7 @@ INSERT @TaiKhoanDemo VALUES
 (N'TK000007','mai.vu',N'Vũ Ngọc Mai','mai.vu@phongkham.local','0900000007',N'Bệnh nhân'),
 (N'TK000008','anh.hoang',N'Hoàng Đức Anh','anh.hoang@phongkham.local','0900000008',N'Bệnh nhân'),
 (N'TK000009','linh.bui',N'Bùi Khánh Linh','linh.bui@phongkham.local','0900000009',N'Bệnh nhân'),
-(N'TK000010','vy.vo',N'Võ Thanh Vy','vy.vo@phongkham.local','0900000099',N'Lễ tân'),
+(N'TK000010','vy.vo',N'Võ Thanh Vy','vy.vo@phongkham.local',NULL,N'Lễ tân'),
 (N'TK000011','thu.dang',N'Đặng Hoài Thu','thu.dang@phongkham.local','0900000011',N'Lễ tân'),
 (N'TK000012','ha.le',N'Lê Thu Hà','ha.le@phongkham.local','0900000012',N'Bác sĩ'),
 (N'TK000013','bao.vo',N'Võ Quốc Bảo','bao.vo@phongkham.local','0900000013',N'Bác sĩ'),
@@ -296,10 +260,10 @@ FROM dbo.TaiKhoan t
 JOIN @TaiKhoanDemo d ON d.MaTaiKhoan=t.MaTaiKhoan
     AND d.TenDangNhap=t.TenDangNhap AND d.Email=t.Email;
 
-UPDATE t SET HoTen=d.HoTen, SoDienThoai=d.SoDienThoai
+UPDATE t SET HoTen=d.HoTen
 FROM dbo.TaiKhoan t
 JOIN @TaiKhoanDemo d ON d.MaTaiKhoan=t.MaTaiKhoan
-WHERE t.HoTen<>d.HoTen OR ISNULL(t.SoDienThoai,'')<>ISNULL(d.SoDienThoai,'');
+WHERE t.HoTen<>d.HoTen;
 
 /* Keep a few staff accounts disabled so role/status filters have both values. */
 UPDATE t SET DangHoatDong=0
@@ -431,11 +395,6 @@ INSERT dbo.DonThuoc(MaLanKham,MaBenhNhan,BacSi,ChanDoan,LoiDan,TrangThai)
 SELECT k.MaLanKham,k.MaBenhNhan,k.BacSi,k.ChanDoan,N'Dùng thuốc đúng liều theo hướng dẫn, tái khám khi cần',N'Chờ cấp phát'
 FROM K k WHERE NOT EXISTS(SELECT 1 FROM dbo.DonThuoc d WHERE d.MaLanKham=k.MaLanKham AND d.DaXoa=0);
 GO
--- Đơn ở trạng thái chờ/đã cấp phát bắt buộc đã được bác sĩ xác nhận.
-UPDATE dbo.DonThuoc
-SET DaXacNhan=1
-WHERE DaXoa=0 AND TrangThai IN (N'Chờ cấp phát',N'Đã cấp phát') AND DaXacNhan=0;
-GO
 ;WITH D AS (SELECT MaThuoc,ROW_NUMBER() OVER(ORDER BY MaThuoc) AS So FROM dbo.Thuoc WHERE DangHoatDong=1),
 N AS (SELECT COUNT(*) AS Cnt FROM dbo.Thuoc WHERE DangHoatDong=1),
 R AS (SELECT d.MaDonThuoc,ROW_NUMBER() OVER(ORDER BY d.MaDonThuoc) AS So FROM dbo.DonThuoc d JOIN dbo.BenhNhan b ON b.MaBenhNhan=d.MaBenhNhan WHERE b.SoDienThoai LIKE '0999%' AND d.DaXoa=0)
@@ -447,13 +406,13 @@ GO
  FROM dbo.DonThuoc d JOIN dbo.BenhNhan b ON b.MaBenhNhan=d.MaBenhNhan LEFT JOIN dbo.ChiTietDonThuoc c ON c.MaDonThuoc=d.MaDonThuoc LEFT JOIN dbo.Thuoc t ON t.MaThuoc=c.MaThuoc
  WHERE b.SoDienThoai LIKE '0999%' AND d.DaXoa=0 GROUP BY d.MaDonThuoc,d.MaBenhNhan,d.MaLanKham)
 INSERT dbo.HoaDon(MaBenhNhan,MaLanKham,TienKham,TienThuoc,TienDichVu,PhuongThucThanhToan,TrangThai)
-SELECT k.MaBenhNhan,k.MaLanKham,COALESCE((SELECT TOP(1) DonGia FROM dbo.DichVu WHERE TenDichVu=N'Khám tổng quát' AND DangHoatDong=1 ORDER BY MaDichVu),0),k.TienThuoc,0,
+SELECT k.MaBenhNhan,k.MaLanKham,150000,k.TienThuoc,0,
        IIF(k.So%4=0,N'Tiền mặt',NULL),
        IIF(k.So%4=0,N'Đã thanh toán',N'Chưa thanh toán')
 FROM K k WHERE k.So%2=0 AND NOT EXISTS(SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=k.MaLanKham AND h.DaXoa=0);
 GO
-INSERT dbo.HoaDonChiTiet(MaHoaDon,MaThuoc,LoaiKhoanThu,NoiDung,SoLuong,DonGia)
-SELECT h.MaHoaDon,c.MaThuoc,N'THUOC',LEFT(CONCAT(t.TenThuoc,N' ',t.HamLuong,N' · ',c.LieuDung,N' · ',c.DuongDung),300),c.SoLuong,t.DonGia
+INSERT dbo.HoaDonChiTiet(MaHoaDon,MaThuoc,NoiDung,SoLuong,DonGia)
+SELECT h.MaHoaDon,c.MaThuoc,LEFT(CONCAT(t.TenThuoc,N' ',t.HamLuong,N' · ',c.LieuDung,N' · ',c.DuongDung),300),c.SoLuong,t.DonGia
 FROM dbo.HoaDon h
 JOIN dbo.DonThuoc d ON d.MaLanKham=h.MaLanKham AND d.DaXoa=0
 JOIN dbo.BenhNhan b ON b.MaBenhNhan=d.MaBenhNhan AND b.SoDienThoai LIKE '0999%'
@@ -464,21 +423,6 @@ GO
 
 IF NOT EXISTS(SELECT 1 FROM dbo.DichVu)
     INSERT dbo.DichVu(TenDichVu,NhomDichVu,DonGia) VALUES (N'Khám tổng quát',N'Khám bệnh',150000),(N'Xét nghiệm máu',N'Cận lâm sàng',120000),(N'Điện tim',N'Cận lâm sàng',90000),(N'Siêu âm ổ bụng',N'Chẩn đoán hình ảnh',250000);
-GO
-
-/* Seed specialty tariffs from the configurable consultation service price. */
-DECLARE @BaseExamFee DECIMAL(18,2);
-SELECT TOP(1) @BaseExamFee=DonGia FROM dbo.DichVu WHERE TenDichVu=N'Khám tổng quát' AND DangHoatDong=1 ORDER BY MaDichVu;
-IF @BaseExamFee IS NOT NULL
-BEGIN
-    INSERT dbo.BangGiaKham(ChuyenKhoa,DonGia)
-    SELECT DISTINCT l.ChuyenKhoa,@BaseExamFee FROM dbo.LichHen l
-    WHERE NULLIF(LTRIM(RTRIM(l.ChuyenKhoa)),N'') IS NOT NULL
-      AND NOT EXISTS(SELECT 1 FROM dbo.BangGiaKham g WHERE g.BacSi IS NULL AND g.ChuyenKhoa=l.ChuyenKhoa AND g.DangApDung=1);
-    IF NOT EXISTS(SELECT 1 FROM dbo.BangGiaKham
-                  WHERE BacSi IS NULL AND ChuyenKhoa=N'Khách vãng lai' AND DangApDung=1)
-        INSERT dbo.BangGiaKham(ChuyenKhoa,DonGia) VALUES(N'Khách vãng lai',@BaseExamFee);
-END;
 GO
 
 /* Keep names realistic on synthetic demo profiles from older seed versions; never touch non-demo patients. */
@@ -987,52 +931,6 @@ WHERE k.DaXoa = 0 AND k.TrangThai = N'Hoàn thành'
 COMMIT TRANSACTION;
 GO
 
-/* Demo physician directory and weekly availability; administrators may replace these hours. */
-INSERT dbo.ChuyenKhoa(TenChuyenKhoa)
-SELECT DISTINCT LTRIM(RTRIM(h.ChuyenKhoa))
-FROM dbo.LichHen h
-WHERE NULLIF(LTRIM(RTRIM(h.ChuyenKhoa)),N'') IS NOT NULL
-  AND NOT EXISTS(SELECT 1 FROM dbo.ChuyenKhoa ck WHERE ck.TenChuyenKhoa=LTRIM(RTRIM(h.ChuyenKhoa)));
-
-INSERT dbo.BacSiChuyenKhoa(MaTaiKhoan,MaChuyenKhoa,HoSo)
-SELECT DISTINCT t.MaTaiKhoan,ck.MaChuyenKhoa,N'Hồ sơ chuyên môn mẫu; vui lòng cập nhật bởi quản trị viên.'
-FROM dbo.TaiKhoan t
-JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro AND v.TenVaiTro=N'Bác sĩ'
-JOIN dbo.LichHen h ON h.BacSi IN(t.HoTen,CONCAT(N'BS. ',t.HoTen))
-JOIN dbo.ChuyenKhoa ck ON ck.TenChuyenKhoa=h.ChuyenKhoa
-WHERE t.DangHoatDong=1
-  AND NOT EXISTS(SELECT 1 FROM dbo.BacSiChuyenKhoa x WHERE x.MaTaiKhoan=t.MaTaiKhoan AND x.MaChuyenKhoa=ck.MaChuyenKhoa);
-
-INSERT dbo.BacSiLichLamViec(MaTaiKhoan,NgayTrongTuan,GioBatDau,GioKetThuc)
-SELECT t.MaTaiKhoan,d.NgayTrongTuan,d.GioBatDau,d.GioKetThuc
-FROM dbo.TaiKhoan t
-JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro AND v.TenVaiTro=N'Bác sĩ'
-CROSS JOIN (VALUES
-    (CONVERT(TINYINT,1),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'17:00')),
-    (CONVERT(TINYINT,2),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'17:00')),
-    (CONVERT(TINYINT,3),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'17:00')),
-    (CONVERT(TINYINT,4),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'17:00')),
-    (CONVERT(TINYINT,5),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'17:00')),
-    (CONVERT(TINYINT,6),CONVERT(TIME(0),'09:00'),CONVERT(TIME(0),'13:00'))
-) d(NgayTrongTuan,GioBatDau,GioKetThuc)
-WHERE t.DangHoatDong=1
-  AND EXISTS(SELECT 1 FROM dbo.BacSiChuyenKhoa x WHERE x.MaTaiKhoan=t.MaTaiKhoan)
-  AND NOT EXISTS(SELECT 1 FROM dbo.BacSiLichLamViec x WHERE x.MaTaiKhoan=t.MaTaiKhoan AND x.NgayTrongTuan=d.NgayTrongTuan);
-GO
-
-/* Create auditable opening lots for demo inventory that predates lot tracking. */
-DECLARE @OpeningLots TABLE(MaLo BIGINT,MaThuoc NVARCHAR(30),SoLuong INT);
-INSERT dbo.ThuocLo(MaThuoc,SoLo,HanSuDung,SoLuongTon,DonGiaNhap)
-OUTPUT inserted.MaLo,inserted.MaThuoc,inserted.SoLuongTon INTO @OpeningLots
-SELECT t.MaThuoc,CONCAT(N'DEMO-',t.MaThuoc),t.HanSuDung,t.SoLuongTon,0
-FROM dbo.Thuoc t
-WHERE t.SoLuongTon>0
-  AND NOT EXISTS(SELECT 1 FROM dbo.ThuocLo l WHERE l.MaThuoc=t.MaThuoc AND l.SoLuongTon>0);
-INSERT dbo.KhoGiaoDich(MaThuoc,MaLo,LoaiGiaoDich,SoLuong,TonTruoc,TonSau,LyDo,NguoiThucHien)
-SELECT MaThuoc,MaLo,N'NHAP',SoLuong,0,SoLuong,N'Nạp tồn ban đầu cho dữ liệu demo',N'Demo seed'
-FROM @OpeningLots;
-GO
-
 /* Ensure every completed encounter has a paid invoice for patient viewing. */
 BEGIN TRANSACTION;
 
@@ -1069,8 +967,8 @@ WHERE k.DaXoa = 0 AND k.TrangThai = N'Hoàn thành'
   AND NOT EXISTS
   (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham = k.MaLanKham AND h.DaXoa = 0);
 
-INSERT dbo.HoaDonChiTiet (MaHoaDon, MaThuoc, LoaiKhoanThu, NoiDung, SoLuong, DonGia)
-SELECT h.MaHoaDon, c.MaThuoc, N'THUOC', t.TenThuoc, c.SoLuong, t.DonGia
+INSERT dbo.HoaDonChiTiet (MaHoaDon, MaThuoc, NoiDung, SoLuong, DonGia)
+SELECT h.MaHoaDon, c.MaThuoc, t.TenThuoc, c.SoLuong, t.DonGia
 FROM dbo.HoaDon h
 INNER JOIN dbo.DonThuoc d ON d.MaLanKham = h.MaLanKham AND d.DaXoa = 0
 INNER JOIN dbo.ChiTietDonThuoc c ON c.MaDonThuoc = d.MaDonThuoc
@@ -1081,4 +979,22 @@ WHERE h.DaXoa = 0
    WHERE existing.MaHoaDon = h.MaHoaDon AND existing.MaThuoc = c.MaThuoc);
 
 COMMIT TRANSACTION;
+GO
+
+GO
+/* Bổ sung quyền workflow thu phí đơn thuốc cho lễ tân và cấp phát cho dược sĩ. */
+DECLARE @RoleReception NVARCHAR(20)=(SELECT TOP(1) MaVaiTro FROM dbo.VaiTro WHERE TenVaiTro=N'Lễ tân');
+DECLARE @RolePharmacy NVARCHAR(20)=(SELECT TOP(1) MaVaiTro FROM dbo.VaiTro WHERE TenVaiTro=N'Dược sĩ');
+IF @RoleReception IS NOT NULL
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM dbo.VaiTroQuyen WHERE MaVaiTro=@RoleReception AND MaChucNang=N'Đơn thuốc')
+        INSERT dbo.VaiTroQuyen(MaVaiTro,MaChucNang,DuocXem,DuocThem,DuocSua,DuocXoa)
+        VALUES(@RoleReception,N'Đơn thuốc',1,0,1,0);
+    ELSE
+        UPDATE dbo.VaiTroQuyen SET DuocXem=1,DuocThem=0,DuocSua=1,DuocXoa=0,NgayCapNhat=SYSUTCDATETIME()
+        WHERE MaVaiTro=@RoleReception AND MaChucNang=N'Đơn thuốc';
+END;
+IF @RolePharmacy IS NOT NULL
+    UPDATE dbo.VaiTroQuyen SET DuocXem=1,DuocThem=0,DuocSua=1,DuocXoa=0,NgayCapNhat=SYSUTCDATETIME()
+    WHERE MaVaiTro=@RolePharmacy AND MaChucNang=N'Đơn thuốc';
 GO
