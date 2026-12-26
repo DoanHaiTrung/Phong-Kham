@@ -51,7 +51,6 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
             Clinic.GetPermissions(id!)));
     }
 
-    /// <summary>Trả thông tin hồ sơ cơ bản của tài khoản đang đăng nhập.</summary>
     [HttpGet("taikhoan/hoso")]
     [ProducesResponseType(typeof(ClinicUserProfileModel), StatusCodes.Status200OK)]
     public ActionResult<ClinicUserProfileModel> GetProfile()
@@ -62,28 +61,6 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
         return profile is null ? NotFound() : Ok(profile);
     }
 
-    /// <summary>Cập nhật ảnh đại diện của chính tài khoản đang đăng nhập.</summary>
-    [HttpPut("taikhoan/avatar")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public ActionResult UpdateAvatar([FromBody] UpdateClinicAvatarRequest request)
-    {
-        const int maxDataUrlLength = 500_000;
-        var image = request.AvatarDataUrl;
-        var validImageType = image.StartsWith("data:image/jpeg;base64,", StringComparison.OrdinalIgnoreCase)
-            || image.StartsWith("data:image/png;base64,", StringComparison.OrdinalIgnoreCase)
-            || image.StartsWith("data:image/webp;base64,", StringComparison.OrdinalIgnoreCase);
-        if (image.Length > maxDataUrlLength || !validImageType)
-            return BadRequest("Ảnh đại diện cần là JPG, PNG hoặc WebP và không vượt quá 350 KB sau khi xử lý.");
-        try { Convert.FromBase64String(image[(image.IndexOf(',') + 1)..]); }
-        catch (FormatException) { return BadRequest("Dữ liệu ảnh không hợp lệ."); }
-
-        var accountId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-        if (string.IsNullOrWhiteSpace(accountId)) return Unauthorized();
-        Clinic.UpdateUserAvatar(accountId, image);
-        return NoContent();
-    }
-
-    /// <summary>Đổi mật khẩu bằng cách xác minh mật khẩu hiện tại.</summary>
     [HttpPut("taikhoan/matkhau")]
     [EnableRateLimiting("auth")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -109,7 +86,6 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
         return Ok(new { message = "Nếu email thuộc tài khoản đang hoạt động, hướng dẫn đặt lại mật khẩu sẽ được gửi." });
     }
 
-    /// <summary>Đặt mật khẩu mới bằng token dùng một lần còn hiệu lực.</summary>
     [AllowAnonymous]
     [HttpPost("login/forgot-password/phone")]
     [EnableRateLimiting("auth")]

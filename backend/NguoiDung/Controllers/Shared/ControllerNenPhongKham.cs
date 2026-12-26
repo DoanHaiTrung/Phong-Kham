@@ -4,7 +4,6 @@ using System;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Chung dịch vụ và phản hồi CRUD cho các controller nghiệp vụ.</summary>
 public abstract class ControllerNenPhongKham(IClinicBusiness clinic) : ControllerBase
 {
     protected IClinicBusiness Clinic { get; } = clinic;

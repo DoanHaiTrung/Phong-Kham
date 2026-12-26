@@ -7,7 +7,6 @@ using PhongKham.API.Services;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Tra cứu và quản lý danh mục thuốc.</summary>
 [ApiController]
 [Authorize]
 [Route("api")]
@@ -43,7 +42,6 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
     [PermissionAuthorize("Kho thuốc", PermissionAction.Edit)]
     public ActionResult UpdateDrug(string id, [FromBody] SaveClinicDrugRequest request) => UpdatedResponse(() => Clinic.UpdateDrug(id, request));
 
-    /// <summary>Ghi nhận nhập hoặc xuất kho và cập nhật tồn kho nguyên tử.</summary>
     [HttpPost("duocsi/kho/giaodich")]
     [Authorize(Roles = "Dược sĩ,Admin")]
     [PermissionAuthorize("Kho thuốc", PermissionAction.Edit)]

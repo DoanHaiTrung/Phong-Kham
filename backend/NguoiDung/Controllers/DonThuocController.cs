@@ -6,7 +6,6 @@ using PhongKham.Model;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Tra cứu và tạo đơn thuốc theo lượt khám.</summary>
 [ApiController]
 [Authorize]
 [Route("api")]
@@ -72,7 +71,6 @@ public sealed class DonThuocController(IClinicBusiness clinic) : ControllerNenPh
         return StatusCode(StatusCodes.Status201Created, new { success = true });
     }
 
-    /// <summary>Bác sĩ cập nhật đơn thuốc trước khi chuyển dược sĩ cấp phát.</summary>
     [HttpPut("donthuoc/{id}")]
     [Authorize(Roles = "Bác sĩ,Admin")]
     [PermissionAuthorize("Đơn thuốc", PermissionAction.Edit)]
@@ -92,7 +90,6 @@ public sealed class DonThuocController(IClinicBusiness clinic) : ControllerNenPh
         return UpdatedResponse(() => Clinic.UpdatePrescription(id, request));
     }
 
-    /// <summary>Bác sĩ xóa mềm đơn thuốc chưa thanh toán.</summary>
     [HttpDelete("donthuoc/{id}")]
     [Authorize(Roles = "Admin")]
     [PermissionAuthorize("Đơn thuốc", PermissionAction.Delete)]
@@ -103,7 +100,6 @@ public sealed class DonThuocController(IClinicBusiness clinic) : ControllerNenPh
         return DeletedResponse(() => Clinic.DeletePrescription(id));
     }
 
-    /// <summary>Dược sĩ xác nhận cấp phát; nếu thiếu tồn kho, hệ thống ghi nhận chưa cấp và chuyển lễ tân.</summary>
     [HttpPost("donthuoc/{id}/capphat")]
     [Authorize(Roles = "Dược sĩ,Admin")]
     [PermissionAuthorize("Đơn thuốc", PermissionAction.Edit)]
@@ -133,7 +129,6 @@ public sealed class DonThuocController(IClinicBusiness clinic) : ControllerNenPh
         }
     }
 
-    /// <summary>Lễ tân thu phí sau khi dược sĩ đã xác nhận cấp phát hoặc ghi nhận chưa cấp.</summary>
     [HttpPost("donthuoc/{id}/thanhtoan")]
     [Authorize(Roles = "Lễ tân,Admin")]
     [PermissionAuthorize("Đơn thuốc", PermissionAction.Edit)]

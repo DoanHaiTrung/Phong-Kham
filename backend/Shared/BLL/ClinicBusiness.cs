@@ -211,7 +211,9 @@ public sealed class ClinicBusiness : IClinicBusiness
             SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(issuer, audience, claims, expires: expiresAt.UtcDateTime, signingCredentials: credentials);
         var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
-        return new ClinicLoginResponse(account.AccountId, account.Username, account.DisplayName, account.Role, accessToken, expiresAt);
+        return new ClinicLoginResponse(account.AccountId, account.Username, account.DisplayName, account.Role,
+            accessToken, expiresAt, _repository.GetPermissions(account.AccountId), _repository.GetServices(),
+            _repository.GetSpecialties());
     }
 
     public bool RegisterPatient(ClinicPatientRegistrationRequest request)
@@ -295,10 +297,6 @@ public sealed class ClinicBusiness : IClinicBusiness
 
     public ClinicUserProfileModel? GetUserProfile(string accountId)
         => string.IsNullOrWhiteSpace(accountId) ? null : _repository.GetUserProfile(accountId);
-
-    public bool UpdateUserAvatar(string accountId, string avatarDataUrl)
-        => !string.IsNullOrWhiteSpace(accountId) && !string.IsNullOrWhiteSpace(avatarDataUrl)
-            && _repository.UpdateUserAvatar(accountId, avatarDataUrl);
 
     public bool ChangePassword(string username, string currentPassword, string newPassword)
     {
@@ -468,12 +466,6 @@ public sealed class ClinicBusiness : IClinicBusiness
             InvalidateEncounterCache();
         }
         return confirmed;
-    }
-    public bool ReceptionRejectAppointment(string id)
-    {
-        var rejected = _repository.ReceptionRejectAppointment(id);
-        if (rejected) InvalidateReportCache();
-        return rejected;
     }
     public ClinicAppointmentModel? RejectAppointment(string id, string doctor, string? reason)
     {

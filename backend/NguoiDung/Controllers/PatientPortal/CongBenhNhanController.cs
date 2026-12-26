@@ -5,7 +5,6 @@ using PhongKham.Model;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Các dữ liệu riêng của bệnh nhân đang đăng nhập; không nhận mã hồ sơ từ trình duyệt.</summary>
 [ApiController]
 [Authorize(Roles = "Bệnh nhân")]
 [Route("api/benhnhan")]
@@ -31,7 +30,6 @@ public sealed class CongBenhNhanController(
         return string.IsNullOrWhiteSpace(patientId) ? NotFound() : Ok(clinic.GetAppointments(patientId, null));
     }
 
-    /// <summary>Xem chi tiết lịch hẹn thuộc hồ sơ bệnh nhân đang đăng nhập.</summary>
     [HttpGet("lichhen/{id}")]
     public ActionResult<ClinicAppointmentModel> GetAppointment(string id)
     {
@@ -44,7 +42,6 @@ public sealed class CongBenhNhanController(
             : Forbid();
     }
 
-    /// <summary>Đặt lịch cho hồ sơ gắn với tài khoản đang đăng nhập.</summary>
     [HttpPost("lichhen")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -72,7 +69,6 @@ public sealed class CongBenhNhanController(
         }
     }
 
-    /// <summary>Chỉnh sửa lịch trong vòng 2 giờ kể từ lúc đăng ký; máy chủ kiểm tra lại quyền và thời hạn.</summary>
     [HttpPut("lichhen/{id}")]
     public ActionResult UpdateAppointment(string id, [FromBody] SaveClinicAppointmentRequest request)
     {
@@ -134,7 +130,6 @@ public sealed class CongBenhNhanController(
         return StatusCode(status, problem);
     }
 
-    /// <summary>Hủy mềm một lịch hẹn thuộc hồ sơ bệnh nhân đang đăng nhập.</summary>
     [HttpDelete("lichhen/{id}")]
     public ActionResult CancelAppointment(string id)
     {
@@ -157,7 +152,6 @@ public sealed class CongBenhNhanController(
         return Ok(clinic.GetEncounters(patientId: patientId).Where(x => x.Id is not null && paidEncounterIds.Contains(x.Id)).ToList());
     }
 
-    /// <summary>Xem các chỉ định và kết quả cận lâm sàng của bệnh nhân đang đăng nhập.</summary>
     [HttpGet("canlamsang/getall")]
     public ActionResult<IReadOnlyList<ClinicClinicalTestModel>> GetClinicalTests([FromQuery] string? encounterId = null)
     {
@@ -168,7 +162,6 @@ public sealed class CongBenhNhanController(
             .Where(x => paidEncounterIds.Contains(x.EncounterId)).ToList());
     }
 
-    /// <summary>Xem chi tiết lần khám và ghi chú điều trị của bác sĩ trong hồ sơ bệnh nhân.</summary>
     [HttpGet("lankham/{id}")]
     public ActionResult<ClinicEncounterModel> GetEncounter(string id)
     {

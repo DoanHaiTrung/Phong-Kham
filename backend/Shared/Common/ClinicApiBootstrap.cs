@@ -19,7 +19,6 @@ using Serilog;
 
 namespace PhongKham.API;
 
-/// <summary>Cấu hình dùng chung cho các dịch vụ API theo vai trò của hệ thống Phòng khám.</summary>
 public static class ClinicApiBootstrap
 {
     public static WebApplicationBuilder AddClinicApiDefaults(

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace PhongKham.API.Middleware;
 
-/// <summary>Ánh xạ lỗi nghiệp vụ thành RFC 7807 Problem Details an toàn.</summary>
 public sealed class ClinicExceptionHandler(ILogger<ClinicExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)

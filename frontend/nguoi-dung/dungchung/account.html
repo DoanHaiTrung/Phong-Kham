@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Tài khoản</title>
     <link rel="stylesheet" href="common.css?v=20261224-orange-nav">
-    <link rel="stylesheet" href="account.css?v=20261224-orange-nav">
+    <link rel="stylesheet" href="account.css?v=20261226-remove-avatar">
 </head>
 <body class="account-page">
     <div class="app-shell">
@@ -32,7 +32,7 @@
         </aside>
         <main class="main">
             <header class="topbar">
-                <div><p class="crumb" id="pageCrumb">YUNA · TÀI KHOẢN</p><h1 id="pageTitle">Thông tin tài khoản</h1><p class="account-page-intro">Quản lý hồ sơ cá nhân, ảnh đại diện và bảo mật tài khoản.</p></div>
+                <div><p class="crumb" id="pageCrumb">YUNA · TÀI KHOẢN</p><h1 id="pageTitle">Thông tin tài khoản</h1><p class="account-page-intro">Quản lý hồ sơ cá nhân và bảo mật tài khoản.</p></div>
                 <div class="user-chip"><span>Xin chào, <b>Người dùng</b></span><span class="avatar">U</span></div>
             </header>
 
@@ -40,14 +40,7 @@
             <section class="panel account-profile-panel">
                 <div class="panel-head"><div><span class="account-section-kicker">Thông tin cá nhân</span><h2>Hồ sơ tài khoản</h2><small>Thông tin của tài khoản đang đăng nhập</small></div></div>
                 <div class="account-profile-layout">
-                    <div class="account-avatar-card">
-                        <span class="avatar account-avatar-preview" id="accountAvatarPreview">U</span>
-                        <strong>Ảnh đại diện</strong>
-                        <p>Chọn ảnh JPG, PNG hoặc WebP. Ảnh sẽ được cắt vuông và tối ưu tự động.</p>
-                        <input id="accountAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-                        <button class="btn btn-edit" id="changeAvatarButton" type="button">Cập nhật ảnh đại diện</button>
-                        <p class="account-inline-message" id="avatarMessage" role="status"></p>
-                    </div>
+                    <p class="account-inline-message" id="profileMessage" role="status"></p>
                     <dl class="account-profile-grid">
                         <div><dt>Họ và tên</dt><dd data-profile="displayName">Đang tải…</dd></div>
                         <div><dt>Tên đăng nhập</dt><dd data-profile="username">Đang tải…</dd></div>
@@ -72,7 +65,7 @@
         </main>
     </div>
     <script src="api-config.js?v=20261219-gateway"></script>
-    <script src="common.js?v=20261224-nav-visible"></script>
-    <script src="account.js?v=20261224-account-fallback"></script>
+    <script src="common.js?v=20261226-session-cleanup"></script>
+    <script src="account.js?v=20261226-remove-avatar"></script>
 </body>
 </html>

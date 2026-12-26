@@ -8,7 +8,6 @@ using PhongKham.Model;
 
 namespace PhongKham.API.Services;
 
-/// <summary>Đẩy nhắc lịch đến hạn vào hàng đợi email và gửi thông báo đang chờ.</summary>
 public sealed class NotificationWorker(IServiceScopeFactory scopeFactory, IHttpClientFactory httpClientFactory,
     IConfiguration configuration, ILogger<NotificationWorker> logger) : BackgroundService
 {

@@ -227,10 +227,7 @@ function initializeUserShell() {
             strong.textContent = name;
             greeting.append(strong);
         }
-        if (badge) {
-            badge.textContent = avatar;
-            applyAccountAvatar(badge, user);
-        }
+        if (badge) badge.textContent = avatar;
     });
 
     const hasRole = Boolean(user?.role);
@@ -260,8 +257,14 @@ async function loadCurrentSession() {
     if (!localStorage.getItem("token")) return cached;
     try {
         const session = await requestApi("/account/me");
-        localStorage.setItem("currentUser", JSON.stringify(session));
-        return session;
+        const mergedSession = {
+            ...cached,
+            ...session,
+            services: session.services || cached?.services || [],
+            specialties: session.specialties || cached?.specialties || []
+        };
+        localStorage.setItem("currentUser", JSON.stringify(mergedSession));
+        return mergedSession;
     } catch {
         return cached;
     }
@@ -273,16 +276,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!localStorage.getItem("token")) return;
     try {
         const session = await requestApi("/account/me");
-        localStorage.setItem("currentUser", JSON.stringify(session));
+        let cachedUser = null;
+        try { cachedUser = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch { cachedUser = null; }
+        const currentUser = {
+            ...cachedUser,
+            ...session,
+            services: session.services || cachedUser?.services || [],
+            specialties: session.specialties || cachedUser?.specialties || []
+        };
+        localStorage.setItem("currentUser", JSON.stringify(currentUser));
         initializeUserShell();
-        const avatarKey = accountAvatarStorageKey(session.accountId);
-        if (!localStorage.getItem(avatarKey)) {
-            try {
-                const profile = await requestApi("/account/profile");
-                localStorage.setItem(avatarKey, profile.avatarDataUrl || "__none__");
-                initializeUserShell();
-            } catch { /* The account page shows profile errors inline. */ }
-        }
         const featureByPage = {
             dashboard: "Tổng quan", appointments: "Lịch hẹn", patients: "Bệnh nhân",
             encounters: "Khám bệnh", prescriptions: "Đơn thuốc", pharmacy: "Kho thuốc",
@@ -321,20 +324,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             showApiError(new Error("Tài khoản của bạn không được cấp quyền xem chức năng này. Hãy đăng nhập bằng đúng vai trò hoặc nhờ quản trị viên cấp quyền."));
     } catch { /* The page request below presents API/permission errors in its own panel. */ }
 });
-
-function accountAvatarStorageKey(accountId) {
-    return `accountAvatar:${accountId || "unknown"}`;
-}
-
-function applyAccountAvatar(badge, user, dataUrl = null) {
-    const savedAvatar = dataUrl || (user?.accountId ? localStorage.getItem(accountAvatarStorageKey(user.accountId)) : null);
-    if (!savedAvatar?.startsWith("data:image/")) return;
-    const photo = document.createElement("img");
-    photo.src = savedAvatar;
-    photo.alt = `${user?.displayName || user?.username || "Ảnh đại diện"}`;
-    badge.replaceChildren(photo);
-    badge.classList.add("avatar-photo");
-}
 
 function commonPagePath(fileName) {
     const path = window.location.pathname;
@@ -375,7 +364,7 @@ function openAccountDialog() {
     const title = document.createElement("h2");
     title.textContent = "Thông tin tài khoản";
     const subtitle = document.createElement("p");
-    subtitle.textContent = "Xem hồ sơ, cập nhật ảnh đại diện hoặc đổi mật khẩu.";
+    subtitle.textContent = "Xem hồ sơ hoặc đổi mật khẩu.";
     titleGroup.append(title, subtitle);
     const close = document.createElement("button");
     close.type = "button";
@@ -388,38 +377,12 @@ function openAccountDialog() {
 
     const profileSection = document.createElement("section");
     profileSection.className = "account-profile-section";
-    const avatarRow = document.createElement("div");
-    avatarRow.className = "account-avatar-row";
-    const avatar = document.createElement("span");
-    avatar.className = "avatar account-avatar-preview";
-    let user;
-    try { user = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch { user = null; }
-    avatar.textContent = initials(user?.displayName || user?.username || "U");
-    applyAccountAvatar(avatar, user);
-    const avatarActions = document.createElement("div");
-    const avatarTitle = document.createElement("strong");
-    avatarTitle.textContent = "Ảnh đại diện";
-    const avatarHint = document.createElement("p");
-    avatarHint.textContent = "JPG, PNG hoặc WebP · tối đa 5 MB trước khi xử lý";
-    const avatarInput = document.createElement("input");
-    avatarInput.type = "file";
-    avatarInput.accept = "image/jpeg,image/png,image/webp";
-    avatarInput.hidden = true;
-    const uploadButton = document.createElement("button");
-    uploadButton.type = "button";
-    uploadButton.className = "btn btn-edit account-upload-button";
-    uploadButton.textContent = "Cập nhật ảnh đại diện";
-    uploadButton.disabled = true;
-    uploadButton.addEventListener("click", () => avatarInput.click());
-    avatarActions.append(avatarTitle, avatarHint, uploadButton, avatarInput);
-    avatarRow.append(avatar, avatarActions);
-
     const profileGrid = document.createElement("dl");
     profileGrid.className = "account-profile-grid";
     [["Họ và tên", "displayName"], ["Tên đăng nhập", "username"], ["Mã tài khoản", "accountId"],
         ["Vai trò", "role"], ["Email", "email"], ["Số điện thoại", "phone"]]
         .forEach(([label, key]) => createAccountField(profileGrid, label, key));
-    profileSection.append(avatarRow, profileGrid);
+    profileSection.append(profileGrid);
 
     const passwordSection = document.createElement("section");
     passwordSection.className = "account-password-section";
@@ -483,58 +446,12 @@ function openAccountDialog() {
     document.body.append(dialog);
     dialog.showModal();
 
-    let loadedAccountProfile = null;
     requestApi("/account/profile").then((profile) => {
-        loadedAccountProfile = profile;
-        uploadButton.disabled = false;
         Object.entries(profile).forEach(([key, value]) => {
             const field = profileGrid.querySelector(`[data-account-profile="${key}"]`);
             if (field) field.textContent = value || "Chưa cập nhật";
         });
-        if (profile.avatarDataUrl) {
-            localStorage.setItem(accountAvatarStorageKey(profile.accountId), profile.avatarDataUrl);
-            applyAccountAvatar(avatar, profile, profile.avatarDataUrl);
-            document.querySelectorAll(".user-chip .avatar").forEach((badge) => applyAccountAvatar(badge, profile, profile.avatarDataUrl));
-        }
     }).catch((error) => { status.textContent = error.message; status.classList.add("error"); });
-
-    avatarInput.addEventListener("change", async () => {
-        const file = avatarInput.files?.[0];
-        avatarInput.value = "";
-        if (!file) return;
-        if (!loadedAccountProfile) {
-            status.textContent = "Đang tải hồ sơ tài khoản, vui lòng thử lại.";
-            status.classList.add("error");
-            return;
-        }
-        if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
-            status.textContent = "Chọn ảnh JPG, PNG hoặc WebP có dung lượng không quá 5 MB.";
-            status.classList.add("error");
-            return;
-        }
-        status.textContent = "Đang xử lý ảnh…";
-        status.classList.remove("error");
-        try {
-            const bitmap = await createImageBitmap(file);
-            const side = Math.min(bitmap.width, bitmap.height);
-            const canvas = document.createElement("canvas");
-            canvas.width = 256;
-            canvas.height = 256;
-            canvas.getContext("2d").drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256);
-            bitmap.close();
-            const avatarDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-            await requestApi("/account/avatar", { method: "PUT", body: JSON.stringify({ avatarDataUrl }) });
-            localStorage.setItem(accountAvatarStorageKey(loadedAccountProfile.accountId), avatarDataUrl);
-            const profileForAvatar = loadedAccountProfile;
-            applyAccountAvatar(avatar, profileForAvatar, avatarDataUrl);
-            document.querySelectorAll(".user-chip .avatar").forEach((badge) => applyAccountAvatar(badge, profileForAvatar, avatarDataUrl));
-            status.textContent = "Đã cập nhật ảnh đại diện.";
-            status.classList.remove("error");
-        } catch (error) {
-            status.textContent = error.message || "Không thể cập nhật ảnh đại diện.";
-            status.classList.add("error");
-        }
-    });
 }
 
 const inFlightApiGetRequests = new Map();
@@ -572,7 +489,6 @@ function translateApiPath(path, method = "GET") {
         [/^\/invoices\/(.+)$/, "/hoadon/$1"],
         [/^\/account\/me$/, "/taikhoan/toi"],
         [/^\/account\/profile$/, "/taikhoan/hoso"],
-        [/^\/account\/avatar$/, "/taikhoan/avatar"],
         [/^\/account\/password$/, "/taikhoan/matkhau"],
         [/^\/reports\/daily-summary$/, "/baocao/tongquanngay"],
         [/^\/reports\/paid-invoices$/, "/baocao/hoadondathanhtoan"],

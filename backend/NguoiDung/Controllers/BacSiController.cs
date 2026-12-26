@@ -7,13 +7,11 @@ using System;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Các API nghiệp vụ dành cho bác sĩ: lịch hẹn, hồ sơ, khám bệnh và kê đơn.</summary>
 [ApiController]
 [Authorize]
 [Route("api/bacsi")]
 public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhongKham(clinic)
 {
-    /// <summary>Xem các lịch đã được lễ tân xác nhận và chưa có bác sĩ nhận.</summary>
     [HttpGet("lichhen/getall")]
     [PermissionAuthorize("Lịch hẹn")]
     public ActionResult<IReadOnlyList<ClinicAppointmentModel>> GetAppointments()
@@ -29,7 +27,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return Ok(appointments);
     }
 
-    /// <summary>Xem chi tiết một lịch hẹn.</summary>
     [HttpGet("lichhen/{id}")]
     [PermissionAuthorize("Lịch hẹn")]
     public ActionResult<ClinicAppointmentModel> GetAppointment(string id)
@@ -50,7 +47,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return Ok(appointment);
     }
 
-    /// <summary>Xem hồ sơ bệnh nhân, gồm tiền sử và dị ứng.</summary>
     [HttpGet("benhnhan/{id}")]
     [PermissionAuthorize("Bệnh nhân")]
     public ActionResult<ClinicPatientModel> GetPatient(string id)
@@ -59,7 +55,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return patient is null ? NotFound() : Ok(patient);
     }
 
-    /// <summary>Xem các phiên bản thông tin hồ sơ bệnh nhân đã được lưu.</summary>
     [HttpGet("benhnhan/{patientId}/lichsu")]
     [PermissionAuthorize("Bệnh nhân")]
     public ActionResult<IReadOnlyList<ClinicPatientHistoryModel>> GetPatientHistory(string patientId)
@@ -68,7 +63,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return Ok(Clinic.GetPatientHistory(patientId));
     }
 
-    /// <summary>Xem kết quả cận lâm sàng của bệnh nhân, có thể lọc theo lần khám.</summary>
     [HttpGet("benhnhan/{patientId}/canlamsang")]
     [PermissionAuthorize("Khám bệnh")]
     public ActionResult<IReadOnlyList<ClinicClinicalTestModel>> GetClinicalTests(string patientId)
@@ -77,7 +71,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return Ok(Clinic.GetClinicalTests(patientId));
     }
 
-    /// <summary>Chỉ định một xét nghiệm/cận lâm sàng cho lượt khám.</summary>
     [HttpPost("canlamsang")]
     [Authorize(Roles = "Bác sĩ,Admin")]
     [PermissionAuthorize("Khám bệnh", PermissionAction.Create)]
@@ -94,7 +87,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return StatusCode(StatusCodes.Status201Created);
     }
 
-    /// <summary>Tìm các lượt khám theo từ khóa hoặc trạng thái.</summary>
     [HttpGet("lankham/getall")]
     [PermissionAuthorize("Khám bệnh")]
     public ActionResult<IReadOnlyList<ClinicEncounterModel>> GetEncounters()
@@ -105,7 +97,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return Ok(encounters);
     }
 
-    /// <summary>Xem chi tiết hồ sơ một lượt khám.</summary>
     [HttpGet("lankham/{id}")]
     [PermissionAuthorize("Khám bệnh")]
     public ActionResult<ClinicEncounterModel> GetEncounter(string id)
@@ -116,7 +107,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return encounter is null ? NotFound() : Ok(encounter);
     }
 
-    /// <summary>Tạo hồ sơ khám mới.</summary>
     [HttpPost("lankham")]
     [Authorize(Roles = "Admin")]
     [PermissionAuthorize("Khám bệnh", PermissionAction.Create)]
@@ -149,7 +139,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return StatusCode(StatusCodes.Status201Created, new { message = "Đã tạo lượt khám." });
     }
 
-    /// <summary>Cập nhật triệu chứng, dấu hiệu sinh tồn, chẩn đoán và lời dặn.</summary>
     [HttpPut("lankham/{id}")]
     [Authorize(Roles = "Bác sĩ,Admin")]
     [PermissionAuthorize("Khám bệnh", PermissionAction.Edit)]
@@ -170,20 +159,17 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return UpdatedResponse(() => Clinic.UpdateEncounter(id, request));
     }
 
-    /// <summary>Xóa mềm hồ sơ khám.</summary>
     [HttpDelete("lankham/{id}")]
     [Authorize(Roles = "Admin")]
     [PermissionAuthorize("Khám bệnh", PermissionAction.Delete)]
     public ActionResult DeleteEncounter(string id)
         => DeletedResponse(() => Clinic.DeleteEncounter(id));
 
-    /// <summary>Tra cứu các thuốc đang có trong danh mục để kê đơn.</summary>
     [HttpGet("thuoc/getall")]
     [PermissionAuthorize("Đơn thuốc")]
     public ActionResult<IReadOnlyList<ClinicDrugModel>> GetDrugs()
         => Ok(Clinic.GetDrugs().Where(drug => drug.IsActive).ToList());
 
-    /// <summary>Xem các đơn thuốc đã kê.</summary>
     [HttpGet("donthuoc/getall")]
     [PermissionAuthorize("Đơn thuốc")]
     public ActionResult<IReadOnlyList<ClinicPrescriptionModel>> GetPrescriptions()
@@ -193,7 +179,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return Ok(prescriptions);
     }
 
-    /// <summary>Xem thông tin và các dòng thuốc của một đơn.</summary>
     [HttpGet("donthuoc/{id}")]
     [PermissionAuthorize("Đơn thuốc")]
     public ActionResult<ClinicPrescriptionModel> GetPrescription(string id)
@@ -204,7 +189,6 @@ public sealed class BacSiController(IClinicBusiness clinic) : ControllerNenPhong
         return Ok(prescription);
     }
 
-    /// <summary>Kê đơn thuốc cho một lượt khám.</summary>
     [HttpPost("donthuoc")]
     [Authorize(Roles = "Bác sĩ,Admin")]
     [PermissionAuthorize("Đơn thuốc", PermissionAction.Create)]

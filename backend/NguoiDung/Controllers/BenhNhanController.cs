@@ -13,7 +13,6 @@ using System.Text.Unicode;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Tra cứu và quản lý hồ sơ bệnh nhân.</summary>
 [ApiController]
 [Authorize]
 [Route("api")]
@@ -42,7 +41,6 @@ public sealed class BenhNhanController(IClinicBusiness clinic) : ControllerNenPh
     [PermissionAuthorize("Bệnh nhân", PermissionAction.Create)]
     public ActionResult CreatePatient([FromBody] SaveClinicPatientRequest request) => CreatedResponse(() => Clinic.CreatePatient(request));
 
-    /// <summary>Nhập bệnh nhân từ CSV UTF-8 hoặc Excel .xlsx. Tất cả dòng được kiểm tra trước khi lưu.</summary>
     [HttpPost("letan/benhnhan/import")]
     [RequestSizeLimit(5_000_000)]
     [Authorize(Roles = "Admin")]

@@ -32,7 +32,6 @@ public sealed class ClinicRepository : IClinicRepository
         return appointment is null ? null : MarkAppointmentTimeAsUtc(appointment);
     }
 
-    /// <summary>SQL datetime2 stores clinic timestamps without an offset; app requests persist them in UTC.</summary>
     private static ClinicAppointmentModel MarkAppointmentTimeAsUtc(ClinicAppointmentModel appointment)
     {
         appointment.StartAt = DateTime.SpecifyKind(appointment.StartAt, DateTimeKind.Utc);
@@ -245,10 +244,6 @@ public sealed class ClinicRepository : IClinicRepository
         => Execute("sp_TaiKhoan_HoSoCaNhan", "@MaTaiKhoan", accountId)
             .ConvertTo<ClinicUserProfileModel>().FirstOrDefault();
 
-    public bool UpdateUserAvatar(string accountId, string avatarDataUrl)
-        => ExecuteWrite("sp_TaiKhoan_CapNhatAnhDaiDien", "@MaTaiKhoan", accountId,
-            "@AvatarDataUrl", avatarDataUrl);
-
     public bool UpdatePasswordHash(string accountId, string passwordHash)
         => ExecuteWrite("sp_TaiKhoan_CapNhatMatKhauHash", "@MaTaiKhoan", accountId, "@PasswordHash", passwordHash);
     public bool RegisterPatient(ClinicPatientRegistrationRequest request, string passwordHash)
@@ -319,6 +314,12 @@ public sealed class ClinicRepository : IClinicRepository
             .ConvertTo<ClinicPermissionModel>().ToList();
     }
 
+    public List<ClinicServiceModel> GetServices()
+        => Execute("sp_DichVu_DanhSach").ConvertTo<ClinicServiceModel>().ToList();
+
+    public List<ClinicSpecialtyModel> GetSpecialties()
+        => Execute("sp_ChuyenKhoa_DanhSach").ConvertTo<ClinicSpecialtyModel>().ToList();
+
     public List<ClinicAuditLogModel> GetAuditLogs(string? keyword = null, string? action = null, DateTime? from = null, DateTime? to = null)
     {
         return Execute("sp_AuditLog_DanhSach", "@TuKhoa", keyword, "@HanhDong", action,
@@ -388,7 +389,6 @@ public sealed class ClinicRepository : IClinicRepository
     public bool DeleteAppointment(string id) => ExecuteWrite("usp_LichHen_Xoa", "@MaLichHen", id);
     public bool ConfirmAppointment(string id, string doctor) => ExecuteWrite("usp_LichHen_XacNhan", "@MaLichHen", id, "@BacSi", doctor);
     public bool ReceptionConfirmAppointment(string id) => ExecuteWrite("dbo.usp_LichHen_TiepNhanXacNhan", "@MaLichHen", id);
-    public bool ReceptionRejectAppointment(string id) => ExecuteWrite("dbo.usp_LichHen_TiepNhanTuChoi", "@MaLichHen", id);
     public bool RejectAppointment(string id, string doctor, string? reason) => ExecuteWrite("usp_LichHen_TuChoi", "@MaLichHen", id, "@BacSi", doctor, "@LyDo", reason);
     public bool CreateEncounter(SaveClinicEncounterRequest r) => ExecuteWrite("usp_LanKham_Them", "@MaBenhNhan", r.PatientId, "@MaLichHen", r.AppointmentId, "@BacSi", r.Doctor, "@TrieuChung", r.Symptoms, "@ChanDoan", r.Diagnosis, "@Mach", r.Pulse, "@HuyetAp", r.BloodPressure, "@NhietDo", r.Temperature, "@LoiDan", r.Advice, "@TrangThai", r.Status);
     public bool UpdateEncounter(string id, SaveClinicEncounterRequest r) => ExecuteWrite("usp_LanKham_HoanTat", "@MaLanKham", id, "@BacSi", r.Doctor, "@TrieuChung", r.Symptoms, "@ChanDoan", r.Diagnosis, "@Mach", r.Pulse, "@HuyetAp", r.BloodPressure, "@NhietDo", r.Temperature, "@LoiDan", r.Advice, "@TrangThai", r.Status, "@CapNhatHoSo", r.UpdatePatientProfile, "@TienSu", r.History, "@DiUng", r.Allergy, "@NguoiThucHien", r.Doctor);

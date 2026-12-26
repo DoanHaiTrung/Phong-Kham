@@ -983,23 +983,14 @@ BEGIN
            t.HoTen AS DisplayName,
            ISNULL(t.Email, '') AS Email,
            ISNULL(t.SoDienThoai, '') AS Phone,
-           v.TenVaiTro AS Role,
-           ISNULL(t.AvatarDataUrl, N'') AS AvatarDataUrl
+           v.TenVaiTro AS Role
     FROM dbo.TaiKhoan t
     JOIN dbo.VaiTro v ON v.MaVaiTro = t.MaVaiTro
     WHERE t.MaTaiKhoan = @MaTaiKhoan AND t.DangHoatDong = 1;
 END;
 GO
 
-CREATE OR ALTER PROCEDURE dbo.sp_TaiKhoan_CapNhatAnhDaiDien
-    @MaTaiKhoan NVARCHAR(20), @AvatarDataUrl NVARCHAR(MAX)
-AS
-BEGIN
-    SET NOCOUNT ON;
-    UPDATE dbo.TaiKhoan SET AvatarDataUrl = @AvatarDataUrl
-    WHERE MaTaiKhoan = @MaTaiKhoan AND DangHoatDong = 1;
-    IF @@ROWCOUNT = 0 THROW 50001, N'Không tìm thấy tài khoản đang hoạt động.', 1;
-END;
+DROP PROCEDURE IF EXISTS dbo.sp_TaiKhoan_CapNhatAnhDaiDien;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_TaiKhoan_DangKyBenhNhan
@@ -2029,39 +2020,7 @@ BEGIN
 END;
 GO
 
-CREATE OR ALTER PROCEDURE dbo.usp_LichHen_TiepNhanTuChoi
-    @MaLichHen NVARCHAR(30)
-AS
-BEGIN
-    SET NOCOUNT ON;
-    SET XACT_ABORT ON;
-    BEGIN TRY
-        BEGIN TRANSACTION;
-        DECLARE @LockResult INT, @Status NVARCHAR(40);
-        EXEC @LockResult=sys.sp_getapplock @Resource=N'LichHen:PhanCong:GLOBAL',
-             @LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=10000;
-        IF @LockResult<0 THROW 50015,N'Không thể khóa lịch để từ chối tiếp nhận.',1;
-
-        SELECT @Status=TrangThai
-        FROM dbo.LichHen WITH (UPDLOCK,HOLDLOCK)
-        WHERE MaLichHen=@MaLichHen AND DaXoa=0;
-        IF @Status IS NULL THROW 50001,N'Lịch hẹn không tồn tại.',1;
-        IF @Status NOT IN (N'Chờ xác nhận',N'Chờ phân công')
-            THROW 50016,N'Lịch hẹn không còn chờ lễ tân xác nhận.',1;
-
-        UPDATE dbo.ThongBao SET TrangThai=N'Đã hủy',NoiDung=N''
-        WHERE MaLichHen=@MaLichHen AND TrangThai=N'Chờ gửi';
-        UPDATE dbo.LichHenNhac SET TrangThai=N'HUY'
-        WHERE MaLichHen=@MaLichHen AND TrangThai IN (N'CHO_GUI',N'DA_DAY_HANG_DOI');
-        UPDATE dbo.LichHen SET TrangThai=N'Đã từ chối'
-        WHERE MaLichHen=@MaLichHen AND DaXoa=0;
-        COMMIT;
-    END TRY
-    BEGIN CATCH
-        IF XACT_STATE()<>0 ROLLBACK;
-        THROW;
-    END CATCH;
-END;
+DROP PROCEDURE IF EXISTS dbo.usp_LichHen_TiepNhanTuChoi;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.usp_LichHen_TuChoi

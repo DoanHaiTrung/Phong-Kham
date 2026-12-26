@@ -36,7 +36,6 @@ public interface IClinicBusiness
     bool AccountExists(string identity);
     ClinicLoginResponse? Login(string username, string password);
     ClinicUserProfileModel? GetUserProfile(string accountId);
-    bool UpdateUserAvatar(string accountId, string avatarDataUrl);
     bool ChangePassword(string username, string currentPassword, string newPassword);
     bool RegisterPatient(ClinicPatientRegistrationRequest request);
     bool RequestPasswordReset(string email);
@@ -75,7 +74,6 @@ public interface IClinicBusiness
     bool DeleteAppointment(string id);
     bool ConfirmAppointment(string id, string doctor);
     bool ReceptionConfirmAppointment(string id);
-    bool ReceptionRejectAppointment(string id);
     ClinicAppointmentModel? RejectAppointment(string id, string doctor, string? reason);
     string? CreatePatientAppointment(string patientId, SaveClinicAppointmentRequest request);
     bool CreateEncounter(SaveClinicEncounterRequest request);

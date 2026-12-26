@@ -24,18 +24,10 @@ namespace PhongKham.DAL.Helper
             StrConnection = configuration["ConnectionStrings:DefaultConnection"]
                 ?? "Server=localhost\\SQLEXPRESS;Database=PhongKhamm;Trusted_Connection=True;TrustServerCertificate=True;ConnectRetryCount=3;ConnectRetryInterval=5;";
         }
-        /// <summary>
-        /// Set Connection String
-        /// </summary>
-        /// <param name="connectionString"></param>
         public void SetConnectionString(string connectionString)
         {
             StrConnection = connectionString;
         }
-        /// <summary>
-        /// Open Connect to PostGres DB
-        /// </summary>
-        /// <returns>String.Empty when connected or Message Error when connect happen issue</returns>
         public string OpenConnection()
         {
             try
@@ -53,10 +45,6 @@ namespace PhongKham.DAL.Helper
                 return exception.Message;
             }
         }
-        /// <summary>
-        /// Open Connect begin transaction to PostGres DB
-        /// </summary>
-        /// <returns>String.Empty when connected or Message Error when connect happen issue</returns>
         public string OpenConnectionAndBeginTransaction()
         {
             try
@@ -82,10 +70,6 @@ namespace PhongKham.DAL.Helper
                 return exception.Message;
             }
         }
-        /// <summary>
-        /// Close Connect and end transaction to PostGres DB
-        /// </summary>
-        /// <returns>String.Empty when Close connect success or Message Error when connection close happen issue</returns>
         public string CloseConnectionAndEndTransaction(bool isRollbackTransaction)
         {
             try
@@ -106,10 +90,6 @@ namespace PhongKham.DAL.Helper
                 return exception.Message;
             }
         }
-        /// <summary>
-        /// Close Connect to PostGres DB
-        /// </summary>
-        /// <returns>String.Empty when Close connect success or Message Error when connection close happen issue</returns>
         public string CloseConnection()
         {
             try
@@ -125,12 +105,6 @@ namespace PhongKham.DAL.Helper
         }
 
         #region Execute StoreProcedure
-        /// <summary>
-        /// Execute Procedure None Query
-        /// </summary>
-        /// <param name="sprocedureName">Procedure Name</param>
-        /// <param name="paramObjects">List Param Objects, Each Item include 'ParamName' and 'ParamValue'</param>
-        /// <returns>String.Empty when run query success or Message Error when run query happen issue</returns>
         public string ExecuteSProcedure(string sprocedureName, params object?[] paramObjects)
         {
             string result = "";
@@ -174,12 +148,6 @@ namespace PhongKham.DAL.Helper
             return result;
         }
 
-        /// <summary>
-        /// Execute Procedure None Query with transaction
-        /// </summary>
-        /// <param name="sprocedureName">Procedure Name</param>
-        /// <param name="paramObjects">List Param Objects, Each Item include 'ParamName' and 'ParamValue'</param>
-        /// <returns>String.Empty when run query success or Message Error when run query happen issue</returns>
         public string ExecuteSProcedureWithTransaction(string sprocedureName, params object?[] paramObjects)
         {
             string result = "";
@@ -237,11 +205,6 @@ namespace PhongKham.DAL.Helper
             }
             return result;
         }
-        /// <summary>
-        /// Execute Scalar Procedure query List store and command
-        /// </summary>
-        /// <param name="storeParameterInfos">List Store and ListList Parameter</param>
-        /// <returns>List msgErrors return from storeprocedure</returns>
         public List<string> ExecuteScalarSProcedure(List<StoreParameterInfo> storeParameterInfos)
         {
             var msgErrors = new List<string>();
@@ -294,11 +257,6 @@ namespace PhongKham.DAL.Helper
             }
             return msgErrors;
         }
-        /// <summary>
-        /// Execute Procedure query List store with transaction
-        /// </summary>
-        /// <param name="storeParameterInfos">List Store and ListList Parameter</param>
-        /// <returns>List msgErrors return from storeprocedure</returns>
         public List<string> ExecuteSProcedureWithTransaction(List<StoreParameterInfo> storeParameterInfos)
         {
             var msgErrors = new List<string>();
@@ -368,13 +326,6 @@ namespace PhongKham.DAL.Helper
             }
             return msgErrors;
         }
-        /// <summary>
-        ///  Execute Scalar Procedure query
-        /// </summary>
-        /// <param name="msgError">String.Empty when run query success or Message Error when run query happen issue</param>        
-        /// <param name="sprocedureName">Procedure Name</param>
-        /// <param name="paramObjects">List Param Objects, Each Item include 'ParamName' and 'ParamValue'</param>
-        /// <returns>Value return from Store</returns>
         public object? ExecuteScalarSProcedure(out string msgError, string sprocedureName, params object?[] paramObjects)
         {
             msgError = "";
@@ -430,12 +381,6 @@ namespace PhongKham.DAL.Helper
             }
             return result;
         }
-        /// <summary>
-        /// Execute Scalar Procedure query List store and command
-        /// </summary>
-        /// <param name="msgErrors">List Error message</param>
-        /// <param name="storeParameterInfos">List Store and ListList Parameter</param>
-        /// <returns>List Object return from storeprocedure</returns>
         public List<object> ExecuteScalarSProcedure(out List<string> msgErrors, List<StoreParameterInfo> storeParameterInfos)
         {
             msgErrors = new List<string>();
@@ -490,12 +435,6 @@ namespace PhongKham.DAL.Helper
             }
             return result;
         }
-        /// <summary>
-        /// Execute Scalar Procedure query List store with transaction
-        /// </summary>
-        /// <param name="msgErrors">List Error message</param>
-        /// <param name="storeParameterInfos">List Store and ListList Parameter</param>
-        /// <returns>List Object return from storeprocedure</returns>
         public List<object> ExecuteScalarSProcedureWithTransaction(out List<string> msgErrors, List<StoreParameterInfo> storeParameterInfos)
         {
             msgErrors = new List<string>();
@@ -567,13 +506,6 @@ namespace PhongKham.DAL.Helper
             }
             return result;
         }
-        /// <summary>
-        ///  Execute Scalar Procedure query with transaction
-        /// </summary>
-        /// <param name="msgError">String.Empty when run query success or Message Error when run query happen issue</param>        
-        /// <param name="sprocedureName">Procedure Name</param>
-        /// <param name="paramObjects">List Param Objects, Each Item include 'ParamName' and 'ParamValue'</param>
-        /// <returns>Value return from Store</returns>
         public object? ExecuteScalarSProcedureWithTransaction(out string msgError, string sprocedureName, params object?[] paramObjects)
         {
             msgError = "";
@@ -635,13 +567,6 @@ namespace PhongKham.DAL.Helper
             }
             return result;
         }
-        /// <summary>
-        /// Execute Procedure return DataTale
-        /// </summary>
-        /// <param name="msgError">String.Empty when run query success or Message Error when run query happen issue</param>
-        /// <param name="sprocedureName">Procedure Name</param>
-        /// <param name="paramObjects">List Param Objects, Each Item include 'ParamName' and 'ParamValue'</param>
-        /// <returns>Table result</returns>
         public DataTable ExecuteSProcedureReturnDataTable(out string msgError, string sprocedureName, params object?[] paramObjects)
         {
             var tb = new DataTable();
@@ -686,13 +611,6 @@ namespace PhongKham.DAL.Helper
             }
             return tb;
         }
-        /// <summary>
-        /// Execute Procedure return DataSet
-        /// </summary>
-        /// <param name="msgError">String.Empty when run query success or Message Error when run query happen issue</param>
-        /// <param name="sprocedureName">Procedure Name</param>
-        /// <param name="paramObjects">List Param Objects, Each Item include 'ParamName' and 'ParamValue'</param>
-        /// <returns>DataSet result</returns>
         public DataSet ExecuteSProcedureReturnDataset(out string msgError, string sprocedureName, params object?[] paramObjects)
         {
             var tb = new DataSet();
@@ -738,13 +656,6 @@ namespace PhongKham.DAL.Helper
 
             return tb;
         }
-        /// <summary>
-        /// Execute Procedure None Query
-        /// </summary>
-        /// <param name="npgsqlConnection">NpgsqlConnection: Connection use to connect to PostGresDB</param>
-        /// <param name="sprocedureName">Procedure Name</param>
-        /// <param name="paramObjects">List Param Objects, Each Item include 'ParamName' and 'ParamValue'</param>
-        /// <returns>String.Empty when run query success or Message Error when run query happen issue</returns>
         public string ExecuteSProcedure(SqlConnection npgsqlConnection, string sprocedureName, params object?[] paramObjects)
         {
             string result = "";
@@ -787,14 +698,6 @@ namespace PhongKham.DAL.Helper
             }
             return result;
         }
-        /// <summary>
-        /// Execute Procedure return List Object Results
-        /// </summary>
-        /// <param name="msgError">String.Empty when run query success or Message Error when run query happen issue</param>
-        /// <param name="sprocedureName">Procedure Name</param>
-        /// <param name="outputParamCountNumber">outputParam Count Number</param>
-        /// <param name="paramObjects">List Param Objects, Each Item include 'ParamName' and 'ParamValue'</param>
-        /// <returns>List Object Result in query</returns>
         public List<Object> ReturnValuesFromExecuteSProcedure(out string msgError, string sprocedureName, int outputParamCountNumber, params object?[] paramObjects)
         {
             List<Object> result = new List<Object>();

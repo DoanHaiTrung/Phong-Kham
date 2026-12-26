@@ -6,10 +6,6 @@ using PhongKham.API.Controllers.Attributes;
 
 namespace PhongKham.API.Middleware;
 
-/// <summary>
-/// Allows a configured service API key as an alternative to JWT for protected API endpoints
-/// and writes a structured request log without recording credentials or query-string data.
-/// </summary>
 public sealed class ApiKeyMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context, IConfiguration configuration, ILogger<ApiKeyMiddleware> logger)

@@ -190,7 +190,6 @@ public sealed class ClinicInvoiceItemModel
     public decimal LineTotal { get; set; }
 }
 
-/// <summary>Creates a patient invoice, optionally linked to an examination encounter.</summary>
 public sealed class CreateClinicInvoiceRequest
 {
     [Required] public string PatientId { get; set; } = "";
@@ -198,7 +197,6 @@ public sealed class CreateClinicInvoiceRequest
     [Range(typeof(decimal), "0", "1000000000")] public decimal ExaminationFee { get; set; }
 }
 
-/// <summary>Records the payment method for an unpaid invoice.</summary>
 public sealed class PayClinicInvoiceRequest
 {
     [Required, MaxLength(50)] public string PaymentMethod { get; set; } = "";
@@ -236,19 +234,15 @@ public sealed class ClinicPagedResponse<T>
     public int PageSize { get; init; }
 }
 
-/// <summary>Thông tin đăng nhập bằng tên tài khoản và mật khẩu.</summary>
 public sealed record ClinicLoginRequest
 {
-    /// <summary>Tên đăng nhập đã được cấp cho tài khoản.</summary>
     [Required, MaxLength(50)]
     public required string Username { get; init; }
 
-    /// <summary>Mật khẩu của tài khoản.</summary>
     [Required, MaxLength(255)]
     public required string Password { get; init; }
 }
 
-/// <summary>Thông tin đăng ký tài khoản bệnh nhân mới.</summary>
 public sealed record ClinicPatientRegistrationRequest
 {
     [Required, MaxLength(150)] public required string Name { get; init; }
@@ -259,24 +253,19 @@ public sealed record ClinicPatientRegistrationRequest
     public required string Password { get; init; }
 }
 
-/// <summary>Địa chỉ email nhận mã xác minh khôi phục mật khẩu.</summary>
 public sealed record ClinicForgotPasswordRequest
 {
     [Required, EmailAddress, MaxLength(150)] public required string Email { get; init; }
 }
 
-/// <summary>Số điện thoại nhận mã xác minh khôi phục mật khẩu qua SMS.</summary>
 public sealed record ClinicForgotPasswordPhoneRequest
 {
     [Required, Phone, MaxLength(20)] public required string Phone { get; init; }
 }
 
-/// <summary>Kết quả kiểm tra email và tạo yêu cầu đặt lại mật khẩu.</summary>
 public sealed record ClinicForgotPasswordResponse(bool EmailExists, string Message);
-/// <summary>Kết quả gửi mã xác minh đến số điện thoại đã đăng ký.</summary>
 public sealed record ClinicForgotPasswordPhoneResponse(bool PhoneExists, string Message);
 
-/// <summary>Yêu cầu đặt lại mật khẩu dùng token dùng một lần.</summary>
 public sealed record ClinicResetPasswordRequest
 {
     [Required, MinLength(32), MaxLength(128)] public required string Token { get; init; }
@@ -284,7 +273,6 @@ public sealed record ClinicResetPasswordRequest
     public required string NewPassword { get; init; }
 }
 
-/// <summary>Payload xác minh mã email/SMS và đặt mật khẩu mới.</summary>
 public sealed record ClinicResetPasswordByCodeRequest
 {
     [EmailAddress, MaxLength(150)] public string? Email { get; init; }
@@ -294,7 +282,6 @@ public sealed record ClinicResetPasswordByCodeRequest
     public required string NewPassword { get; init; }
 }
 
-/// <summary>Thông tin email hoặc số điện thoại và mã khôi phục cần xác minh.</summary>
 public sealed record ClinicVerifyPasswordResetCodeRequest
 {
     [EmailAddress, MaxLength(150)] public string? Email { get; init; }
@@ -302,10 +289,8 @@ public sealed record ClinicVerifyPasswordResetCodeRequest
     [Required, StringLength(6, MinimumLength = 6), RegularExpression("^[0-9]{6}$")] public required string Code { get; init; }
 }
 
-/// <summary>Kết quả xác minh mã SMS trước khi đặt mật khẩu mới.</summary>
 public sealed record ClinicPasswordResetCodeResponse(bool Valid, string Message);
 
-/// <summary>Thông báo đang chờ gửi bởi worker nền.</summary>
 public sealed class ClinicNotificationModel
 {
     public long Id { get; set; }
@@ -315,7 +300,6 @@ public sealed class ClinicNotificationModel
     public string Body { get; set; } = "";
 }
 
-/// <summary>Tài khoản đã xác thực, chưa bao gồm JWT.</summary>
 public sealed class ClinicAuthenticatedAccount
 {
     public string AccountId { get; set; } = "";
@@ -326,16 +310,31 @@ public sealed class ClinicAuthenticatedAccount
     public string PasswordHash { get; set; } = "";
 }
 
-/// <summary>Kết quả đăng nhập và JWT bearer có thời hạn.</summary>
 public sealed record ClinicLoginResponse(
     string AccountId,
     string Username,
     string DisplayName,
     string Role,
     string AccessToken,
-    DateTimeOffset ExpiresAt);
+    DateTimeOffset ExpiresAt,
+    IReadOnlyList<ClinicPermissionModel> Permissions,
+    IReadOnlyList<ClinicServiceModel> Services,
+    IReadOnlyList<ClinicSpecialtyModel> Specialties);
 
-/// <summary>Danh tính và quyền hiệu lực của tài khoản đang đăng nhập.</summary>
+public sealed class ClinicServiceModel
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Group { get; set; } = "";
+    public decimal Price { get; set; }
+    public bool IsActive { get; set; }
+}
+
+public sealed class ClinicSpecialtyModel
+{
+    public string Name { get; set; } = "";
+}
+
 public sealed record ClinicCurrentUserResponse(
     string AccountId,
     string Username,
@@ -351,13 +350,6 @@ public sealed class ClinicUserProfileModel
     public string Email { get; set; } = "";
     public string Phone { get; set; } = "";
     public string Role { get; set; } = "";
-    public string AvatarDataUrl { get; set; } = "";
-}
-
-public sealed class UpdateClinicAvatarRequest
-{
-    [Required]
-    public string AvatarDataUrl { get; set; } = "";
 }
 
 public sealed class ClinicChangePasswordRequest
@@ -431,7 +423,6 @@ public sealed class ClinicAuditLogModel
     public DateTime CreatedAt { get; set; }
 }
 
-/// <summary>Tổng hợp hóa đơn đã thanh toán theo bác sĩ trong khoảng ngày.</summary>
 public sealed class ClinicDoctorRevenueModel
 {
     public string Doctor { get; set; } = "";
@@ -442,7 +433,6 @@ public sealed class ClinicDoctorRevenueModel
     public decimal Total { get; set; }
 }
 
-/// <summary>Chỉ số báo cáo gộp theo ngày, không tải chi tiết từng hồ sơ.</summary>
 public sealed class ClinicDailyReportModel
 {
     public DateTime Day { get; set; }
@@ -452,7 +442,6 @@ public sealed class ClinicDailyReportModel
     public long Prescriptions { get; set; }
 }
 
-/// <summary>Dòng dữ liệu chuẩn hóa cho các báo cáo điều hành.</summary>
 public sealed class ClinicAnalysisReportModel
 {
     public string Label { get; set; } = "";
@@ -503,7 +492,6 @@ public sealed class SaveClinicDrugRequest
     public bool IsActive { get; set; } = true;
 }
 
-/// <summary>Payload ghi nhận một lần nhập hoặc xuất thuốc khỏi kho.</summary>
 public sealed record CreateClinicStockMovementRequest
 {
     [Required, StringLength(30)]

@@ -4,7 +4,6 @@ using PhongKham.BLL;
 
 namespace PhongKham.API;
 
-/// <summary>Ghi nhận thao tác thay đổi và lượt xem dữ liệu y tế nhạy cảm.</summary>
 public sealed class AuditLogActionFilter(IClinicBusiness clinic, ILogger<AuditLogActionFilter> logger) : IAsyncActionFilter
 {
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)

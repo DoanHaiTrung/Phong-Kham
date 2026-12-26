@@ -54,7 +54,10 @@ document.querySelector("#loginForm").addEventListener("submit", async (event) =>
             accountId: result.accountId,
             username: result.username,
             displayName: result.displayName,
-            role: result.role
+            role: result.role,
+            permissions: result.permissions || [],
+            services: result.services || [],
+            specialties: result.specialties || []
         }));
         const dashboardPath = "../../admin/pages/tong-quan.html";
         const landingPages = {

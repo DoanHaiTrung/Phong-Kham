@@ -36,7 +36,6 @@ public interface IClinicRepository
     bool AccountExists(string identity);
     ClinicAuthenticatedAccount? GetAccountForAuthentication(string username);
     ClinicUserProfileModel? GetUserProfile(string accountId);
-    bool UpdateUserAvatar(string accountId, string avatarDataUrl);
     bool UpdatePasswordHash(string accountId, string passwordHash);
     bool RegisterPatient(ClinicPatientRegistrationRequest request, string passwordHash);
     bool QueuePasswordReset(string email, string codeHash, string code, DateTime expiresAt);
@@ -54,6 +53,8 @@ public interface IClinicRepository
     bool DeleteStaff(string accountId);
     bool SetAccountActive(string accountId, bool isActive, string changedBy);
     List<ClinicPermissionModel> GetPermissions(string accountId);
+    List<ClinicServiceModel> GetServices();
+    List<ClinicSpecialtyModel> GetSpecialties();
     List<ClinicAuditLogModel> GetAuditLogs(string? keyword = null, string? action = null, DateTime? from = null, DateTime? to = null);
     List<ClinicDoctorRevenueModel> GetDoctorRevenue(DateTime from, DateTime to);
     List<ClinicDailyReportModel> GetDailyReport(DateTime? from, DateTime? to);
@@ -76,7 +77,6 @@ public interface IClinicRepository
     bool DeleteAppointment(string id);
     bool ConfirmAppointment(string id, string doctor);
     bool ReceptionConfirmAppointment(string id);
-    bool ReceptionRejectAppointment(string id);
     bool RejectAppointment(string id, string doctor, string? reason);
     bool CreateEncounter(SaveClinicEncounterRequest request);
     bool UpdateEncounter(string id, SaveClinicEncounterRequest request);

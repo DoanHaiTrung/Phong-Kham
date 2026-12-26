@@ -39,16 +39,10 @@ function renderAppointments() {
             const confirmButton = document.createElement("button");
             confirmButton.type = "button";
             confirmButton.className = "btn btn-success btn-sm";
-            confirmButton.textContent = "Check-in bệnh nhân";
-            setActionButtonIcon(confirmButton, "confirm", "Check-in bệnh nhân đến khám");
+            confirmButton.textContent = "Check-in tại quầy";
+            setActionButtonIcon(confirmButton, "confirm", "Check-in bệnh nhân đến khám tại quầy");
             confirmButton.addEventListener("click", () => handleReceptionConfirmation(item, confirmButton));
             actions.append(confirmButton);
-            const rejectButton = document.createElement("button");
-            rejectButton.type = "button";
-            rejectButton.className = "btn btn-danger-outline btn-sm";
-            rejectButton.textContent = "Từ chối";
-            rejectButton.addEventListener("click", () => handleReceptionRejection(item, rejectButton));
-            actions.append(rejectButton);
         }
 
         const detailsButton = document.createElement("button");
@@ -121,23 +115,6 @@ async function handleReceptionConfirmation(item, button) {
         renderAppointments();
     } catch (error) {
         showToast(error.message || "Không thể cập nhật lịch hẹn.");
-    } finally {
-        if (button.isConnected) button.disabled = false;
-    }
-}
-
-async function handleReceptionRejection(item, button) {
-    const id = appointmentValue(item, "id", "Id");
-    if (!id) return;
-    button.disabled = true;
-    try {
-        await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/tu-choi`, { method: "POST" });
-        showToast("Đã từ chối lịch hẹn.");
-        appointmentItems = await requestApi(appointmentListPath);
-        fillAppointmentStatuses();
-        renderAppointments();
-    } catch (error) {
-        showToast(error.message || "Không thể từ chối lịch hẹn.");
     } finally {
         if (button.isConnected) button.disabled = false;
     }

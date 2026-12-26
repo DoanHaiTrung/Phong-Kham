@@ -62,23 +62,34 @@
                                 canDelete: !!read(item, "canDelete", "CanDelete")
                             };
                         }).filter(function (item) { return !!item.feature; });
-                        window.localStorage.setItem("currentUser", JSON.stringify({
-                            accountId: user.accountId,
-                            username: user.username,
-                            displayName: user.displayName,
-                            role: user.role
-                        }));
-
-                        return $q.all([
-                            loadCatalog("/dichvu/getall"),
-                            loadCatalog("/chuyenkhoa/getall")
-                        ]).then(function (catalogs) {
+                        var cachedUser = {};
+                        try { cachedUser = JSON.parse(window.localStorage.getItem("currentUser") || "{}"); } catch (ignore) { }
+                        var servicesAreCached = Array.isArray(cachedUser.services) && cachedUser.services.length > 0;
+                        var specialtiesAreCached = Array.isArray(cachedUser.specialties) && cachedUser.specialties.length > 0;
+                        var serviceCatalog = servicesAreCached
+                            ? $q.when({ items: cachedUser.services, error: "" })
+                            : loadCatalog("/dichvu/getall");
+                        var specialtyCatalog = specialtiesAreCached
+                            ? $q.when({ items: cachedUser.specialties, error: "" })
+                            : loadCatalog("/chuyenkhoa/getall");
+                        return $q.all([serviceCatalog, specialtyCatalog]).then(function (catalogs) {
+                            var services = catalogs[0].items;
+                            var specialties = catalogs[1].items;
+                            window.localStorage.setItem("currentUser", JSON.stringify({
+                                accountId: user.accountId,
+                                username: user.username,
+                                displayName: user.displayName,
+                                role: user.role,
+                                permissions: permissions,
+                                services: services,
+                                specialties: specialties
+                            }));
                             return {
                                 user: user,
                                 permissions: permissions,
-                                services: catalogs[0].items,
+                                services: services,
                                 serviceError: catalogs[0].error,
-                                specialties: catalogs[1].items,
+                                specialties: specialties,
                                 specialtyError: catalogs[1].error
                             };
                         });

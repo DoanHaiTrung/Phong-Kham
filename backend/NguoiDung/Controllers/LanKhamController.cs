@@ -7,7 +7,6 @@ using PhongKham.Model;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Tra cứu và cập nhật hồ sơ khám bệnh.</summary>
 [ApiController]
 [Authorize]
 [Route("api")]
@@ -32,7 +31,6 @@ public sealed class LanKhamController(IClinicBusiness clinic) : ControllerNenPho
         return Ok(encounter);
     }
 
-    /// <summary>Tạo lượt khám cho bệnh nhân đã có hồ sơ (kể cả hồ sơ vừa được lễ tân tạo).</summary>
     [HttpPost("lankham")]
     [Authorize(Roles = "Admin")]
     [PermissionAuthorize("Khám bệnh", PermissionAction.Create)]
@@ -58,7 +56,6 @@ public sealed class LanKhamController(IClinicBusiness clinic) : ControllerNenPho
         return StatusCode(StatusCodes.Status201Created, new { message = "Đã mở lượt khám.", patientId = request.PatientId });
     }
 
-    /// <summary>Lưu kết quả khám; có thể xác nhận và cập nhật tiền sử/dị ứng của hồ sơ bệnh nhân.</summary>
     [HttpPut("lankham/{id}")]
     [Authorize(Roles = "Bác sĩ,Admin")]
     [PermissionAuthorize("Khám bệnh", PermissionAction.Edit)]

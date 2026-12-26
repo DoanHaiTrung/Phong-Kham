@@ -228,13 +228,10 @@ th { color: #7a8798; font-size: 10px; letter-spacing: .6px; text-transform: uppe
 .account-dialog-card { max-height: min(90vh, 900px); overflow: auto; padding: 25px; }
 .account-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 19px; }
 .account-dialog-heading h2 { margin: 0; font-size: 21px; }
-.account-dialog-heading p, .account-avatar-row p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.account-dialog-heading p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 .account-close { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 9px; color: #61758a; background: #f2f6fa; font-size: 24px; line-height: 1; }
 .account-close:hover { color: var(--ink); background: #e8eef5; }
 .account-profile-section { padding: 17px; border: 1px solid var(--line); border-radius: 13px; background: #fbfdff; }
-.account-avatar-row { display: flex; align-items: center; gap: 15px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-.account-avatar-preview { width: 68px; height: 68px; flex: 0 0 auto; font-size: 22px; }
-.account-upload-button { min-height: 34px; margin-top: 10px; padding: 7px 11px; font-size: 12px; }
 .account-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 17px 0 0; }
 .account-profile-grid > div { min-width: 0; }
 .account-profile-grid dt { margin-bottom: 4px; color: var(--muted); font-size: 11px; }
@@ -248,7 +245,7 @@ th { color: #7a8798; font-size: 10px; letter-spacing: .6px; text-transform: uppe
 
 @media (max-width: 1050px) { .sidebar { width: 215px; } .main { padding: 25px; } .cards { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .app-shell { display: block; } .sidebar { width: 100%; padding: 15px; } .brand { padding: 0 8px 14px; } .side-nav { display: flex; overflow: auto; } .nav-label, .side-bottom { display: none; } .side-nav a { white-space: nowrap; } .main { padding: 20px 15px; } .topbar h1 { font-size: 24px; } .user-chip { font-size: 0; } .cards { gap: 10px; } .metric { padding: 15px; } .metric strong { font-size: 24px; } .form-grid, .section-grid { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .account-dialog-card { padding: 18px; } .account-profile-grid { grid-template-columns: 1fr; } .account-avatar-preview { width: 58px; height: 58px; } }
+@media (max-width: 600px) { .account-dialog-card { padding: 18px; } .account-profile-grid { grid-template-columns: 1fr; } }
 
 .btn, .button { position: relative; font-weight: 600; letter-spacing: 0; }
 .btn:not(:disabled):hover, .button:not(:disabled):hover { transform: translateY(-1px); }

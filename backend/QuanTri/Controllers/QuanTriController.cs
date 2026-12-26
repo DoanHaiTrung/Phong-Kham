@@ -8,7 +8,6 @@ using System;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Quản lý tài khoản, phân quyền và nhật ký hệ thống.</summary>
 [ApiController]
 [Authorize(Roles = "Admin")]
 [Route("api")]

@@ -7,7 +7,6 @@ using PhongKham.API.Services;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Tra cứu hóa đơn phục vụ thu phí và quản trị.</summary>
 [ApiController]
 [Authorize]
 [Route("api")]
@@ -21,7 +20,6 @@ public sealed class HoaDonController(IClinicBusiness clinic) : ControllerNenPhon
         return Ok(Clinic.GetInvoices(patientId: null, keyword: null, status: null, from: null, to: null));
     }
 
-    /// <summary>Danh sách hồ sơ đã khám xong, không có đơn thuốc và chưa lập hóa đơn để lễ tân lập phí.</summary>
     [HttpGet("hoadon/choketien")]
     [Authorize(Roles = "Lễ tân,Admin")]
     [PermissionAuthorize("Hóa đơn")]
@@ -47,7 +45,6 @@ public sealed class HoaDonController(IClinicBusiness clinic) : ControllerNenPhon
         return invoice is null ? NotFound() : Ok(invoice);
     }
 
-    /// <summary>Lập hóa đơn cho bệnh nhân, tùy chọn gắn với lượt khám.</summary>
     [HttpPost("hoadon")]
     [Authorize(Roles = "Lễ tân,Admin")]
     [PermissionAuthorize("Hóa đơn", PermissionAction.Create)]
@@ -74,7 +71,6 @@ public sealed class HoaDonController(IClinicBusiness clinic) : ControllerNenPhon
         return CreatedAtAction(nameof(GetInvoice), new { id }, new { id });
     }
 
-    /// <summary>Xác nhận thu tiền; hóa đơn đã thanh toán không thể thanh toán lần nữa.</summary>
     [HttpPut("hoadon/{id}/thanhtoan")]
     [Authorize(Roles = "Lễ tân,Admin")]
     [PermissionAuthorize("Hóa đơn", PermissionAction.Edit)]

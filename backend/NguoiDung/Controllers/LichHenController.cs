@@ -9,7 +9,6 @@ using System.Security.Claims;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Tra cứu và quản lý lịch hẹn khám.</summary>
 [ApiController]
 [Authorize]
 [Route("api")]
@@ -91,7 +90,6 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
         return CreatedResponse(() => Clinic.CreateAppointment(request));
     }
 
-    /// <summary>Lễ tân xác nhận đã tiếp nhận yêu cầu đặt lịch.</summary>
     [HttpPost("letan/lichhen/{id}/xacnhan")]
     [Authorize(Roles = "Admin,Lễ tân")]
     [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
@@ -109,25 +107,7 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
         return NoContent();
     }
 
-    /// <summary>Lễ tân từ chối yêu cầu đặt lịch do bệnh nhân gửi.</summary>
-    [HttpPost("letan/lichhen/{id}/tuchoi")]
-    [Authorize(Roles = "Admin,Lễ tân")]
-    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public ActionResult ReceptionRejectAppointment(string id)
-    {
-        var appointment = Clinic.GetAppointment(id);
-        if (appointment is null) return NotFound();
-        if (appointment.Status is not ("Chờ xác nhận" or "Chờ phân công"))
-            return Conflict(new { message = "Lịch hẹn không còn chờ lễ tân tiếp nhận." });
-
-        Clinic.ReceptionRejectAppointment(id);
-        return NoContent();
-    }
-
-    // Chỉ Admin được sửa trực tiếp lịch hẹn. Lễ tân chỉ được tiếp nhận hoặc từ chối.
+    // Chỉ Admin được sửa trực tiếp lịch hẹn. Lễ tân chỉ check-in tại quầy.
     [HttpPut("letan/lichhen/{id}")]
     [Authorize(Roles = "Admin")]
     [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]

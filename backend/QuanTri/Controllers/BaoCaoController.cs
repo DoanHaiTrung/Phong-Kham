@@ -6,7 +6,6 @@ using PhongKham.API.Services;
 
 namespace PhongKham.API.Controllers;
 
-/// <summary>Báo cáo vận hành và dữ liệu cho giao diện tự tạo tệp.</summary>
 [ApiController]
 [Authorize(Roles = "Admin")]
 [Route("api/baocao")]
@@ -17,7 +16,6 @@ public sealed class BaoCaoController(IClinicBusiness clinic) : ControllerBase
         "revenue-by-doctor", "revenue-by-service", "no-show-rate", "top-drugs"
     };
 
-    /// <summary>Chỉ số tổng hợp theo ngày cho biểu đồ báo cáo.</summary>
     [HttpGet("tongquanngay")]
     [PermissionAuthorize("Báo cáo")]
     [ProducesResponseType(typeof(IReadOnlyList<ClinicDailyReportModel>), StatusCodes.Status200OK)]
@@ -29,7 +27,6 @@ public sealed class BaoCaoController(IClinicBusiness clinic) : ControllerBase
         return Ok(clinic.GetDailyReport(from?.ToDateTime(TimeOnly.MinValue), to?.ToDateTime(TimeOnly.MinValue)));
     }
 
-    /// <summary>Dữ liệu hóa đơn đã thu cho bộ lọc báo cáo.</summary>
     [HttpGet("hoadondathanhtoan")]
     [PermissionAuthorize("Báo cáo")]
     [ProducesResponseType(typeof(IReadOnlyList<ClinicInvoiceModel>), StatusCodes.Status200OK)]
@@ -41,7 +38,6 @@ public sealed class BaoCaoController(IClinicBusiness clinic) : ControllerBase
         return Ok(clinic.GetPaidInvoicesByPaymentDate(from.ToDateTime(TimeOnly.MinValue), to.ToDateTime(TimeOnly.MinValue)));
     }
 
-    /// <summary>Dữ liệu doanh thu đã thanh toán, nhóm theo bác sĩ.</summary>
     [HttpGet("doanhthutheobacsi")]
     [PermissionAuthorize("Báo cáo")]
     [ProducesResponseType(typeof(IReadOnlyList<ClinicDoctorRevenueModel>), StatusCodes.Status200OK)]
@@ -53,7 +49,6 @@ public sealed class BaoCaoController(IClinicBusiness clinic) : ControllerBase
         return Ok(clinic.GetDoctorRevenue(from.ToDateTime(TimeOnly.MinValue), to.ToDateTime(TimeOnly.MinValue)));
     }
 
-    /// <summary>Dữ liệu thô cho báo cáo phân tích; giao diện tự định dạng và xuất tệp.</summary>
     [HttpGet("phantich/{type}")]
     [PermissionAuthorize("Báo cáo")]
     [ProducesResponseType(typeof(IReadOnlyList<ClinicAnalysisReportModel>), StatusCodes.Status200OK)]
