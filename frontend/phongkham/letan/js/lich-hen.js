@@ -26,7 +26,7 @@ function renderAppointments() {
         const actions = document.createElement("div");
         actions.className = "appointment-actions";
         const status = appointmentValue(item, "status", "Status");
-        if (doctorView && ["Đã xác nhận", "Đã đến"].includes(status)) {
+        if (doctorView && status === "Đã tiếp nhận") {
             const patientId = appointmentValue(item, "patientId", "PatientId") || appointmentValue(item, "patientCode", "PatientCode");
             const appointmentId = appointmentValue(item, "id", "Id");
             const examButton = document.createElement("a");
@@ -36,22 +36,7 @@ function renderAppointments() {
             setActionButtonIcon(examButton, "view", "Mở hồ sơ khám từ lịch hẹn");
             actions.append(examButton);
         }
-        if (!doctorView && canConfirmAppointments && ["Chờ xác nhận", "Chờ phân công"].includes(status)) {
-            const confirmButton = document.createElement("button");
-            confirmButton.type = "button";
-            confirmButton.className = "btn btn-success btn-sm";
-            confirmButton.textContent = "Xác nhận tiếp nhận";
-            setActionButtonIcon(confirmButton, "confirm", "Xác nhận tiếp nhận lịch hẹn");
-            confirmButton.addEventListener("click", () => handleReceptionConfirmation(item, confirmButton));
-            actions.append(confirmButton);
-            const rejectButton = document.createElement("button");
-            rejectButton.type = "button";
-            rejectButton.className = "btn btn-danger-outline btn-sm";
-            rejectButton.textContent = "Từ chối";
-            rejectButton.addEventListener("click", () => handleReceptionRejection(item, rejectButton));
-            actions.append(rejectButton);
-        }
-        if (!doctorView && canConfirmAppointments && status === "Đã xác nhận") {
+        if (!doctorView && canConfirmAppointments && ["Chờ xác nhận", "Đã xác nhận"].includes(status)) {
             const checkInButton = document.createElement("button");
             checkInButton.type = "button";
             checkInButton.className = "btn btn-success btn-sm";
@@ -121,46 +106,13 @@ function getFilteredAppointments() {
     });
 }
 
-async function handleReceptionConfirmation(item, button) {
-    const id = appointmentValue(item, "id", "Id");
-    if (!id) return;
-    button.disabled = true;
-    try {
-        const result = await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/xac-nhan`, { method: "POST" });
-        showToast(result?.message || "Đã xác nhận tiếp nhận lịch hẹn.");
-        appointmentItems = await requestApi(appointmentListPath);
-        fillAppointmentStatuses();
-        renderAppointments();
-    } catch (error) {
-        showToast(error.message || "Không thể cập nhật lịch hẹn.");
-    } finally {
-        if (button.isConnected) button.disabled = false;
-    }
-}
-
-async function handleReceptionRejection(item, button) {
-    const id = appointmentValue(item, "id", "Id");
-    if (!id) return;
-    button.disabled = true;
-    try {
-        const result = await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/tu-choi`, { method: "POST" });
-        showToast(result?.message || "Đã từ chối lịch hẹn.");
-        appointmentItems = await requestApi(appointmentListPath);
-        fillAppointmentStatuses();
-        renderAppointments();
-    } catch (error) {
-        showToast(error.message || "Không thể từ chối lịch hẹn.");
-    } finally {
-        if (button.isConnected) button.disabled = false;
-    }
-}
-
 async function handleAppointmentCheckIn(item, button) {
     const id = appointmentValue(item, "id", "Id");
     if (!id) return;
     button.disabled = true;
     try {
-        await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/check-in`, { method: "POST" });
+        const result = await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/check-in`, { method: "POST" });
+        showToast(result?.message || "Đã check-in và chuyển hồ sơ tới hàng đợi bác sĩ.");
         appointmentItems = await requestApi(appointmentListPath);
         fillAppointmentStatuses();
         renderAppointments();

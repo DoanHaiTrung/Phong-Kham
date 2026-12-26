@@ -24,8 +24,7 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
         var patientId = User.IsInRole("Bệnh nhân") ? User.FindFirst("patient_id")?.Value : null;
         if (User.IsInRole("Bệnh nhân") && string.IsNullOrWhiteSpace(patientId)) return Forbid();
         var appointments = Clinic.GetAppointments(patientId, doctor)
-            .Where(appointment => !doctorView
-                || appointment.Status is "Đã xác nhận" or "Đã tiếp nhận")
+            .Where(appointment => !doctorView || appointment.Status == "Đã tiếp nhận")
             .ToList();
         return Ok(appointments);
     }
@@ -36,7 +35,7 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
     public ActionResult<ClinicAppointmentModel> GetAppointment(string id)
     {
         var appointment = Clinic.GetAppointment(id);
-        if (appointment is not null && User.IsInRole("Bác sĩ") && appointment.Status != "Đã xác nhận") return Forbid();
+        if (appointment is not null && User.IsInRole("Bác sĩ") && appointment.Status != "Đã tiếp nhận") return Forbid();
         if (appointment is not null && User.IsInRole("Bác sĩ")
             && !IsCurrentDoctor(appointment.Doctor) && !IsUnassignedDoctor(appointment.Doctor)) return Forbid();
         if (appointment is not null && User.IsInRole("Bệnh nhân") &&
@@ -59,7 +58,7 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
             return BadRequest(new { message = "Mã bệnh nhân, chuyên khoa và bác sĩ là bắt buộc." });
         if (request.StartAt <= DateTime.UtcNow)
             return BadRequest(new { message = "Thời gian hẹn phải nằm trong tương lai." });
-        // Lễ tân xác nhận trước; sau đó lịch mới xuất hiện trong danh sách bác sĩ.
+        // Lịch chỉ được chuyển tới hàng đợi bác sĩ khi bệnh nhân thực sự check-in.
         request.PatientId = request.PatientId.Trim();
         request.Specialty = request.Specialty.Trim();
         request.Doctor = request.Doctor.Trim();
@@ -70,23 +69,9 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
         return StatusCode(StatusCodes.Status201Created, new
         {
             success = true,
-            message = "Đặt lịch thành công. Lịch hẹn đang chờ phòng khám xác nhận.",
+            message = "Đặt lịch thành công. Hồ sơ sẽ được chuyển tới bác sĩ khi bệnh nhân check-in.",
             id = appointmentId
         });
-    }
-
-    /// <summary>Lễ tân xác nhận đã tiếp nhận yêu cầu đặt lịch.</summary>
-    [HttpPost("letan/lichhen/{id}/xacnhan")]
-    [Authorize(Roles = "Admin,Lễ tân")]
-    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public ActionResult ReceptionConfirmAppointment(string id)
-    {
-        if (!Clinic.ReceptionConfirmAppointment(id))
-            return NotFound(new { success = false, message = "Không tìm thấy lịch hẹn." });
-        return Ok(new { success = true, message = "Lịch hẹn đã được duyệt và tiếp nhận." });
     }
 
     /// <summary>Check-in bệnh nhân đã tới khám trong ngày.</summary>
@@ -115,20 +100,6 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
             return Ok(new { success = true, message = "Đã đánh dấu bệnh nhân không đến." });
         }
         catch (InvalidOperationException exception) { return Conflict(new { message = exception.Message }); }
-    }
-
-    /// <summary>Lễ tân từ chối yêu cầu đặt lịch do bệnh nhân gửi.</summary>
-    [HttpPost("letan/lichhen/{id}/tuchoi")]
-    [Authorize(Roles = "Admin,Lễ tân")]
-    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public ActionResult ReceptionRejectAppointment(string id)
-    {
-        if (!Clinic.ReceptionRejectAppointment(id))
-            return NotFound(new { success = false, message = "Không tìm thấy lịch hẹn." });
-        return Ok(new { success = true, message = "Đã từ chối lịch hẹn." });
     }
 
     // Lễ tân được đổi lịch đã tiếp nhận; chỉ Admin có thể sửa trạng thái nghiệp vụ.

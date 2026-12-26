@@ -3334,12 +3334,42 @@ CREATE OR ALTER PROCEDURE dbo.sp_Clinic_LichHen_CheckIn @MaLichHen NVARCHAR(30)
 AS
 BEGIN
     SET NOCOUNT ON;
-    UPDATE dbo.LichHen WITH(UPDLOCK)
-    SET TrangThai=N'Đã tiếp nhận'
-    WHERE MaLichHen=@MaLichHen AND DaXoa=0 AND TrangThai=N'Đã xác nhận'
-      AND CONVERT(DATE,(ThoiGianHen AT TIME ZONE 'UTC') AT TIME ZONE 'SE Asia Standard Time')
-          =CONVERT(DATE,(SYSUTCDATETIME() AT TIME ZONE 'UTC') AT TIME ZONE 'SE Asia Standard Time');
-    IF @@ROWCOUNT=0 THROW 50310,N'Lịch hẹn không thể check-in: chưa xác nhận, không phải ngày hôm nay hoặc đã xử lý.',1;
+    SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        DECLARE @Status NVARCHAR(40), @PatientId NVARCHAR(30);
+        SELECT @Status=TrangThai, @PatientId=MaBenhNhan
+        FROM dbo.LichHen WITH(UPDLOCK,HOLDLOCK)
+        WHERE MaLichHen=@MaLichHen AND DaXoa=0;
+        IF @Status IS NULL THROW 50310,N'Lịch hẹn không tồn tại.',1;
+        IF @Status NOT IN(N'Chờ xác nhận',N'Đã xác nhận')
+            THROW 50310,N'Lịch hẹn không thể check-in: đã được xử lý hoặc không còn hợp lệ.',1;
+        IF NOT EXISTS
+        (
+            SELECT 1 FROM dbo.LichHen
+            WHERE MaLichHen=@MaLichHen
+              AND CONVERT(DATE,(ThoiGianHen AT TIME ZONE 'UTC') AT TIME ZONE 'SE Asia Standard Time')
+                  =CONVERT(DATE,(SYSUTCDATETIME() AT TIME ZONE 'UTC') AT TIME ZONE 'SE Asia Standard Time')
+        )
+            THROW 50310,N'Lịch hẹn không thể check-in: không phải ngày hôm nay.',1;
+
+        UPDATE dbo.LichHen SET TrangThai=N'Đã tiếp nhận'
+        WHERE MaLichHen=@MaLichHen AND DaXoa=0;
+
+        -- Check-in đồng thời tạo lượt khám chưa phân công để hồ sơ xuất hiện trong hàng đợi bác sĩ.
+        IF NOT EXISTS
+        (
+            SELECT 1 FROM dbo.LanKham WITH(UPDLOCK,HOLDLOCK)
+            WHERE MaLichHen=@MaLichHen AND DaXoa=0
+        )
+            INSERT dbo.LanKham(MaBenhNhan,MaLichHen,BacSi,TrangThai)
+            VALUES(@PatientId,@MaLichHen,N'Chưa phân công',N'Đang khám');
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK;
+        THROW;
+    END CATCH;
 END;
 GO
 

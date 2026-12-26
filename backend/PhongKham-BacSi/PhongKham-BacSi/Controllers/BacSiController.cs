@@ -17,7 +17,7 @@ public sealed class BacSiController(IClinicBusiness clinic, IConfiguration confi
 {
     private readonly string _connectionString = configuration["ConnectionStrings:DefaultConnection"]
         ?? "Server=localhost\\SQLEXPRESS;Database=PhongKhamm;Trusted_Connection=True;TrustServerCertificate=True;ConnectRetryCount=3;ConnectRetryInterval=5;";
-    /// <summary>Xem các lịch đã được lễ tân xác nhận và chưa có bác sĩ nhận.</summary>
+    /// <summary>Xem các hồ sơ đã check-in và chưa được bác sĩ khác nhận.</summary>
     [HttpGet("lichhen/getall")]
     [PermissionAuthorize("Lịch hẹn")]
     public ActionResult<IReadOnlyList<ClinicAppointmentModel>> GetAppointments()
@@ -27,8 +27,7 @@ public sealed class BacSiController(IClinicBusiness clinic, IConfiguration confi
             .Select(item => item.AppointmentId!)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var appointments = Clinic.GetAppointments(null, doctor: null)
-            .Where(item => item.Status is "Đã xác nhận" or "Đã tiếp nhận"
-                && (IsUnassignedDoctor(item.Doctor) || IsCurrentDoctor(item.Doctor))
+            .Where(item => item.Status == "Đã tiếp nhận"
                 && !claimedAppointmentIds.Contains(item.Id))
             .ToList();
         return Ok(appointments);
@@ -40,10 +39,9 @@ public sealed class BacSiController(IClinicBusiness clinic, IConfiguration confi
     public ActionResult<ClinicAppointmentModel> GetAppointment(string id)
     {
         var appointment = Clinic.GetAppointment(id);
-        if (appointment is not null && User.IsInRole("Bác sĩ")
-            && appointment.Status is not ("Đã xác nhận" or "Đã tiếp nhận")) return Forbid();
+        if (appointment is not null && User.IsInRole("Bác sĩ") && appointment.Status != "Đã tiếp nhận") return Forbid();
         if (appointment is not null && !IsCurrentDoctor(appointment.Doctor)
-            && !(User.IsInRole("Bác sĩ") && appointment.Status is "Đã xác nhận" or "Đã tiếp nhận")) return Forbid();
+            && !(User.IsInRole("Bác sĩ") && appointment.Status == "Đã tiếp nhận")) return Forbid();
         return appointment is null ? NotFound() : Ok(appointment);
     }
 
@@ -204,7 +202,7 @@ public sealed class BacSiController(IClinicBusiness clinic, IConfiguration confi
 
     /// <summary>Tạo hồ sơ khám mới.</summary>
     [HttpPost("lankham")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Bác sĩ")]
     [PermissionAuthorize("Khám bệnh", PermissionAction.Create)]
     public ActionResult CreateEncounter([FromBody] SaveClinicEncounterRequest request)
     {
@@ -220,10 +218,9 @@ public sealed class BacSiController(IClinicBusiness clinic, IConfiguration confi
             connection.Open();
             using var transaction = connection.BeginTransaction(IsolationLevel.Serializable);
             string? appointmentPatientId;
-            string? assignedDoctor;
             string? appointmentStatus;
             using (var appointmentCommand = new SqlCommand(@"
-                SELECT MaBenhNhan,BacSi,TrangThai
+                SELECT MaBenhNhan,TrangThai
                 FROM dbo.LichHen WITH (UPDLOCK,HOLDLOCK)
                 WHERE MaLichHen=@MaLichHen AND DaXoa=0;",
                 connection, transaction))
@@ -232,15 +229,25 @@ public sealed class BacSiController(IClinicBusiness clinic, IConfiguration confi
                 using var reader = appointmentCommand.ExecuteReader();
                 if (!reader.Read()) return NotFound("Không tìm thấy lịch hẹn.");
                 appointmentPatientId = reader.GetString(0);
-                assignedDoctor = reader.GetString(1);
-                appointmentStatus = reader.GetString(2);
+                appointmentStatus = reader.GetString(1);
             }
             if (!string.Equals(appointmentPatientId, request.PatientId, StringComparison.Ordinal))
                 return BadRequest("Lịch hẹn không thuộc bệnh nhân đã chọn.");
-            if (appointmentStatus is not ("Đã xác nhận" or "Đã tiếp nhận"))
-                return Conflict("Lịch hẹn chưa được lễ tân xác nhận.");
-            if (!IsUnassignedDoctor(assignedDoctor) && !IsCurrentDoctor(assignedDoctor))
-                return Conflict("Lịch hẹn này đã được một bác sĩ khác nhận khám.");
+            if (appointmentStatus != "Đã tiếp nhận")
+                return Conflict("Bệnh nhân chưa check-in hoặc hồ sơ đã được xử lý.");
+            // BacSi trên lịch hẹn chỉ là bác sĩ dự kiến. Bác sĩ thực sự được xác định
+            // atomically ở đây, khi người đầu tiên bấm Mở hồ sơ.
+            string? currentEncounterDoctor;
+            using (var encounterCommand = new SqlCommand(@"
+                SELECT TOP (1) BacSi
+                FROM dbo.LanKham WITH (UPDLOCK,HOLDLOCK)
+                WHERE MaLichHen=@MaLichHen AND DaXoa=0;", connection, transaction))
+            {
+                encounterCommand.Parameters.Add("@MaLichHen", SqlDbType.NVarChar, 30).Value = request.AppointmentId;
+                currentEncounterDoctor = encounterCommand.ExecuteScalar() as string;
+            }
+            if (!IsUnassignedDoctor(currentEncounterDoctor) && !IsCurrentDoctor(currentEncounterDoctor))
+                return Conflict("Hồ sơ này đã được bác sĩ khác nhận.");
             using (var assignCommand = new SqlCommand(@"
                 UPDATE dbo.LichHen SET BacSi=@BacSi WHERE MaLichHen=@MaLichHen AND DaXoa=0;
                 UPDATE dbo.LanKham SET BacSi=@BacSi

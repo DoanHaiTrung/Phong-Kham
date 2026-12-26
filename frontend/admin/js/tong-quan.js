@@ -133,17 +133,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                         ["Trạng thái", dashboardValue(item, "status")]
                     ]));
                     const appointmentId = dashboardValue(item, "id");
-                    const confirmButton = document.createElement("button");
-                    confirmButton.type = "button";
-                    confirmButton.className = "btn btn-success btn-sm";
-                    confirmButton.textContent = "Xác nhận";
-                    confirmButton.addEventListener("click", () => updateReceptionAppointment(appointmentId, "xac-nhan", confirmButton));
-                    const rejectButton = document.createElement("button");
-                    rejectButton.type = "button";
-                    rejectButton.className = "btn btn-danger-outline btn-sm";
-                    rejectButton.textContent = "Từ chối";
-                    rejectButton.addEventListener("click", () => updateReceptionAppointment(appointmentId, "tu-choi", rejectButton));
-                    actions.append(viewButton, confirmButton, rejectButton);
+                    const checkInButton = document.createElement("button");
+                    checkInButton.type = "button";
+                    checkInButton.className = "btn btn-success btn-sm";
+                    checkInButton.textContent = "Check-in";
+                    checkInButton.addEventListener("click", () => updateReceptionAppointment(appointmentId, checkInButton));
+                    actions.append(viewButton, checkInButton);
                     row.append(createCell(null, { node: actions }));
                 }
                 return row;
@@ -206,12 +201,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     await Promise.all(tasks);
 });
 
-async function updateReceptionAppointment(id, action, button) {
+async function updateReceptionAppointment(id, button) {
     if (!id || button.disabled) return;
     button.disabled = true;
     try {
-        await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/${action}`, { method: "POST" });
-        showToast(action === "xac-nhan" ? "Đã xác nhận lịch hẹn." : "Đã từ chối lịch hẹn.");
+        const result = await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/check-in`, { method: "POST" });
+        showToast(result?.message || "Đã check-in và chuyển hồ sơ tới hàng đợi bác sĩ.");
         window.location.reload();
     } catch (error) {
         button.disabled = false;

@@ -171,12 +171,8 @@ async function openConfirmedAppointment(appointment, button) {
     button.disabled = true;
     try {
         const appointmentId = String(value(appointment, "id", "Id"));
-        const existing = encounters.find((item) => String(value(item, "appointmentId", "AppointmentId")) === appointmentId);
-        if (existing) {
-            if (canConfirmEncounter(existing)) await confirmEncounter(existing);
-            else await showEncounter(existing);
-            return;
-        }
+        // Nhận hồ sơ ngay khi bấm mở. API khóa bản ghi trong transaction nên
+        // bác sĩ đầu tiên nhận được hồ sơ, các bác sĩ khác sẽ nhận 409.
         await requestApi("/encounters", {
             method: "POST",
             body: JSON.stringify({
@@ -221,6 +217,7 @@ async function openAdminEncounterForm(item = null) {
     form.elements.patientId.value = value(data, "patientCode", "PatientCode");
     form.elements.patientId.disabled = Boolean(data);
     form.elements.doctor.value = value(data, "doctor", "Doctor");
+    form.elements.doctor.readOnly = getCurrentRole() === "Bác sĩ";
     form.elements.symptoms.value = value(data, "symptoms", "Symptoms");
     form.elements.diagnosis.value = value(data, "diagnosis", "Diagnosis");
     form.elements.pulse.value = value(data, "pulse", "Pulse");
