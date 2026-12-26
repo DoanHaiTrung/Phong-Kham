@@ -12,6 +12,8 @@ public sealed class ClinicExceptionHandler(ILogger<ClinicExceptionHandler> logge
         {
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Không tìm thấy dữ liệu", "Bản ghi được yêu cầu không tồn tại."),
             ArgumentException => (StatusCodes.Status400BadRequest, "Dữ liệu không hợp lệ", "Kiểm tra lại dữ liệu gửi lên."),
+            InvalidOperationException when exception.Message.Contains("Could not find stored procedure", StringComparison.OrdinalIgnoreCase) =>
+                (StatusCodes.Status503ServiceUnavailable, "Cơ sở dữ liệu chưa được cập nhật", "Thiếu thủ tục xử lý dữ liệu. Hãy kiểm tra và chạy script database/02-thu-tuc-ham.sql."),
             InvalidOperationException when exception.Message.Contains("50011", StringComparison.Ordinal) =>
                 (StatusCodes.Status409Conflict, "Trùng lịch hẹn", "Bác sĩ đã có lịch trong khung giờ này."),
             InvalidOperationException when exception.Message.Contains("50015", StringComparison.Ordinal) =>
@@ -57,7 +59,11 @@ public sealed class ClinicExceptionHandler(ILogger<ClinicExceptionHandler> logge
             Title = title,
             Detail = detail,
             Instance = context.Request.Path,
-            Extensions = { ["traceId"] = context.TraceIdentifier }
+            Extensions =
+            {
+                ["traceId"] = context.TraceIdentifier,
+                ["message"] = detail
+            }
         }, cancellationToken);
         return true;
     }

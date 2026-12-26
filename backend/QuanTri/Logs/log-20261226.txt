@@ -1,0 +1,73 @@
+2026-12-26 22:53:03.958 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-26 22:53:05.227 +07:00 [INF] Now listening on: https://localhost:5102
+2026-12-26 22:53:05.228 +07:00 [INF] Now listening on: http://localhost:5002
+2026-12-26 22:53:05.232 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-26 22:53:05.233 +07:00 [INF] Hosting environment: Development
+2026-12-26 22:53:05.233 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\QuanTri
+2026-12-26 22:53:11.953 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5002/health - null null
+2026-12-26 22:53:15.252 +07:00 [INF] Executing endpoint 'Health checks'
+2026-12-26 22:53:15.258 +07:00 [INF] Executed endpoint 'Health checks'
+2026-12-26 22:53:15.260 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5002/health - 200 null text/plain 3308.3392ms
+2026-12-26 22:53:15.931 +07:00 [INF] Request starting HTTP/1.1 GET http://localhost:5002/health - null null
+2026-12-26 22:53:15.937 +07:00 [INF] Executing endpoint 'Health checks'
+2026-12-26 22:53:15.941 +07:00 [INF] Executed endpoint 'Health checks'
+2026-12-26 22:53:15.942 +07:00 [INF] Request finished HTTP/1.1 GET http://localhost:5002/health - 200 null text/plain 11.207ms
+2026-12-26 22:54:46.011 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-26 22:54:47.704 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger - null null
+2026-12-26 22:54:47.757 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-26 22:54:47.758 +07:00 [INF] Hosting environment: Development
+2026-12-26 22:54:47.759 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\QuanTri
+2026-12-26 22:54:48.534 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/index.html - null null
+2026-12-26 22:54:48.533 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger - 301 null null 798.5618ms
+2026-12-26 22:54:48.891 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/swagger-ui.css - null null
+2026-12-26 22:54:48.886 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-26 22:54:48.900 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/swagger-ui-bundle.js - null null
+2026-12-26 22:54:48.905 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/index.html - 200 null text/html;charset=utf-8 371.1052ms
+2026-12-26 22:54:48.906 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/swagger-ui-standalone-preset.js - null null
+2026-12-26 22:54:48.942 +07:00 [INF] Sending file. Request path: '/swagger-ui.css'. Physical path: 'N/A'
+2026-12-26 22:54:48.942 +07:00 [INF] Sending file. Request path: '/swagger-ui-bundle.js'. Physical path: 'N/A'
+2026-12-26 22:54:48.945 +07:00 [INF] Sending file. Request path: '/swagger-ui-standalone-preset.js'. Physical path: 'N/A'
+2026-12-26 22:54:48.961 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/swagger-ui.css - 200 null text/css 70.3857ms
+2026-12-26 22:54:48.987 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/swagger-ui-bundle.js - 200 null text/javascript 87.0754ms
+2026-12-26 22:54:49.136 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/swagger-ui-standalone-preset.js - 200 null text/javascript 230.0985ms
+2026-12-26 22:54:49.567 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/v1/swagger.json - null null
+2026-12-26 22:54:49.607 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 39.5322ms
+2026-12-26 22:54:49.714 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/favicon-32x32.png - null null
+2026-12-26 22:54:49.730 +07:00 [INF] Sending file. Request path: '/favicon-32x32.png'. Physical path: 'N/A'
+2026-12-26 22:54:49.730 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/favicon-32x32.png - 200 628 image/png 16.1093ms
+2026-12-26 23:07:17.301 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-26 23:07:19.011 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/index.html - null null
+2026-12-26 23:07:19.136 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-26 23:07:19.155 +07:00 [INF] Hosting environment: Development
+2026-12-26 23:07:19.155 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\QuanTri
+2026-12-26 23:07:19.754 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-26 23:07:19.765 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/index.html - 200 null text/html;charset=utf-8 757.2238ms
+2026-12-26 23:07:20.455 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/v1/swagger.json - null null
+2026-12-26 23:07:20.493 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 38.8137ms
+2026-12-26 23:10:29.877 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-26 23:10:30.703 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/index.html - null null
+2026-12-26 23:10:30.788 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-26 23:10:30.789 +07:00 [INF] Hosting environment: Development
+2026-12-26 23:10:30.789 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\QuanTri
+2026-12-26 23:10:31.136 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-26 23:10:31.177 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/index.html - 200 null text/html;charset=utf-8 474.8939ms
+2026-12-26 23:10:31.385 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/v1/swagger.json - null null
+2026-12-26 23:10:31.430 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 44.6084ms
+2026-12-26 23:14:26.393 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-26 23:14:28.245 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/index.html - null null
+2026-12-26 23:14:28.319 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-26 23:14:28.320 +07:00 [INF] Hosting environment: Development
+2026-12-26 23:14:28.321 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\QuanTri
+2026-12-26 23:14:28.841 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-26 23:14:29.119 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/v1/swagger.json - null null
+2026-12-26 23:14:29.117 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/index.html - 200 null text/html;charset=utf-8 798.1167ms
+2026-12-26 23:14:29.172 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 52.5439ms
+2026-12-26 23:24:43.086 +07:00 [INF] User profile is available. Using 'C:\Users\ADMIN\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-12-26 23:24:44.099 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/index.html - null null
+2026-12-26 23:24:44.270 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-12-26 23:24:44.270 +07:00 [INF] Hosting environment: Development
+2026-12-26 23:24:44.271 +07:00 [INF] Content root path: D:\Backup\Source\Phát triển phần mềm theo hướng dịch vụ\Phong-Kham\backend\QuanTri
+2026-12-26 23:24:44.641 +07:00 [WRN] Unable to configure Browser Link script injection on the response. This may have been caused by the response's Content-Encoding: '["br"]'. Consider disabling response compression.
+2026-12-26 23:24:44.672 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/index.html - 200 null text/html;charset=utf-8 563.6318ms
+2026-12-26 23:24:44.924 +07:00 [INF] Request starting HTTP/2 GET https://localhost:44356/swagger/v1/swagger.json - null null
+2026-12-26 23:24:44.996 +07:00 [INF] Request finished HTTP/2 GET https://localhost:44356/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 71.4497ms

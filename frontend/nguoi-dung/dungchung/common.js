@@ -683,7 +683,10 @@ async function performApiRequest(path, options = {}) {
         let message = body;
         try {
             const payload = JSON.parse(body);
-            message = [payload.message, ...(Array.isArray(payload.errors) ? payload.errors : [])].filter(Boolean).join("\n") || body;
+            const validationErrors = Object.values(payload.errors || {}).reduce((all, value) =>
+                all.concat(Array.isArray(value) ? value : [value]), []);
+            message = [payload.message || payload.detail || payload.title, ...validationErrors]
+                .filter(Boolean).join("\n") || body;
         } catch { /* response is plain text */ }
         throw new Error(`Không thể tải dữ liệu (${response.status}): ${message}`);
     }

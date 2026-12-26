@@ -46,19 +46,6 @@
                     <span class="avatar">U</span>
                 </div>
             </header>
-            <details class="angular-context" ng-controller="ReceptionistPortalController">
-                <summary>
-                    <span ng-if="portal.loading">AngularJS · Đang tải danh mục và quyền qua Gateway...</span>
-                    <span ng-if="portal.error" class="angular-context-error">{{portal.error}}</span>
-                    <span ng-if="portal.ready">AngularJS · {{portal.user.displayName}} · {{portal.permissions.length}} quyền chức năng</span>
-                    <span ng-if="portal.ready">Dịch vụ {{portal.services.length}} · Chuyên khoa {{portal.specialties.length}}</span>
-                </summary>
-                <div class="angular-context-content" ng-if="portal.ready">
-                    <section><h3>Dịch vụ khám</h3><ul><li ng-if="portal.serviceError" class="angular-context-error">{{portal.serviceError}}</li><li ng-repeat="service in portal.services track by (service.id || service.Id || $index)">{{service.name || service.Name}} <span ng-if="service.price || service.Price">· {{service.price || service.Price | number}} đ</span></li><li ng-if="!portal.services.length && !portal.serviceError">Chưa có danh mục dịch vụ.</li></ul></section>
-                    <section><h3>Chuyên khoa</h3><ul><li ng-if="portal.specialtyError" class="angular-context-error">{{portal.specialtyError}}</li><li ng-repeat="specialty in portal.specialties track by (specialty.id || specialty.Id || $index)">{{specialty.name || specialty.Name}}</li><li ng-if="!portal.specialties.length && !portal.specialtyError">Chưa có danh mục chuyên khoa.</li></ul></section>
-                    <section><h3>Quyền do máy chủ cấp</h3><ul><li ng-repeat="permission in portal.permissions track by permission.feature"><span class="permission-label">{{permission.feature}}:</span> {{permission.canView ? 'Xem' : ''}}{{permission.canCreate ? ' · Thêm' : ''}}{{permission.canEdit ? ' · Sửa' : ''}}{{permission.canDelete ? ' · Xóa' : ''}}</li><li ng-if="!portal.permissions.length">Chưa được cấp quyền chức năng.</li></ul></section>
-                </div>
-            </details>
             <div id="apiError" class="panel api-error" hidden>
                 <h2>Không tải được dữ liệu</h2>
                 <p>Không thể tải dữ liệu từ hệ thống.</p>

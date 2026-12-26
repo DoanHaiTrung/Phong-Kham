@@ -1855,9 +1855,11 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
         DECLARE @LockResult INT,
-            @NgayBatDauUtc DATETIME2=DATEADD(HOUR,-7,CONVERT(DATETIME2,CONVERT(date,DATEADD(HOUR,7,@ThoiGianHen)))),
+            @NgayBatDauUtc DATETIME2,
             @NgayKetThucUtc DATETIME2,
-            @LockKey NVARCHAR(255)=CONCAT(N'LichHen:BenhNhan:',@MaBenhNhan,':',CONVERT(CHAR(8),DATEADD(HOUR,7,@ThoiGianHen),112));
+            @LockKey NVARCHAR(255);
+        SET @NgayBatDauUtc=DATEADD(HOUR,-7,CONVERT(DATETIME2,CONVERT(date,DATEADD(HOUR,7,@ThoiGianHen))));
+        SET @LockKey=CONCAT(N'LichHen:BenhNhan:',@MaBenhNhan,':',CONVERT(CHAR(8),DATEADD(HOUR,7,@ThoiGianHen),112));
         SET @NgayKetThucUtc=DATEADD(DAY,1,@NgayBatDauUtc);
         EXEC @LockResult=sys.sp_getapplock @Resource=@LockKey,@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=10000;
         IF @LockResult<0 THROW 50130,N'Không thể khóa lịch hẹn. Vui lòng thử lại.',1;
@@ -2653,10 +2655,11 @@ BEGIN
         BEGIN TRANSACTION;
         DECLARE @LockResult INT,@NgayDat DATETIME2,@TrangThai NVARCHAR(40),
             @NgayBatDauUtc DATETIME2=DATEADD(HOUR,-7,CONVERT(DATETIME2,CONVERT(date,DATEADD(HOUR,7,@ThoiGianHen)))),
-            @NgayKetThucUtc DATETIME2;
+            @NgayKetThucUtc DATETIME2,@LockKey NVARCHAR(255);
         SET @NgayKetThucUtc=DATEADD(DAY,1,@NgayBatDauUtc);
+        SET @LockKey=CONCAT(N'LichHen:BenhNhan:',@MaBenhNhan,':',CONVERT(CHAR(8),DATEADD(HOUR,7,@ThoiGianHen),112));
         EXEC @LockResult=sys.sp_getapplock
-            @Resource=CONCAT(N'LichHen:BenhNhan:',@MaBenhNhan,':',CONVERT(CHAR(8),DATEADD(HOUR,7,@ThoiGianHen),112)),
+            @Resource=@LockKey,
             @LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=10000;
         IF @LockResult<0 THROW 50130,N'Không thể khóa lịch hẹn. Vui lòng thử lại.',1;
         SELECT @NgayDat=NgayDat,@TrangThai=TrangThai

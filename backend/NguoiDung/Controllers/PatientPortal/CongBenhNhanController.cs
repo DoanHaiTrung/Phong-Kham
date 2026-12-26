@@ -9,7 +9,9 @@ namespace PhongKham.API.Controllers;
 [ApiController]
 [Authorize(Roles = "Bệnh nhân")]
 [Route("api/benhnhan")]
-public sealed class CongBenhNhanController(IClinicBusiness clinic) : ControllerBase
+public sealed class CongBenhNhanController(
+    IClinicBusiness clinic,
+    ILogger<CongBenhNhanController> logger) : ControllerBase
 {
     private string? PatientId => User.FindFirst("patient_id")?.Value;
 
@@ -58,11 +60,15 @@ public sealed class CongBenhNhanController(IClinicBusiness clinic) : ControllerB
             var appointmentId = clinic.CreatePatientAppointment(patientId, request);
             return string.IsNullOrWhiteSpace(appointmentId)
                 ? Conflict(new { message = "Không thể tạo lịch hẹn. Vui lòng thử lại sau." })
-                : Created($"/api/benhnhan/lichhen/{appointmentId}", new { id = appointmentId });
+                : Created($"/api/benhnhan/lichhen/{appointmentId}", new
+                {
+                    id = appointmentId,
+                    message = "Đặt lịch thành công. Lễ tân sẽ kiểm tra và xác nhận lịch của bạn."
+                });
         }
         catch (InvalidOperationException ex)
         {
-            return Conflict(new { message = ex.Message });
+            return HandleAppointmentException(ex);
         }
     }
 
@@ -86,7 +92,46 @@ public sealed class CongBenhNhanController(IClinicBusiness clinic) : ControllerB
             clinic.UpdatePatientAppointment(id, patientId, request);
             return Ok(clinic.GetAppointment(id));
         }
-        catch (InvalidOperationException ex) { return Conflict(new { message = ex.Message }); }
+        catch (InvalidOperationException ex) { return HandleAppointmentException(ex); }
+    }
+
+    private ObjectResult HandleAppointmentException(InvalidOperationException exception)
+    {
+        var (status, title, detail) = exception.Message.Contains("Could not find stored procedure", StringComparison.OrdinalIgnoreCase)
+            ? (StatusCodes.Status503ServiceUnavailable, "Cơ sở dữ liệu chưa sẵn sàng", "Chưa thể xử lý lịch hẹn do thiếu thủ tục dữ liệu.")
+            : exception.Message.Contains("50001", StringComparison.Ordinal)
+                ? (StatusCodes.Status404NotFound, "Không tìm thấy lịch hẹn", "Lịch hẹn không tồn tại hoặc không thuộc hồ sơ của bạn.")
+            : exception.Message.Contains("50130", StringComparison.Ordinal)
+                ? (StatusCodes.Status409Conflict, "Lịch hẹn đang được xử lý", "Không thể khóa lịch lúc này. Vui lòng thử lại.")
+                : exception.Message.Contains("50131", StringComparison.Ordinal)
+                    ? (StatusCodes.Status400BadRequest, "Thời gian không hợp lệ", "Thời gian khám phải ở tương lai.")
+                    : exception.Message.Contains("50132", StringComparison.Ordinal)
+                        ? (StatusCodes.Status409Conflict, "Đã có lịch khám", "Bạn đã có lịch khám trong ngày này. Vui lòng chỉnh sửa lịch hiện có.")
+                        : exception.Message.Contains("50133", StringComparison.Ordinal)
+                            ? (StatusCodes.Status400BadRequest, "Dịch vụ không hợp lệ", "Danh sách dịch vụ không hợp lệ.")
+                            : exception.Message.Contains("50134", StringComparison.Ordinal)
+                                ? (StatusCodes.Status400BadRequest, "Dịch vụ không khả dụng", "Có dịch vụ không tồn tại hoặc đã ngừng hoạt động.")
+                                : exception.Message.Contains("50135", StringComparison.Ordinal)
+                                    ? (StatusCodes.Status409Conflict, "Không thể sửa lịch hẹn", "Đã quá thời hạn cho phép chỉnh sửa lịch.")
+                                    : exception.Message.Contains("50136", StringComparison.Ordinal)
+                                        ? (StatusCodes.Status409Conflict, "Lịch đã được tiếp nhận", "Lịch đã được lễ tân tiếp nhận nên không thể chỉnh sửa.")
+                                : (StatusCodes.Status500InternalServerError, "Không thể xử lý lịch hẹn", "Đã xảy ra lỗi khi xử lý lịch hẹn. Vui lòng thử lại.");
+
+        if (status >= StatusCodes.Status500InternalServerError)
+            logger.LogError(exception, "Appointment request failed for {Path}", Request.Path);
+        else
+            logger.LogWarning(exception, "Appointment request rejected with {StatusCode} for {Path}", status, Request.Path);
+
+        var problem = new ProblemDetails
+        {
+            Status = status,
+            Title = title,
+            Detail = detail,
+            Instance = Request.Path
+        };
+        problem.Extensions["message"] = detail;
+        problem.Extensions["traceId"] = HttpContext.TraceIdentifier;
+        return StatusCode(status, problem);
     }
 
     /// <summary>Hủy mềm một lịch hẹn thuộc hồ sơ bệnh nhân đang đăng nhập.</summary>

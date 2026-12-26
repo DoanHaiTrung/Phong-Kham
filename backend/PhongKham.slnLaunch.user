@@ -5,22 +5,22 @@
       {
         "Path": "NguoiDung\\NguoiDung.csproj",
         "Action": "Start",
-        "DebugTarget": "API"
+        "DebugTarget": "IIS Express"
       },
       {
         "Path": "QuanTri\\QuanTri.csproj",
         "Action": "Start",
-        "DebugTarget": "API"
+        "DebugTarget": "IIS Express"
       },
       {
         "Path": "DangNhap\\DangNhap.csproj",
         "Action": "Start",
-        "DebugTarget": "API"
+        "DebugTarget": "IIS Express"
       },
       {
         "Path": "Gateway\\Gateway.csproj",
         "Action": "Start",
-        "DebugTarget": "Gateway"
+        "DebugTarget": "IIS Express"
       }
     ]
   }

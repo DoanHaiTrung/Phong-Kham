@@ -21,7 +21,7 @@
                         localStorage.removeItem("currentUser");
                         window.location.replace(loginPath);
                     }
-                    var message = response.data && (response.data.message || response.data.title);
+                    var message = response.data && (response.data.message || response.data.detail || response.data.title);
                     if (!message && typeof response.data === "string") message = response.data;
                     return $q.reject(new Error(message || "Không thể kết nối máy chủ (" + response.status + ")."));
                 });
@@ -102,14 +102,21 @@
                     startAt: new Date($scope.form.startAt).toISOString(),
                     reason: $scope.form.reason || "",
                     serviceIds: selectedIds
-                }).then(function () {
-                    $scope.message = "Đã gửi đăng ký. Lễ tân sẽ kiểm tra và xác nhận khi bạn đến phòng khám.";
+                }).then(function (result) {
+                    $scope.message = result && result.message
+                        || "Đặt lịch thành công. Lễ tân sẽ kiểm tra và xác nhận lịch của bạn.";
                     $scope.form = { specialty: "", startAt: "", reason: "" };
                     $scope.selectedServices = [];
                     updateTotal();
-                    if (typeof window.loadPatientPageTable === "function")
-                        return window.loadPatientPageTable("appointments");
-                    window.location.reload();
+                    if (typeof window.loadPatientPageTable === "function") {
+                        window.loadPatientPageTable("appointments").catch(function (error) {
+                            $scope.$applyAsync(function () {
+                                $scope.message = "Đặt lịch thành công nhưng chưa tải lại được danh sách. " + (error.message || "");
+                            });
+                        });
+                    } else {
+                        window.location.reload();
+                    }
                 }).catch(function (error) {
                     $scope.message = error.message || "Không thể đăng ký lịch khám.";
                 }).finally(function () { $scope.loading = false; });

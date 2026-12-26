@@ -88,8 +88,13 @@ builder.Services.AddRateLimiter(options =>
 });
 
 // Add services to the container.
+builder.Services.AddScoped<ApiExceptionActionFilter>();
 builder.Services.AddScoped<AuditLogActionFilter>();
-builder.Services.AddControllers(options => options.Filters.AddService<AuditLogActionFilter>());
+builder.Services.AddControllers(options =>
+{
+    options.Filters.AddService<ApiExceptionActionFilter>();
+    options.Filters.AddService<AuditLogActionFilter>();
+});
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient();
 builder.Services.AddHostedService<NotificationWorker>();

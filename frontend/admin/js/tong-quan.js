@@ -1,7 +1,7 @@
 const dashboardRoles = {
-    "Admin": ["appointments", "patients", "prescriptions", "pharmacy"],
-    "Lễ tân": ["appointments", "patients"],
-    "Bác sĩ": ["appointments", "patients", "prescriptions"],
+    "Admin": ["appointments", "patients", "prescriptions", "pharmacy", "encounters", "invoices"],
+    "Lễ tân": ["appointments", "patients", "invoices"],
+    "Bác sĩ": ["appointments", "patients", "prescriptions", "encounters"],
     "Dược sĩ": ["prescriptions", "pharmacy"],
     "Bệnh nhân": ["appointments"]
 };
@@ -20,7 +20,6 @@ const localDateKey = (value) => {
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
-    mountPage("Tổng quan hôm nay", "dashboard");
     let user = null;
     try {
         user = typeof loadCurrentSession === "function"
@@ -29,6 +28,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch { /* Use cached session to render the dashboard during a brief API outage. */
         try { user = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch { user = null; }
     }
+    const dashboardTitles = {
+        "Admin": "Tổng quan hôm nay",
+        "Lễ tân": "Tổng quan lễ tân",
+        "Bác sĩ": "Tổng quan khám bệnh",
+        "Dược sĩ": "Tổng quan nhà thuốc"
+    };
+    mountPage(dashboardTitles[user?.role] || "Tổng quan hôm nay", "dashboard");
     const features = new Set(dashboardRoles[user?.role] || []);
     const isDoctor = user?.role === "Bác sĩ";
     const isReceptionist = user?.role === "Lễ tân";
@@ -40,6 +46,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         const drugCard = document.querySelector("#drugCount")?.closest(".card");
         if (drugCard) drugCard.style.display = "none";
     }
+    if (!features.has("encounters")) document.querySelector("#encounterMetric")?.remove();
+    if (!features.has("invoices")) document.querySelector("#invoiceMetric")?.remove();
     const todayKey = localDateKey(new Date());
     const [year, month, day] = todayKey.split("-").map(Number);
     const dayStart = new Date(year, month - 1, day);
@@ -47,15 +55,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     const countRequests = [
         ...(!isDoctor ? [["patients", "/patients", "#patientCount"]] : []),
         ...(!isPharmacist ? [["prescriptions", "/prescriptions/count", "#prescriptionCount"]] : []),
+        ...(features.has("encounters") ? [["encounters", isDoctor ? "/bac-si/lan-kham" : "/encounters", "#encounterCount"]] : []),
+        ...(features.has("invoices") ? [["invoices", isReceptionist ? "/invoices/ready" : "/invoices", "#invoiceCount"]] : []),
         ["pharmacy", "/drugs/count", "#drugCount"]
     ];
     if (isDoctor) {
-        document.querySelector("#appointmentMetricLabel").textContent = "Lịch khám hôm nay";
+        document.querySelector("#appointmentMetricLabel").textContent = "Lượt khám hôm nay";
         document.querySelector("#patientCountNote").textContent = "Bệnh nhân có lịch khám với bác sĩ";
     }
     if (isReceptionist) {
         document.querySelector("#appointmentMetricLabel").textContent = "Lịch chờ xác nhận";
         document.querySelector("#appointmentCountNote").textContent = "Yêu cầu đang chờ lễ tân tiếp nhận";
+        document.querySelector("#invoiceMetricLabel").textContent = "Hóa đơn chờ thu";
+        document.querySelector("#invoiceCountNote").textContent = "Hồ sơ cần thu phí";
         document.querySelector("#dashboardQueueTitle").textContent = "Lịch khám chờ xác nhận";
         document.querySelector("#dashboardQueueNote").textContent = "Danh sách cần được lễ tân tiếp nhận";
     } else if (isPharmacist) {

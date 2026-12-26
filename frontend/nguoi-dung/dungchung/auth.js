@@ -3,6 +3,20 @@ const authTabs = document.querySelectorAll("[data-auth-tab]");
 const authPanels = document.querySelectorAll("[data-auth-panel]");
 const authMessage = document.querySelector("#authMessage");
 
+async function readApiResponse(response) {
+    const body = await response.text();
+    if (!body) return {};
+    try { return JSON.parse(body); } catch { return { message: body }; }
+}
+
+function apiErrorMessage(payload, fallback) {
+    if (typeof payload === "string") return payload;
+    const validationErrors = Object.values(payload?.errors || {}).reduce((all, value) =>
+        all.concat(Array.isArray(value) ? value : [value]), []);
+    return [payload?.message || payload?.detail || payload?.title, ...validationErrors]
+        .filter(Boolean).join("\n") || fallback;
+}
+
 authTabs.forEach((tab) => {
     tab.addEventListener("click", () => switchAuthPanel(tab.dataset.authTab));
 });
@@ -30,9 +44,9 @@ document.querySelector("#loginForm").addEventListener("submit", async (event) =>
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username, password })
         });
-        const result = await response.json();
+        const result = await readApiResponse(response);
         if (!response.ok) {
-            showMessage(result.message || "Tên đăng nhập hoặc mật khẩu không chính xác.", true);
+            showMessage(apiErrorMessage(result, "Tên đăng nhập hoặc mật khẩu không chính xác."), true);
             return;
         }
         localStorage.setItem("token", result.accessToken);
@@ -42,16 +56,17 @@ document.querySelector("#loginForm").addEventListener("submit", async (event) =>
             displayName: result.displayName,
             role: result.role
         }));
+        const dashboardPath = "../../admin/pages/tong-quan.html";
         const landingPages = {
-            "Admin": "../../admin/pages/tong-quan.html",
-            "Lễ tân": "../letan/pages/lich-hen.html",
-            "Bác sĩ": "../bacsi/pages/kham-benh.html",
-            "Dược sĩ": "../duocsi/pages/nha-thuoc.html",
+            "Admin": dashboardPath,
+            "Lễ tân": dashboardPath,
+            "Bác sĩ": dashboardPath,
+            "Dược sĩ": dashboardPath,
             "Bệnh nhân": "../benhnhan/pages/ho-so-suc-khoe.html"
         };
         window.location.href = landingPages[result.role] || "index.html";
     } catch {
-        clearMessage();
+        showMessage("Không thể kết nối máy chủ. Vui lòng kiểm tra API rồi thử lại.", true);
     }
 });
 
@@ -77,8 +92,8 @@ document.querySelector("#registerForm").addEventListener("submit", async (event)
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name: form.elements.name.value.trim(), username: form.elements.username.value.trim(), email: form.elements.email.value.trim(), phone: form.elements.phone.value.trim(), password })
         });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) { showMessage(result.message || "Không thể tạo tài khoản. Hãy kiểm tra email và số điện thoại.", true); return; }
+        const result = await readApiResponse(response);
+        if (!response.ok) { showMessage(apiErrorMessage(result, "Không thể tạo tài khoản. Hãy kiểm tra email và số điện thoại."), true); return; }
         form.reset();
         switchAuthPanel("login");
         showMessage("Đăng ký thành công. Vui lòng đăng nhập.");
@@ -119,9 +134,9 @@ forgotForm.addEventListener("submit", async (event) => {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify(usePhone ? { phone: identity } : { email: identity })
         });
-        const result = await response.json().catch(() => ({}));
+        const result = await readApiResponse(response);
         if (!response.ok) {
-            showMessage(result.message || result.detail || "Không thể gửi yêu cầu khôi phục. Vui lòng thử lại.", true);
+            showMessage(apiErrorMessage(result, "Không thể gửi yêu cầu khôi phục. Vui lòng thử lại."), true);
             return;
         }
         // Email endpoint trả 200 khi tồn tại; phone endpoint trả cờ rõ ràng.
@@ -174,9 +189,9 @@ resetCodeForm.addEventListener("submit", async (event) => {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(contact)
         });
-        const result = await response.json().catch(() => ({}));
+        const result = await readApiResponse(response);
         if (!response.ok) {
-            showMessage(result.message || result.detail || "Mã xác minh không đúng hoặc đã hết hạn.", true);
+            showMessage(apiErrorMessage(result, "Mã xác minh không đúng hoặc đã hết hạn."), true);
             return;
         }
 
@@ -218,9 +233,9 @@ newPasswordForm.addEventListener("submit", async (event) => {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ ...(email ? { email } : { phone }), code, newPassword })
         });
-        const result = await response.json().catch(() => ({}));
+        const result = await readApiResponse(response);
         if (!response.ok) {
-            showMessage(result.message || result.detail || "Mã xác minh không đúng hoặc đã hết hạn.", true);
+            showMessage(apiErrorMessage(result, "Không thể đổi mật khẩu. Vui lòng thử lại."), true);
             return;
         }
 
