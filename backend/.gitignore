@@ -1,1 +1,10 @@
 .env
+**/.env
+!.env.example
+!**/.env.example
+
+# Visual Studio state and build output
+**/.vs/
+**/bin/
+**/obj/
+**/Logs/
