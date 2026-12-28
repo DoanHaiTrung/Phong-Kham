@@ -1444,7 +1444,6 @@ BEGIN
     UPDATE Pending SET TrangThai = N'Đang gửi', DangGuiLuc = SYSUTCDATETIME(), SoLanThu = SoLanThu + 1
     OUTPUT inserted.MaThongBao, inserted.Kenh, inserted.DiaChiNhan, inserted.TieuDe, inserted.NoiDung INTO @Picked;
     COMMIT;
-<<<<<<< HEAD
     SELECT p.MaThongBao AS Id, p.Channel, p.Recipient, p.Subject, p.Body,
            b.HoTen AS PatientName, h.MaLichHen AS AppointmentCode, h.ChuyenKhoa AS Specialty,
            h.ThoiGianHen AS StartAt, h.BacSi AS Doctor,
@@ -1454,9 +1453,6 @@ BEGIN
     JOIN dbo.ThongBao t ON t.MaThongBao = p.MaThongBao
     LEFT JOIN dbo.LichHen h ON h.MaLichHen = t.MaLichHen
     LEFT JOIN dbo.BenhNhan b ON b.MaBenhNhan = h.MaBenhNhan;
-=======
-    SELECT MaThongBao AS Id, Channel, Recipient, Subject, Body FROM @Picked;
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
 END;
 GO
 
@@ -1477,10 +1473,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-<<<<<<< HEAD
     EXEC dbo.sp_DonThuoc_XuLyChoThuoc;
-=======
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
     DECLARE @Due TABLE (MaNhac BIGINT PRIMARY KEY);
     BEGIN TRANSACTION;
     ;WITH Due AS
