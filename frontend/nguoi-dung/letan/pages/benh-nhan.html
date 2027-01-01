@@ -4,11 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Bệnh nhân</title>
-    <link rel="stylesheet" href="../../dungchung/common.css?v=20261220-hide-hints">
+    <link rel="stylesheet" href="../../dungchung/common.css?v=20270101">
     <link rel="stylesheet" href="../css/benh-nhan.css?v=20261218-hide-add-patient">
     <link rel="stylesheet" href="../../dungchung/glass-theme.css">
+<style>[ng-cloak]{display:none!important}</style>
 </head>
-<body class="patients-page">
+<body class="patients-page" ng-app="AppBenhNhan">
     <div class="app-shell">
         <aside class="sidebar">
             <a class="brand" href="../../dungchung/index.html">
@@ -50,55 +51,77 @@
                 <p>Không thể tải dữ liệu từ hệ thống.</p>
                 <code></code>
             </div>
-            <div id="pageContent">
+            <div id="pageContent" ng-controller="BenhNhanCtrl" ng-cloak>
                 <div class="toolbar">
-                    <input class="search" id="patientSearch" placeholder="⌕  Tìm theo mã, họ tên, số điện thoại...">
-                    <button class="btn btn-primary" id="createPatientButton" type="button">＋ Thêm bệnh nhân</button>
+                    <input class="search" id="patientSearch" ng-model="tuKhoa" ng-change="trang = 1" placeholder="⌕  Tìm theo mã, họ tên, số điện thoại...">
                 </div>
-                <div class="toolbar"><label class="btn btn-export" id="patientImportLabel" for="patientImportFile">Nhập CSV / Excel</label><input id="patientImportFile" type="file" accept=".csv,.xlsx" hidden><button class="btn btn-export" id="exportPatientsButton" type="button">Xuất Excel</button></div>
+                <div class="toolbar"><label class="btn btn-export" for="patientImportFile" ng-show="duocNhap">Nhập CSV / Excel</label>
+                    <input id="patientImportFile" type="file" accept=".csv,.xlsx" hidden onchange="angular.element(this).scope().NhapTep(this.files[0]); this.value = '';">
+                    <button class="btn btn-export" id="exportPatientsButton" type="button" ng-click="XuatExcel()">Xuất Excel</button></div>
                 <section class="panel">
                     <div class="table-wrap">
                         <table id="patientsTable">
-                            <thead></thead>
-                            <tbody></tbody>
+                            <thead><tr>
+                                <th><button type="button" class="table-sort-button" ng-click="SapXep('MaBenhNhan')">Mã BN</button></th>
+                                <th ng-if="laAdmin">CCCD / CMND</th>
+                                <th><button type="button" class="table-sort-button" ng-click="SapXep('HoTen')">Bệnh nhân</button></th>
+                                <th>Ngày sinh</th><th>Liên hệ</th><th>Tiền sử / dị ứng</th><th>Thao tác</th></tr></thead>
+                            <tbody>
+                                <tr ng-repeat="x in (loc = (listBenhNhan | filter:locDong | orderBy:cot:nguoc)) | limitTo:25:(trang-1)*25">
+                                    <td><b>{{x.MaBenhNhan}}</b></td>
+                                    <td ng-if="laAdmin">{{x.CCCD || '-'}}</td>
+                                    <td><div class="patient"><span class="avatar">{{vietTat(x.HoTen)}}</span><b>{{x.HoTen}}</b></div></td>
+                                    <td>{{ngay(x.NgaySinh) || '-'}} · {{x.GioiTinh || '-'}}</td>
+                                    <td>{{x.SoDienThoai || '-'}}</td>
+                                    <td class="muted">{{x.TienSu || '-'}}<div ng-if="x.DiUng">Dị ứng: {{x.DiUng}}</div></td>
+                                    <td><div class="patient-row-actions">
+                                        <button type="button" class="btn btn-outline" nut-icon="view" title="Xem hồ sơ" ng-click="XemChiTiet(x.MaBenhNhan, duocGhi)"></button>
+                                        <button type="button" class="btn btn-edit" nut-icon="edit" title="Sửa hồ sơ" ng-if="laAdmin" ng-click="XemChiTiet(x.MaBenhNhan, true)"></button>
+                                        <button type="button" class="btn btn-danger" nut-icon="delete" title="Xóa hồ sơ" ng-if="laAdmin" ng-click="Xoa(x)"></button>
+                                        <a class="btn btn-primary btn-sm" ng-if="laBacSi" ng-href="../../bacsi/pages/kham-benh.html?patientId={{x.MaBenhNhan}}">Khám</a>
+                                    </div></td>
+                                </tr>
+                                <tr ng-if="!loc.length"><td colspan="7" class="empty">{{dangTai ? 'Đang tải…' : 'Không có hồ sơ phù hợp.'}}</td></tr>
+                            </tbody>
                         </table>
                     </div>
+                    <div class="table-pagination"><span>{{loc.length}} kết quả · trang {{trang}}</span>
+<button type="button" class="btn btn-outline btn-sm" ng-click="trang = trang - 1" ng-disabled="trang <= 1">‹ Trước</button>
+<button type="button" class="btn btn-outline btn-sm" ng-click="trang = trang + 1" ng-disabled="trang * 25 >= loc.length">Tiếp ›</button></div>
                 </section>
+                <dialog id="benhNhanDialog" class="account-dialog">
+                <form class="account-dialog-card" ng-submit="Luu()">
+                <div class="account-dialog-heading"><div><h2>Hồ sơ bệnh nhân {{bn.MaBenhNhan}}</h2><p ng-if="!bn && !loi">Đang tải…</p></div></div>
+                <div class="form-grid" ng-if="bn">
+<label class="field"><span>Mã bệnh nhân</span><input class="select locked" type="text" ng-model="bn.MaBenhNhan" readonly></label>
+<label class="field"><span>Họ tên</span><input class="select" type="text" ng-model="bn.HoTen" ng-readonly="!duocSua" required maxlength="150"></label>
+<label class="field"><span>CCCD</span><input class="select" type="text" ng-model="bn.CCCD" ng-readonly="!duocSua || coCCCD" ng-class="{locked: coCCCD}" pattern="[0-9]{9}|[0-9]{12}" maxlength="12"></label>
+<label class="field"><span>Ngày sinh</span><input class="select" type="date" ng-model="bn.NgaySinh" ng-readonly="!duocSua"></label>
+<label class="field"><span>Giới tính</span><select class="select" ng-model="bn.GioiTinh" ng-disabled="!duocSua"><option value="">Chưa cập nhật</option><option>Nam</option><option>Nữ</option><option>Khác</option></select></label>
+<label class="field"><span>Số điện thoại</span><input class="select" type="tel" ng-model="bn.SoDienThoai" ng-readonly="!duocSua"></label>
+<label class="field"><span>Email</span><input class="select" type="email" ng-model="bn.Email" ng-readonly="!duocSua"></label>
+<label class="field"><span>Địa chỉ</span><input class="select" type="text" ng-model="bn.DiaChi" ng-readonly="!duocSua"></label>
+<label class="field"><span>Người liên hệ khẩn cấp</span><input class="select" type="text" ng-model="bn.LienHeKhanCapHoTen" ng-readonly="!duocSua"></label>
+<label class="field"><span>Điện thoại khẩn cấp</span><input class="select" type="text" ng-model="bn.LienHeKhanCapSoDienThoai" ng-readonly="!duocSua"></label>
+<label class="field"><span>Tiền sử</span><input class="select" type="text" ng-model="bn.TienSu" ng-readonly="!duocSua"></label>
+<label class="field"><span>Dị ứng</span><input class="select" type="text" ng-model="bn.DiUng" ng-readonly="!duocSua"></label>
+</div>
+                <p class="form-error" role="alert" ng-if="loi">{{loi}}</p>
+                <div class="actions"><button type="button" class="btn btn-secondary" ng-click="Dong()">Đóng</button><button type="submit" class="btn btn-primary" ng-if="bn && duocSua" ng-disabled="dangLuu">Lưu</button></div>
+                </form>
+                </dialog>
             </div>
         </main>
     </div>
-    <dialog id="createPatientDialog" class="patient-create-dialog" aria-labelledby="createPatientTitle">
-        <div class="patient-create-heading">
-            <h2 id="createPatientTitle">Thêm hồ sơ bệnh nhân</h2>
-                    <button type="button" class="btn btn-secondary" id="closeCreatePatient" aria-label="Đóng">Đóng</button>
-        </div>
-        <form id="createPatientForm" class="patient-create-form">
-            <label>Họ và tên<input name="name" required maxlength="150" autocomplete="name"></label>
-            <div class="patient-create-grid">
-                <label>CCCD / CMND<input name="citizenId" required minlength="9" maxlength="12" inputmode="numeric" pattern="[0-9]{9}|[0-9]{12}" autocomplete="off"></label>
-                <label>Ngày sinh<input name="dateOfBirth" type="date"></label>
-                <label>Giới tính<select name="gender"><option value="">Chưa cập nhật</option><option>Nam</option><option>Nữ</option><option>Khác</option></select></label>
-                <label>Số điện thoại<input name="phone" type="tel" maxlength="20" autocomplete="tel"></label>
-                <label>Người liên hệ khẩn cấp<input name="emergencyContactName" maxlength="150"></label>
-                <label>Điện thoại liên hệ khẩn cấp<input name="emergencyContactPhone" type="tel" maxlength="20"></label>
-                <label>Email<input name="email" type="email" maxlength="150" autocomplete="email"></label>
-            </div>
-            <label>Địa chỉ<input name="address" maxlength="300" autocomplete="street-address"></label>
-            <label>Tiền sử<textarea name="history" maxlength="1000" rows="2"></textarea></label>
-            <label>Dị ứng<textarea name="allergy" maxlength="1000" rows="2"></textarea></label>
-            <p id="createPatientMessage" class="patient-create-message" role="status"></p>
-            <div class="patient-create-actions">
-                <button type="button" class="btn btn-secondary" id="cancelCreatePatient">Hủy</button>
-                <button type="submit" class="btn btn-success">Lưu hồ sơ</button>
-            </div>
-        </form>
-    </dialog>
     <template id="toastTemplate">
         <div class="toast">✓ <span class="toast-message"></span></div>
     </template>
-    <script src="../../dungchung/api-config.js?v=20261219-gateway"></script>
-    <script src="../../dungchung/common.js?v=20261227-banggia"></script>
-    <script src="../js/benh-nhan.js?v=20261220-role-api"></script>
+<script src="../../dungchung/ten-truong.js?v=20270101"></script>
+    <script src="../../dungchung/api-config.js?v=20270101"></script>
+    <script src="../../dungchung/common.js?v=20270101"></script>
+    <script src="../../../nguoi-dung/dungchung/angular.min.js"></script>
+    <script src="../../../angular/chung.js?v=20270102"></script>
+    <script src="../../../angular/hosobenhnhan.js?v=20270102"></script>
 </body>
 </html>
 

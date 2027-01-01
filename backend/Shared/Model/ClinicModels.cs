@@ -15,6 +15,7 @@ public static class ClinicPasswordPolicy
 
 public sealed class ClinicAppointmentModel
 {
+    public bool CanUndo { get; set; }
     public string Id { get; set; } = "";
     public string Code { get; set; } = "";
     public string PatientId { get; set; } = "";
@@ -29,6 +30,7 @@ public sealed class ClinicAppointmentModel
     public string Reason { get; set; } = "";
     public string ServiceSummary { get; set; } = "";
     public decimal ServiceTotal { get; set; }
+    public string ServiceCodes { get; set; } = "";
     public string Status { get; set; } = "";
 }
 
@@ -49,25 +51,6 @@ public sealed class ClinicPatientModel
     public string Allergy { get; set; } = "";
 }
 
-public sealed class ClinicPatientHistoryModel
-{
-    public long Id { get; set; }
-    public string PatientId { get; set; } = "";
-    public string Action { get; set; } = "";
-    public string HoTen { get; set; } = "";
-    public DateTime? NgaySinh { get; set; }
-    public string GioiTinh { get; set; } = "";
-    public string Phone { get; set; } = "";
-    public string EmergencyContactName { get; set; } = "";
-    public string EmergencyContactPhone { get; set; } = "";
-    public string Email { get; set; } = "";
-    public string DiaChi { get; set; } = "";
-    public string TienSu { get; set; } = "";
-    public string DiUng { get; set; } = "";
-    public string ChangedBy { get; set; } = "";
-    public DateTime ChangedAt { get; set; }
-}
-
 public sealed class ClinicClinicalTestModel
 {
     public string Id { get; set; } = "";
@@ -86,11 +69,11 @@ public sealed class ClinicClinicalTestModel
 
 public sealed class CreateClinicClinicalTestRequest
 {
-    public string EncounterId { get; set; } = "";
-    public string PatientId { get; set; } = "";
-    public string Type { get; set; } = "";
-    public string Order { get; set; } = "";
-    public decimal Price { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("MaLanKham"), PhongKham.Model.TenCu("encounterId")] public string EncounterId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("MaBenhNhan"), PhongKham.Model.TenCu("patientId")] public string PatientId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("LoaiXetNghiem"), PhongKham.Model.TenCu("type")] public string Type { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("ChiDinh"), PhongKham.Model.TenCu("order")] public string Order { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("Gia"), PhongKham.Model.TenCu("price")] public decimal Price { get; set; }
 }
 
 public sealed class ClinicDrugModel
@@ -198,38 +181,38 @@ public sealed class ClinicInvoiceItemModel
 
 public sealed class CreateClinicInvoiceRequest
 {
-    [Required] public string PatientId { get; set; } = "";
-    public string? EncounterId { get; set; }
-    [Range(typeof(decimal), "0", "1000000000")] public decimal ExaminationFee { get; set; }
+    [Required] [System.Text.Json.Serialization.JsonPropertyName("MaBenhNhan"), PhongKham.Model.TenCu("patientId")] public string PatientId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("MaLanKham"), PhongKham.Model.TenCu("encounterId")] public string? EncounterId { get; set; }
+    [Range(typeof(decimal), "0", "1000000000")] [System.Text.Json.Serialization.JsonPropertyName("TienKham"), PhongKham.Model.TenCu("examinationFee")] public decimal ExaminationFee { get; set; }
 }
 
 public sealed class PayClinicInvoiceRequest
 {
-    [Required, MaxLength(50)] public string PaymentMethod { get; set; } = "";
+    [Required, MaxLength(50)] [System.Text.Json.Serialization.JsonPropertyName("PhuongThucThanhToan"), PhongKham.Model.TenCu("paymentMethod")] public string PaymentMethod { get; set; } = "";
 }
 
 public sealed class CreateClinicPrescriptionRequest
 {
-    public string EncounterId { get; set; } = "";
-    public string PatientId { get; set; } = "";
-    public string Doctor { get; set; } = "";
-    public string? Diagnosis { get; set; }
-    public string? Instructions { get; set; }
-    public List<CreateClinicPrescriptionItemRequest> Items { get; set; } = new();
+    [System.Text.Json.Serialization.JsonPropertyName("MaLanKham"), PhongKham.Model.TenCu("encounterId")] public string EncounterId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("MaBenhNhan"), PhongKham.Model.TenCu("patientId")] public string PatientId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("BacSi"), PhongKham.Model.TenCu("doctor")] public string Doctor { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("ChanDoan"), PhongKham.Model.TenCu("diagnosis")] public string? Diagnosis { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("LoiDan"), PhongKham.Model.TenCu("instructions")] public string? Instructions { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("DanhSachThuoc"), PhongKham.Model.TenCu("items")] public List<CreateClinicPrescriptionItemRequest> Items { get; set; } = new();
 }
 
 public sealed class SettleClinicPrescriptionRequest
 {
-    [Required, MaxLength(50)] public string PaymentMethod { get; set; } = "";
+    [Required, MaxLength(50)] [System.Text.Json.Serialization.JsonPropertyName("PhuongThucThanhToan"), PhongKham.Model.TenCu("paymentMethod")] public string PaymentMethod { get; set; } = "";
 }
 
 public sealed class CreateClinicPrescriptionItemRequest
 {
-    public string DrugId { get; set; } = "";
-    public int Quantity { get; set; }
-    public string Dosage { get; set; } = "";
-    public string Route { get; set; } = "";
-    public int Days { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("MaThuoc"), PhongKham.Model.TenCu("drugId")] public string DrugId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("SoLuong"), PhongKham.Model.TenCu("quantity")] public int Quantity { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("LieuDung"), PhongKham.Model.TenCu("dosage")] public string Dosage { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("DuongDung"), PhongKham.Model.TenCu("route")] public string Route { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("SoNgayDung"), PhongKham.Model.TenCu("days")] public int Days { get; set; }
 }
 
 public sealed class ClinicPagedResponse<T>
@@ -243,32 +226,32 @@ public sealed class ClinicPagedResponse<T>
 public sealed record ClinicLoginRequest
 {
     [Required, MaxLength(50)]
-    public required string Username { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("username"), PhongKham.Model.TenCu("TenDangNhap")] public required string Username { get; init; }
 
     [Required, MaxLength(255)]
-    public required string Password { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("password"), PhongKham.Model.TenCu("MatKhau")] public required string Password { get; init; }
 }
 
 public sealed record ClinicPatientRegistrationRequest
 {
-    [Required, MaxLength(150)] public required string Name { get; init; }
+    [Required, MaxLength(150)] [System.Text.Json.Serialization.JsonPropertyName("HoTen"), PhongKham.Model.TenCu("name")] public required string Name { get; init; }
     [Required, RegularExpression(@"^(?:[0-9]{9}|[0-9]{12})$", ErrorMessage = "CCCD phải gồm 9 hoặc 12 chữ số.")]
-    public required string CitizenId { get; init; }
-    [Required, EmailAddress, MaxLength(150)] public required string Email { get; init; }
-    [Required, Phone, MaxLength(20)] public required string Phone { get; init; }
-    [Required, MinLength(3), MaxLength(50)] public required string Username { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("CCCD"), PhongKham.Model.TenCu("citizenId")] public required string CitizenId { get; init; }
+    [Required, EmailAddress, MaxLength(150)] [System.Text.Json.Serialization.JsonPropertyName("Email"), PhongKham.Model.TenCu("email")] public required string Email { get; init; }
+    [Required, Phone, MaxLength(20)] [System.Text.Json.Serialization.JsonPropertyName("SoDienThoai"), PhongKham.Model.TenCu("phone")] public required string Phone { get; init; }
+    [Required, MinLength(3), MaxLength(50)] [System.Text.Json.Serialization.JsonPropertyName("username"), PhongKham.Model.TenCu("TenDangNhap")] public required string Username { get; init; }
     [Required, StringLength(16, MinimumLength = 8), RegularExpression(ClinicPasswordPolicy.Pattern, ErrorMessage = ClinicPasswordPolicy.ErrorMessage)]
-    public required string Password { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("password"), PhongKham.Model.TenCu("MatKhau")] public required string Password { get; init; }
 }
 
 public sealed record ClinicForgotPasswordRequest
 {
-    [Required, EmailAddress, MaxLength(150)] public required string Email { get; init; }
+    [Required, EmailAddress, MaxLength(150)] [System.Text.Json.Serialization.JsonPropertyName("Email"), PhongKham.Model.TenCu("email")] public required string Email { get; init; }
 }
 
 public sealed record ClinicForgotPasswordPhoneRequest
 {
-    [Required, Phone, MaxLength(20)] public required string Phone { get; init; }
+    [Required, Phone, MaxLength(20)] [System.Text.Json.Serialization.JsonPropertyName("SoDienThoai"), PhongKham.Model.TenCu("phone")] public required string Phone { get; init; }
 }
 
 public sealed record ClinicForgotPasswordResponse(bool EmailExists, string Message);
@@ -276,25 +259,25 @@ public sealed record ClinicForgotPasswordPhoneResponse(bool PhoneExists, string 
 
 public sealed record ClinicResetPasswordRequest
 {
-    [Required, MinLength(32), MaxLength(128)] public required string Token { get; init; }
+    [Required, MinLength(32), MaxLength(128)] [System.Text.Json.Serialization.JsonPropertyName("MaDatLai"), PhongKham.Model.TenCu("token")] public required string Token { get; init; }
     [Required, StringLength(16, MinimumLength = 8), RegularExpression(ClinicPasswordPolicy.Pattern, ErrorMessage = ClinicPasswordPolicy.ErrorMessage)]
-    public required string NewPassword { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("MatKhauMoi"), PhongKham.Model.TenCu("newPassword")] public required string NewPassword { get; init; }
 }
 
 public sealed record ClinicResetPasswordByCodeRequest
 {
-    [EmailAddress, MaxLength(150)] public string? Email { get; init; }
-    [Phone, MaxLength(20)] public string? Phone { get; init; }
-    [Required, StringLength(6, MinimumLength = 6), RegularExpression("^[0-9]{6}$")] public required string Code { get; init; }
+    [EmailAddress, MaxLength(150)] [System.Text.Json.Serialization.JsonPropertyName("Email"), PhongKham.Model.TenCu("email")] public string? Email { get; init; }
+    [Phone, MaxLength(20)] [System.Text.Json.Serialization.JsonPropertyName("SoDienThoai"), PhongKham.Model.TenCu("phone")] public string? Phone { get; init; }
+    [Required, StringLength(6, MinimumLength = 6), RegularExpression("^[0-9]{6}$")] [System.Text.Json.Serialization.JsonPropertyName("MaXacMinh"), PhongKham.Model.TenCu("code")] public required string Code { get; init; }
     [Required, StringLength(16, MinimumLength = 8), RegularExpression(ClinicPasswordPolicy.Pattern, ErrorMessage = ClinicPasswordPolicy.ErrorMessage)]
-    public required string NewPassword { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("MatKhauMoi"), PhongKham.Model.TenCu("newPassword")] public required string NewPassword { get; init; }
 }
 
 public sealed record ClinicVerifyPasswordResetCodeRequest
 {
-    [EmailAddress, MaxLength(150)] public string? Email { get; init; }
-    [Phone, MaxLength(20)] public string? Phone { get; init; }
-    [Required, StringLength(6, MinimumLength = 6), RegularExpression("^[0-9]{6}$")] public required string Code { get; init; }
+    [EmailAddress, MaxLength(150)] [System.Text.Json.Serialization.JsonPropertyName("Email"), PhongKham.Model.TenCu("email")] public string? Email { get; init; }
+    [Phone, MaxLength(20)] [System.Text.Json.Serialization.JsonPropertyName("SoDienThoai"), PhongKham.Model.TenCu("phone")] public string? Phone { get; init; }
+    [Required, StringLength(6, MinimumLength = 6), RegularExpression("^[0-9]{6}$")] [System.Text.Json.Serialization.JsonPropertyName("MaXacMinh"), PhongKham.Model.TenCu("code")] public required string Code { get; init; }
 }
 
 public sealed record ClinicPasswordResetCodeResponse(bool Valid, string Message);
@@ -324,7 +307,7 @@ public sealed class DrugShortageModel
 
 public sealed class HandleShortageRequest
 {
-    public string Action { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("CachXuLy"), PhongKham.Model.TenCu("action")] public string Action { get; set; } = "";
 }
 
 public sealed class ClinicAuthenticatedAccount
@@ -353,11 +336,13 @@ public sealed class ClinicServiceModel
     public string Group { get; set; } = "";
     public decimal Price { get; set; }
     public bool IsActive { get; set; }
+    public string Specialty { get; set; } = "";
 }
 
 public sealed class ClinicSpecialtyModel
 {
     public string Name { get; set; } = "";
+    public string Doctors { get; set; } = "";
 }
 
 public sealed record ClinicCurrentUserResponse(
@@ -369,21 +354,41 @@ public sealed record ClinicCurrentUserResponse(
 
 public sealed class ClinicUserProfileModel
 {
+    public string CitizenId { get; set; } = "";
     public string AccountId { get; set; } = "";
     public string Username { get; set; } = "";
     public string DisplayName { get; set; } = "";
     public string Email { get; set; } = "";
     public string Phone { get; set; } = "";
     public string Role { get; set; } = "";
+    public string Department { get; set; } = "";
+    public string Position { get; set; } = "";
+    public string Degree { get; set; } = "";
+    public DateTime? DateOfBirth { get; set; }
+    public string Gender { get; set; } = "";
+    public string Address { get; set; } = "";
+    public string LicenseNumber { get; set; } = "";
+    public int? ExperienceYears { get; set; }
+    public string Biography { get; set; } = "";
+}
+
+public sealed class UpdateStaffProfileRequest
+{
+    [Required(ErrorMessage = "Vui lòng nhập họ tên."), StringLength(150, MinimumLength = 2, ErrorMessage = "Họ tên từ 2 đến 150 ký tự.")]
+    [System.Text.Json.Serialization.JsonPropertyName("HoTen"), PhongKham.Model.TenCu("name")] public string Name { get; set; } = "";
+    [RegularExpression(@"^(0\d{9})?$", ErrorMessage = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.")]
+    [System.Text.Json.Serialization.JsonPropertyName("SoDienThoai"), PhongKham.Model.TenCu("phone")] public string? Phone { get; set; }
+    [RegularExpression(@"^([^@\s]+@[^@\s]+\.[^@\s]+)?$", ErrorMessage = "Email không hợp lệ."), MaxLength(150)]
+    [System.Text.Json.Serialization.JsonPropertyName("Email"), PhongKham.Model.TenCu("email")] public string? Email { get; set; }
 }
 
 public sealed class ClinicChangePasswordRequest
 {
     [Required, MaxLength(128)]
-    public string CurrentPassword { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("MatKhauHienTai"), PhongKham.Model.TenCu("currentPassword")] public string CurrentPassword { get; set; } = "";
 
     [Required, StringLength(16, MinimumLength = 8), RegularExpression(ClinicPasswordPolicy.Pattern, ErrorMessage = ClinicPasswordPolicy.ErrorMessage)]
-    public string NewPassword { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("MatKhauMoi"), PhongKham.Model.TenCu("newPassword")] public string NewPassword { get; set; } = "";
 }
 
 public sealed class ClinicAccountModel
@@ -403,6 +408,7 @@ public sealed class ClinicAccountModel
 
 public sealed class ClinicStaffModel
 {
+    public string CitizenId { get; set; } = "";
     public string Id { get; set; } = "";
     public string AccountId { get; set; } = "";
     public string Username { get; set; } = "";
@@ -415,22 +421,44 @@ public sealed class ClinicStaffModel
     public string Department { get; set; } = "";
     public DateTime? StartDate { get; set; }
     public bool IsWorking { get; set; }
+    public string Degree { get; set; } = "";
+    public DateTime? DateOfBirth { get; set; }
+    public string Gender { get; set; } = "";
+    public string Address { get; set; } = "";
+    public string LicenseNumber { get; set; } = "";
+    public int? ExperienceYears { get; set; }
+    public string Biography { get; set; } = "";
 }
 
 public sealed class SaveClinicStaffRequest
 {
-    public string AccountId { get; set; } = "";
-    public string Name { get; set; } = "";
-    public string Email { get; set; } = "";
-    public string Phone { get; set; } = "";
-    public string Position { get; set; } = "";
-    public string Department { get; set; } = "";
-    public DateTime? StartDate { get; set; }
-    public bool IsWorking { get; set; } = true;
+    [System.Text.Json.Serialization.JsonPropertyName("CCCD"), PhongKham.Model.TenCu("citizenId")] public string? CitizenId { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("MaTaiKhoan"), PhongKham.Model.TenCu("accountId")] public string AccountId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("HoTen"), PhongKham.Model.TenCu("name")] public string Name { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("Email"), PhongKham.Model.TenCu("email")] public string Email { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("SoDienThoai"), PhongKham.Model.TenCu("phone")] public string Phone { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("ChucDanh"), PhongKham.Model.TenCu("position")] public string Position { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("BoPhan"), PhongKham.Model.TenCu("department")] public string Department { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("NgayVaoLam"), PhongKham.Model.TenCu("startDate")] public DateTime? StartDate { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("DangLamViec"), PhongKham.Model.TenCu("isWorking")] public bool IsWorking { get; set; } = true;
+    [MaxLength(100, ErrorMessage = "Học vị tối đa 100 ký tự.")]
+    [System.Text.Json.Serialization.JsonPropertyName("HocVi"), PhongKham.Model.TenCu("degree")] public string? Degree { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("NgaySinh"), PhongKham.Model.TenCu("dateOfBirth")] public DateTime? DateOfBirth { get; set; }
+    [MaxLength(10, ErrorMessage = "Giới tính không hợp lệ.")]
+    [System.Text.Json.Serialization.JsonPropertyName("GioiTinh"), PhongKham.Model.TenCu("gender")] public string? Gender { get; set; }
+    [MaxLength(250, ErrorMessage = "Địa chỉ tối đa 250 ký tự.")]
+    [System.Text.Json.Serialization.JsonPropertyName("DiaChi"), PhongKham.Model.TenCu("address")] public string? Address { get; set; }
+    [MaxLength(50, ErrorMessage = "Số chứng chỉ hành nghề tối đa 50 ký tự.")]
+    [System.Text.Json.Serialization.JsonPropertyName("ChungChiHanhNghe"), PhongKham.Model.TenCu("licenseNumber")] public string? LicenseNumber { get; set; }
+    [Range(0, 80, ErrorMessage = "Số năm kinh nghiệm từ 0 đến 80.")]
+    [System.Text.Json.Serialization.JsonPropertyName("SoNamKinhNghiem"), PhongKham.Model.TenCu("experienceYears")] public int? ExperienceYears { get; set; }
+    [MaxLength(1000, ErrorMessage = "Giới thiệu tối đa 1000 ký tự.")]
+    [System.Text.Json.Serialization.JsonPropertyName("GioiThieu"), PhongKham.Model.TenCu("biography")] public string? Biography { get; set; }
 }
 
 public sealed class ClinicPermissionModel
 {
+    public bool IsCustom { get; set; }
     public string Feature { get; set; } = "";
     public bool CanView { get; set; }
     public bool CanCreate { get; set; }
@@ -467,8 +495,16 @@ public sealed class ClinicDailyReportModel
     public long Prescriptions { get; set; }
 }
 
+public sealed class ClinicReportAllModel
+{
+    public List<ClinicDailyReportModel> Days { get; set; } = [];
+    public List<ClinicInvoiceModel> Invoices { get; set; } = [];
+    public Dictionary<string, List<ClinicAnalysisReportModel>> Analysis { get; set; } = [];
+}
+
 public sealed class ClinicAnalysisReportModel
 {
+    public DateTime? Day { get; set; }
     public string Label { get; set; } = "";
     public long Count { get; set; }
     public decimal Amount { get; set; }
@@ -481,31 +517,31 @@ public sealed class ClinicAnalysisReportModel
 
 public sealed class UpdateClinicPermissionRequest
 {
-    public string Feature { get; set; } = "";
-    public bool CanView { get; set; }
-    public bool CanCreate { get; set; }
-    public bool CanEdit { get; set; }
-    public bool CanDelete { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("ChucNang"), PhongKham.Model.TenCu("feature")] public string Feature { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("DuocXem"), PhongKham.Model.TenCu("canView")] public bool CanView { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("DuocThem"), PhongKham.Model.TenCu("canCreate")] public bool CanCreate { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("DuocSua"), PhongKham.Model.TenCu("canEdit")] public bool CanEdit { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("DuocXoa"), PhongKham.Model.TenCu("canDelete")] public bool CanDelete { get; set; }
 }
 
 public sealed class UpdateClinicAccountStatusRequest
 {
-    public bool IsActive { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("DangHoatDong"), PhongKham.Model.TenCu("isActive")] public bool IsActive { get; set; }
 }
 
 public sealed class SaveClinicPatientRequest
 {
-    public string Name { get; set; } = "";
-    public string CitizenId { get; set; } = "";
-    public DateTime? DateOfBirth { get; set; }
-    public string Gender { get; set; } = "";
-    public string Phone { get; set; } = "";
-    public string EmergencyContactName { get; set; } = "";
-    public string EmergencyContactPhone { get; set; } = "";
-    public string Email { get; set; } = "";
-    public string Address { get; set; } = "";
-    public string History { get; set; } = "";
-    public string Allergy { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("HoTen"), PhongKham.Model.TenCu("name")] public string Name { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("CCCD"), PhongKham.Model.TenCu("citizenId")] public string CitizenId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("NgaySinh"), PhongKham.Model.TenCu("dateOfBirth")] public DateTime? DateOfBirth { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("GioiTinh"), PhongKham.Model.TenCu("gender")] public string Gender { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("SoDienThoai"), PhongKham.Model.TenCu("phone")] public string Phone { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("LienHeKhanCapHoTen"), PhongKham.Model.TenCu("emergencyContactName")] public string EmergencyContactName { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("LienHeKhanCapSoDienThoai"), PhongKham.Model.TenCu("emergencyContactPhone")] public string EmergencyContactPhone { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("Email"), PhongKham.Model.TenCu("email")] public string Email { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("DiaChi"), PhongKham.Model.TenCu("address")] public string Address { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("TienSu"), PhongKham.Model.TenCu("history")] public string History { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("DiUng"), PhongKham.Model.TenCu("allergy")] public string Allergy { get; set; } = "";
 }
 
 public sealed class ClinicPatientCreationResult
@@ -518,34 +554,34 @@ public sealed class ClinicPatientCreationResult
 
 public sealed class SaveClinicDrugRequest
 {
-    public string Name { get; set; } = "";
-    public string ActiveIngredient { get; set; } = "";
-    public string Strength { get; set; } = "";
-    public string Unit { get; set; } = "";
-    public int Stock { get; set; }
-    public DateTime? ExpiryDate { get; set; }
-    public decimal Price { get; set; }
-    public bool IsActive { get; set; } = true;
+    [System.Text.Json.Serialization.JsonPropertyName("TenThuoc"), PhongKham.Model.TenCu("name")] public string Name { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("HoatChat"), PhongKham.Model.TenCu("activeIngredient")] public string ActiveIngredient { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("HamLuong"), PhongKham.Model.TenCu("strength")] public string Strength { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("DonViTinh"), PhongKham.Model.TenCu("unit")] public string Unit { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("SoLuongTon"), PhongKham.Model.TenCu("stock")] public int Stock { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("HanSuDung"), PhongKham.Model.TenCu("expiryDate")] public DateTime? ExpiryDate { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("DonGia"), PhongKham.Model.TenCu("price")] public decimal Price { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("DangHoatDong"), PhongKham.Model.TenCu("isActive")] public bool IsActive { get; set; } = true;
 }
 
 public sealed record CreateClinicStockMovementRequest
 {
     [Required, StringLength(30)]
-    public required string DrugId { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("MaThuoc"), PhongKham.Model.TenCu("drugId")] public required string DrugId { get; init; }
 
     [Required, RegularExpression("^(NHAP|XUAT)$")]
-    public required string Type { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("LoaiGiaoDich"), PhongKham.Model.TenCu("type")] public required string Type { get; init; }
 
     [Range(1, 1000000)]
-    public int Quantity { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("SoLuong"), PhongKham.Model.TenCu("quantity")] public int Quantity { get; init; }
 
     [Required, StringLength(300)]
-    public required string Reason { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("LyDo"), PhongKham.Model.TenCu("reason")] public required string Reason { get; init; }
 }
 
 public sealed class AppointmentReminderRequest
 {
-    public string Channel { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("Kenh"), PhongKham.Model.TenCu("channel")] public string Channel { get; set; } = "";
 }
 
 public sealed class ClinicReminderModel
@@ -558,15 +594,15 @@ public sealed class ClinicReminderModel
 // Bệnh nhân tự sửa hồ sơ: cố ý không có CCCD.
 public sealed class UpdateOwnProfileRequest
 {
-    public string Name { get; set; } = "";
-    public DateTime? DateOfBirth { get; set; }
-    public string Phone { get; set; } = "";
-    public string Email { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("HoTen"), PhongKham.Model.TenCu("name")] public string Name { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("NgaySinh"), PhongKham.Model.TenCu("dateOfBirth")] public DateTime? DateOfBirth { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("SoDienThoai"), PhongKham.Model.TenCu("phone")] public string Phone { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("Email"), PhongKham.Model.TenCu("email")] public string Email { get; set; } = "";
 }
 
 public sealed class LookupClinicPatientRequest
 {
-    public string CitizenId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("CCCD"), PhongKham.Model.TenCu("citizenId")] public string CitizenId { get; set; } = "";
 }
 
 // Hồ sơ lễ tân tra theo CCCD; Username rỗng nghĩa là hồ sơ chưa có tài khoản.
@@ -589,28 +625,39 @@ public sealed class ClinicPatientLookupModel
 
 public sealed class SaveClinicAppointmentRequest
 {
-    public string PatientId { get; set; } = "";
-    public string Specialty { get; set; } = "";
-    public DateTime StartAt { get; set; }
-    public string Reason { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("MaBenhNhan"), PhongKham.Model.TenCu("patientId")] public string PatientId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("ChuyenKhoa"), PhongKham.Model.TenCu("specialty")] public string Specialty { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("ThoiGianHen"), PhongKham.Model.TenCu("startAt")] public DateTime StartAt { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("LyDoKham"), PhongKham.Model.TenCu("reason")] public string Reason { get; set; } = "";
     // Dịch vụ bệnh nhân chọn lúc đặt lịch; giá luôn được lấy từ bảng DichVu ở server.
-    public List<string> ServiceIds { get; set; } = new();
-    public string Status { get; set; } = "Chờ xác nhận";
+    [System.Text.Json.Serialization.JsonPropertyName("DanhSachDichVu"), PhongKham.Model.TenCu("serviceIds")] public List<string> ServiceIds { get; set; } = new();
+    [System.Text.Json.Serialization.JsonPropertyName("TrangThai"), PhongKham.Model.TenCu("status")] public string Status { get; set; } = "Đã đặt lịch";
 }
 
 public sealed class SaveClinicEncounterRequest
 {
-    public string PatientId { get; set; } = "";
-    public string? AppointmentId { get; set; }
-    public string Doctor { get; set; } = "";
-    public string Symptoms { get; set; } = "";
-    public string Diagnosis { get; set; } = "";
-    public int? Pulse { get; set; }
-    public string BloodPressure { get; set; } = "";
-    public decimal? Temperature { get; set; }
-    public string Advice { get; set; } = "";
-    public string Status { get; set; } = "Đang khám";
-    public bool UpdatePatientProfile { get; set; }
-    public string History { get; set; } = "";
-    public string Allergy { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("MaBenhNhan"), PhongKham.Model.TenCu("patientId")] public string PatientId { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("MaLichHen"), PhongKham.Model.TenCu("appointmentId")] public string? AppointmentId { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("BacSi"), PhongKham.Model.TenCu("doctor")] public string Doctor { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("TrieuChung"), PhongKham.Model.TenCu("symptoms")] public string Symptoms { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("ChanDoan"), PhongKham.Model.TenCu("diagnosis")] public string Diagnosis { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("Mach"), PhongKham.Model.TenCu("pulse")] public int? Pulse { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("HuyetAp"), PhongKham.Model.TenCu("bloodPressure")] public string BloodPressure { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("NhietDo"), PhongKham.Model.TenCu("temperature")] public decimal? Temperature { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("LoiDan"), PhongKham.Model.TenCu("advice")] public string Advice { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("TrangThai"), PhongKham.Model.TenCu("status")] public string Status { get; set; } = "Đang khám";
+    [System.Text.Json.Serialization.JsonPropertyName("CapNhatHoSo"), PhongKham.Model.TenCu("updatePatientProfile")] public bool UpdatePatientProfile { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("TienSu"), PhongKham.Model.TenCu("history")] public string History { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("DiUng"), PhongKham.Model.TenCu("allergy")] public string Allergy { get; set; } = "";
+}
+
+// Một mục đang nằm trong thùng rác.
+public sealed class ClinicTrashModel
+{
+    public int Id { get; set; }
+    public string Type { get; set; } = "";
+    public string Code { get; set; } = "";
+    public string Name { get; set; } = "";
+    public DateTime DeletedAt { get; set; }
+    public int DaysLeft { get; set; }
 }

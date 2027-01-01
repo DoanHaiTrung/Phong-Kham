@@ -30,7 +30,9 @@
             <label>Thời gian khám *<input name="startAt" type="datetime-local"></label>
         </div>
         <label>Lý do khám<textarea name="reason" maxlength="500" rows="2"></textarea></label>
-        <label>Dịch vụ *<input type="search" name="serviceSearch" placeholder="Nhập tên dịch vụ để tìm..."></label>
+        <div class="bk-doctors"></div>
+        <label>Dịch vụ của khoa *<input type="search" name="serviceSearch" placeholder="Nhập tên dịch vụ để tìm..."></label>
+        <label class="bk-all"><input type="checkbox" name="selectAll">Chọn tất cả</label>
         <div class="bk-services"></div>
         <div>Tạm tính dịch vụ: <strong data-total>0 đ</strong></div>
     </div>
@@ -41,7 +43,7 @@
     </div>
 </form>`;
 
-    let dialog, form, mode, patient, account, done, onCreated, busy, services = [];
+    let dialog, form, mode, patient, account, done, onCreated, busy, services = [], specialties = [], shown = [];
     const selected = new Set();
 
     const $ = (selector) => dialog.querySelector(selector);
@@ -120,7 +122,7 @@
     const post = (path, body) => requestApi(path, { method: "POST", body: JSON.stringify(body) });
 
     async function findByCitizenId(citizenId) {
-        const result = await post("/le-tan/benhnhan/tracuu", { citizenId });
+        const result = await post("/benhnhan/tracuu", { citizenId });
         return result.found ? result.patient : null;
     }
 
@@ -140,32 +142,50 @@
         render();
     }
 
+    // Chỉ hiện dịch vụ của khoa đang chọn và dịch vụ dùng chung; đổi khoa thì bỏ dịch vụ khoa cũ.
     function renderServices() {
+        const chosen = field("specialty");
+        const own = (item) => value(item, "specialty") || "";
+        const list = chosen ? [...services.filter((item) => own(item) === chosen), ...services.filter((item) => !own(item))] : [];
+        const allowed = new Set(list.map((item) => String(value(item, "id"))));
+        if (services.length) [...selected].forEach((id) => { if (!allowed.has(id)) selected.delete(id); });
+        const doctors = value(specialties.find((item) => value(item, "name") === chosen), "doctors");
+        $(".bk-doctors").textContent = !chosen ? "Chọn chuyên khoa để xem dịch vụ."
+            : doctors ? `Bác sĩ của khoa: ${doctors}` : "Khoa này hiện chưa có bác sĩ.";
         const keyword = field("serviceSearch").toLocaleLowerCase("vi");
-        const rows = services
-            .filter((item) => String(value(item, "name")).toLocaleLowerCase("vi").includes(keyword))
-            .map((item) => {
-                const id = String(value(item, "id"));
-                const box = document.createElement("input");
-                box.type = "checkbox";
-                box.value = id;
-                box.checked = selected.has(id);
-                box.addEventListener("change", () => {
-                    if (box.checked) selected.add(id); else selected.delete(id);
-                    renderTotal();
-                });
-                const name = document.createElement("span");
-                name.textContent = value(item, "name");
-                const price = document.createElement("b");
-                price.textContent = money(value(item, "price"));
-                const label = document.createElement("label");
-                label.append(box, name, price);
-                return label;
+        shown = list.filter((item) => String(value(item, "name")).toLocaleLowerCase("vi").includes(keyword));
+        $(".bk-services").replaceChildren(...shown.map((item) => {
+            const id = String(value(item, "id"));
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.value = id;
+            box.checked = selected.has(id);
+            box.addEventListener("change", () => {
+                if (box.checked) selected.add(id); else selected.delete(id);
+                renderTotal();
             });
-        $(".bk-services").replaceChildren(...rows);
+            const name = document.createElement("span");
+            name.textContent = value(item, "name") + (own(item) ? "" : " (dùng chung)");
+            const price = document.createElement("b");
+            price.textContent = money(value(item, "price"));
+            const label = document.createElement("label");
+            label.append(box, name, price);
+            return label;
+        }));
+        renderTotal();
+    }
+
+    function selectAll() {
+        const on = form.elements.selectAll.checked;
+        shown.forEach((item) => {
+            const id = String(value(item, "id"));
+            if (on) selected.add(id); else selected.delete(id);
+        });
+        renderServices();
     }
 
     function renderTotal() {
+        form.elements.selectAll.checked = shown.length > 0 && shown.every((item) => selected.has(String(value(item, "id"))));
         $("[data-total]").textContent = money(services
             .filter((item) => selected.has(String(value(item, "id"))))
             .reduce((sum, item) => sum + Number(value(item, "price") || 0), 0));
@@ -173,9 +193,12 @@
 
     async function loadCatalogs() {
         try {
-            const [specialties, list] = await Promise.all([requestApi("/specialties"), requestApi("/services")]);
+            const [departments, list] = await Promise.all([requestApi("/specialties"), requestApi("/services")]);
+            specialties = departments;
+            const chosen = form.elements.specialty.value;
             form.elements.specialty.replaceChildren(new Option("Chọn chuyên khoa", ""),
                 ...specialties.map((item) => new Option(value(item, "name"), value(item, "name"))));
+            form.elements.specialty.value = chosen;
             services = list.filter((item) => value(item, "isActive") !== false);
             renderServices();
         } catch (error) {
@@ -194,13 +217,14 @@
         }
         if (!field("specialty")) return "Chọn chuyên khoa.";
         const startAt = new Date(field("startAt"));
-        if (Number.isNaN(startAt.getTime()) || startAt <= new Date()) return "Thời gian khám phải ở tương lai.";
+        // Khách đang ở quầy được đặt ngay giờ hiện tại (lệch tối đa 15 phút).
+        if (Number.isNaN(startAt.getTime()) || startAt < Date.now() - 15 * 60 * 1000) return "Thời gian khám không được ở quá khứ.";
         if (!selected.size) return "Chọn ít nhất một dịch vụ.";
         return "";
     }
 
     async function createAccount(details, name) {
-        account = await post("/le-tan/benh-nhan", details);
+        account = await post("/benhnhan", details);
         patient = null;
         showAccount(name);
     }
@@ -229,13 +253,13 @@
                 await createAccount(details, details.name);
             }
             const startAt = new Date(field("startAt"));
-            await post("/le-tan/lich-hen", {
+            await post("/lichhen", {
                 patientId: account?.patientId ?? value(patient, "id"),
                 specialty: field("specialty"),
                 startAt: startAt.toISOString(),
                 reason: field("reason"),
                 serviceIds: [...selected],
-                status: "Chờ xác nhận"
+                status: "Đã đặt lịch"
             });
             done = true;
             say(`Đã tạo lịch khám ${field("specialty")} lúc ${startAt.toLocaleString("vi-VN")}. Vào Lịch hẹn để check-in.`, true);
@@ -273,6 +297,8 @@
         $("[data-lookup]").addEventListener("click", lookup);
         $("[data-print]").addEventListener("click", printSlip);
         form.elements.serviceSearch.addEventListener("input", renderServices);
+        form.elements.specialty.addEventListener("change", renderServices);
+        form.elements.selectAll.addEventListener("change", selectAll);
         form.elements.lookupId.addEventListener("keydown", (event) => {
             if (event.key === "Enter") { event.preventDefault(); lookup(); }
         });
@@ -297,10 +323,8 @@
         busy = false;
         onCreated = options.onCreated;
         chooseMode(null);
-        const soon = new Date(Date.now() + 15 * 60 * 1000);
-        soon.setSeconds(0, 0);
-        form.elements.startAt.value = localInput(soon);
-        renderTotal();
+        form.elements.startAt.value = localInput(new Date());
+        renderServices();
         dialog.showModal();
         loadCatalogs();
     };

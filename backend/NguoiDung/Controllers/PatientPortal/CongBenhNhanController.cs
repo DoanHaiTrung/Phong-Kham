@@ -10,8 +10,7 @@ namespace PhongKham.API.Controllers;
 [Authorize(Roles = "Bệnh nhân")]
 [Route("api/benhnhan")]
 public sealed class CongBenhNhanController(
-    IClinicBusiness clinic,
-    ILogger<CongBenhNhanController> logger) : ControllerBase
+    IClinicBusiness clinic) : ControllerBase
 {
     private string? PatientId => User.FindFirst("patient_id")?.Value;
 
@@ -67,8 +66,8 @@ public sealed class CongBenhNhanController(
     }
 
     // Đặt nhắc lịch qua SMS hoặc email; thủ tục kiểm tra lịch thuộc đúng bệnh nhân.
-    [HttpPost("lichhen/{id}/nhac")]
-    public ActionResult SetReminder(string id, [FromBody] AppointmentReminderRequest request)
+    [HttpPost("lichhen/{MaLichHen}/nhac")]
+    public ActionResult SetReminder([FromRoute(Name = "MaLichHen")] string id, [FromBody] AppointmentReminderRequest request)
     {
         try
         {
@@ -116,8 +115,8 @@ public sealed class CongBenhNhanController(
         }
     }
 
-    [HttpGet("lichhen/{id}")]
-    public ActionResult<ClinicAppointmentModel> GetAppointment(string id)
+    [HttpGet("lichhen/{MaLichHen}")]
+    public ActionResult<ClinicAppointmentModel> GetAppointment([FromRoute(Name = "MaLichHen")] string id)
     {
         try
         {
@@ -155,12 +154,12 @@ public sealed class CongBenhNhanController(
                     : Created($"/api/benhnhan/lichhen/{appointmentId}", new
                     {
                         id = appointmentId,
-                        message = "Đặt lịch thành công. Lễ tân sẽ kiểm tra và xác nhận lịch của bạn."
+                        message = "Đặt lịch thành công. Vui lòng đến đúng giờ để lễ tân check-in."
                     });
             }
             catch (InvalidOperationException ex)
             {
-                return HandleAppointmentException(ex);
+                return this.Loi(ex, "Không thể xử lý lịch hẹn.");
             }
         }
         catch (Exception exception)
@@ -169,8 +168,8 @@ public sealed class CongBenhNhanController(
         }
     }
 
-    [HttpPut("lichhen/{id}")]
-    public ActionResult UpdateAppointment(string id, [FromBody] SaveClinicAppointmentRequest request)
+    [HttpPut("lichhen/{MaLichHen}")]
+    public ActionResult UpdateAppointment([FromRoute(Name = "MaLichHen")] string id, [FromBody] SaveClinicAppointmentRequest request)
     {
         try
         {
@@ -179,18 +178,19 @@ public sealed class CongBenhNhanController(
             var current = clinic.GetAppointment(id);
             if (current is null) return NotFound();
             if (!string.Equals(current.PatientId, patientId, StringComparison.Ordinal)) return Forbid();
-            if (DateTime.UtcNow > current.BookedAt.AddHours(2))
-                return Conflict(new { message = "Đã quá 2 giờ kể từ lúc đăng ký, bạn không thể sửa phiếu lịch hẹn." });
-            if (current.Status is not ("Chờ xác nhận" or "Chờ phân công"))
+            if (DateTime.UtcNow > current.BookedAt.AddMinutes(30))
+                return Conflict(new { message = "Đã quá 30 phút kể từ lúc đăng ký, bạn không thể sửa lịch hẹn." });
+            if (current.Status is not ("Đã đặt lịch"))
                 return Conflict(new { message = "Lịch đã được lễ tân tiếp nhận nên không thể chỉnh sửa." });
-            if (request.StartAt <= DateTime.UtcNow || string.IsNullOrWhiteSpace(request.Specialty))
-                return BadRequest(new { message = "Vui lòng chọn chuyên khoa và thời gian khám trong tương lai." });
+            if (request.StartAt <= DateTime.UtcNow || string.IsNullOrWhiteSpace(request.Specialty)
+                || request.ServiceIds is null || request.ServiceIds.Count == 0)
+                return BadRequest(new { message = "Vui lòng chọn chuyên khoa, thời gian khám trong tương lai và ít nhất một dịch vụ." });
             try
             {
                 clinic.UpdatePatientAppointment(id, patientId, request);
                 return Ok(clinic.GetAppointment(id));
             }
-            catch (InvalidOperationException ex) { return HandleAppointmentException(ex); }
+            catch (InvalidOperationException ex) { return this.Loi(ex, "Không thể xử lý lịch hẹn."); }
         }
         catch (Exception exception)
         {
@@ -198,47 +198,8 @@ public sealed class CongBenhNhanController(
         }
     }
 
-    private ObjectResult HandleAppointmentException(InvalidOperationException exception)
-    {
-        var (status, title, detail) = exception.Message.Contains("Could not find stored procedure", StringComparison.OrdinalIgnoreCase)
-            ? (StatusCodes.Status503ServiceUnavailable, "Cơ sở dữ liệu chưa sẵn sàng", "Chưa thể xử lý lịch hẹn do thiếu thủ tục dữ liệu.")
-            : exception.Message.Contains("50001", StringComparison.Ordinal)
-                ? (StatusCodes.Status404NotFound, "Không tìm thấy lịch hẹn", "Lịch hẹn không tồn tại hoặc không thuộc hồ sơ của bạn.")
-            : exception.Message.Contains("50130", StringComparison.Ordinal)
-                ? (StatusCodes.Status409Conflict, "Lịch hẹn đang được xử lý", "Không thể khóa lịch lúc này. Vui lòng thử lại.")
-                : exception.Message.Contains("50131", StringComparison.Ordinal)
-                    ? (StatusCodes.Status400BadRequest, "Thời gian không hợp lệ", "Thời gian khám phải ở tương lai.")
-                    : exception.Message.Contains("50132", StringComparison.Ordinal)
-                        ? (StatusCodes.Status409Conflict, "Đã có lịch khám", "Bạn đã có lịch khám trong ngày này. Vui lòng chỉnh sửa lịch hiện có.")
-                        : exception.Message.Contains("50133", StringComparison.Ordinal)
-                            ? (StatusCodes.Status400BadRequest, "Dịch vụ không hợp lệ", "Danh sách dịch vụ không hợp lệ.")
-                            : exception.Message.Contains("50134", StringComparison.Ordinal)
-                                ? (StatusCodes.Status400BadRequest, "Dịch vụ không khả dụng", "Có dịch vụ không tồn tại hoặc đã ngừng hoạt động.")
-                                : exception.Message.Contains("50135", StringComparison.Ordinal)
-                                    ? (StatusCodes.Status409Conflict, "Không thể sửa lịch hẹn", "Đã quá thời hạn cho phép chỉnh sửa lịch.")
-                                    : exception.Message.Contains("50136", StringComparison.Ordinal)
-                                        ? (StatusCodes.Status409Conflict, "Lịch đã được tiếp nhận", "Lịch đã được lễ tân tiếp nhận nên không thể chỉnh sửa.")
-                                : (StatusCodes.Status500InternalServerError, "Không thể xử lý lịch hẹn", "Đã xảy ra lỗi khi xử lý lịch hẹn. Vui lòng thử lại.");
-
-        if (status >= StatusCodes.Status500InternalServerError)
-            logger.LogError(exception, "Appointment request failed for {Path}", Request.Path);
-        else
-            logger.LogWarning(exception, "Appointment request rejected with {StatusCode} for {Path}", status, Request.Path);
-
-        var problem = new ProblemDetails
-        {
-            Status = status,
-            Title = title,
-            Detail = detail,
-            Instance = Request.Path
-        };
-        problem.Extensions["message"] = detail;
-        problem.Extensions["traceId"] = HttpContext.TraceIdentifier;
-        return StatusCode(status, problem);
-    }
-
-    [HttpDelete("lichhen/{id}")]
-    public ActionResult CancelAppointment(string id)
+    [HttpDelete("lichhen/{MaLichHen}")]
+    public ActionResult CancelAppointment([FromRoute(Name = "MaLichHen")] string id)
     {
         try
         {
@@ -274,7 +235,7 @@ public sealed class CongBenhNhanController(
     }
 
     [HttpGet("canlamsang/getall")]
-    public ActionResult<IReadOnlyList<ClinicClinicalTestModel>> GetClinicalTests([FromQuery] string? encounterId = null)
+    public ActionResult<IReadOnlyList<ClinicClinicalTestModel>> GetClinicalTests([FromQuery(Name = "MaLanKham")] string? encounterId = null)
     {
         try
         {
@@ -290,8 +251,8 @@ public sealed class CongBenhNhanController(
         }
     }
 
-    [HttpGet("lankham/{id}")]
-    public ActionResult<ClinicEncounterModel> GetEncounter(string id)
+    [HttpGet("lankham/{MaLanKham}")]
+    public ActionResult<ClinicEncounterModel> GetEncounter([FromRoute(Name = "MaLanKham")] string id)
     {
         try
         {
@@ -325,8 +286,8 @@ public sealed class CongBenhNhanController(
         }
     }
 
-    [HttpGet("donthuoc/{id}")]
-    public ActionResult<ClinicPrescriptionModel> GetPrescription(string id)
+    [HttpGet("donthuoc/{MaDonThuoc}")]
+    public ActionResult<ClinicPrescriptionModel> GetPrescription([FromRoute(Name = "MaDonThuoc")] string id)
     {
         try
         {
@@ -357,8 +318,8 @@ public sealed class CongBenhNhanController(
         }
     }
 
-    [HttpGet("hoadon/{id}")]
-    public ActionResult<ClinicInvoiceModel> GetInvoice(string id)
+    [HttpGet("hoadon/{MaHoaDon}")]
+    public ActionResult<ClinicInvoiceModel> GetInvoice([FromRoute(Name = "MaHoaDon")] string id)
     {
         try
         {

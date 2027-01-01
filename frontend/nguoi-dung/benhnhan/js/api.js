@@ -38,7 +38,7 @@ async function patientApi(path, options = {}) {
         const body = await response.text();
         let message = body;
         try {
-            const payload = JSON.parse(body);
+            const payload = window.moGoi(JSON.parse(body));
             const validationErrors = Object.values(payload.errors || {}).reduce((all, value) =>
                 all.concat(Array.isArray(value) ? value : [value]), []);
             message = [payload.message || payload.detail || payload.title, ...validationErrors]
@@ -47,5 +47,7 @@ async function patientApi(path, options = {}) {
         throw new Error(message || `Yêu cầu thất bại (${response.status}).`);
     }
     if (response.status === 204) return null;
-    return response.json();
+    const payload = window.doiTenTruong(await response.json());
+    if (String(options.method ?? "GET").toUpperCase() !== "GET") window.baoThanhCong(payload?.message);
+    return window.moGoi(payload);
 }

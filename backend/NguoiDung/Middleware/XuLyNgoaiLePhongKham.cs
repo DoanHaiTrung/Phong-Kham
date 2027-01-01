@@ -30,7 +30,26 @@ public sealed class ClinicExceptionHandler(ILogger<ClinicExceptionHandler> logge
         return true;
     }
 
-    public static (int Status, string Title, string Detail) PhanLoai(Exception exception) => exception switch
+    /// Lấy câu thông báo do thủ tục SQL đặt ra (mã 50000 trở lên), bỏ toàn bộ phần dò vết lỗi.
+    public static string? LyDoSql(Exception exception)
+    {
+        if (!System.Text.RegularExpressions.Regex.IsMatch(exception.Message, @"Error Number:5\d{4}\b")) return null;
+        var match = System.Text.RegularExpressions.Regex.Match(exception.Message, @"SqlException \(0x[0-9A-Fa-f]+\): (?<text>[^\r\n]+)");
+        if (!match.Success) return null;
+        return System.Text.RegularExpressions.Regex.Replace(match.Groups["text"].Value, @"^\[\d+\]\s*", "").Trim();
+    }
+
+    public static (int Status, string Title, string Detail) PhanLoai(Exception exception)
+    {
+        var (status, title, detail) = TheoMa(exception);
+        var reason = LyDoSql(exception);
+        if (reason is null) return (status, title, detail);
+        return status == StatusCodes.Status500InternalServerError
+            ? (StatusCodes.Status409Conflict, "Không thể thực hiện", reason)
+            : (status, title, reason);
+    }
+
+    private static (int Status, string Title, string Detail) TheoMa(Exception exception) => exception switch
     {
         KeyNotFoundException => (StatusCodes.Status404NotFound, "Không tìm thấy dữ liệu", "Bản ghi được yêu cầu không tồn tại."),
         ArgumentException => (StatusCodes.Status400BadRequest, "Dữ liệu không hợp lệ", "Kiểm tra lại dữ liệu gửi lên."),
@@ -64,6 +83,8 @@ public sealed class ClinicExceptionHandler(ILogger<ClinicExceptionHandler> logge
         InvalidOperationException when exception.Message.Contains("50110", StringComparison.Ordinal)
             || exception.Message.Contains("50114", StringComparison.Ordinal) =>
             (StatusCodes.Status400BadRequest, "Dữ liệu không hợp lệ", "Kiểm tra phí khám hoặc phương thức thanh toán."),
+        InvalidOperationException when exception.Message.Contains("50133", StringComparison.Ordinal) =>
+            (StatusCodes.Status400BadRequest, "Dịch vụ không hợp lệ", "Danh sách dịch vụ không hợp lệ."),
         InvalidOperationException when exception.Message.Contains("50120", StringComparison.Ordinal) =>
             (StatusCodes.Status400BadRequest, "Giao dịch kho không hợp lệ", "Chọn loại giao dịch và số lượng thuốc hợp lệ."),
         InvalidOperationException when exception.Message.Contains("50132", StringComparison.Ordinal) =>

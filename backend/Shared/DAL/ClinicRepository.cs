@@ -53,11 +53,6 @@ public sealed class ClinicRepository : IClinicRepository
             .ConvertTo<ClinicPatientModel>().FirstOrDefault();
     }
 
-    public List<ClinicPatientHistoryModel> GetPatientHistory(string patientId)
-    {
-        return Execute("sp_BenhNhan_LichSu", "@MaBenhNhan", patientId)
-            .ConvertTo<ClinicPatientHistoryModel>().ToList();
-    }
 
     public List<ClinicClinicalTestModel> GetClinicalTests(string patientId, string? encounterId = null)
     {
@@ -249,6 +244,10 @@ public sealed class ClinicRepository : IClinicRepository
         => Execute("sp_TaiKhoan_HoSoCaNhan", "@MaTaiKhoan", accountId)
             .ConvertTo<ClinicUserProfileModel>().FirstOrDefault();
 
+    public bool UpdateStaffProfile(string accountId, UpdateStaffProfileRequest request)
+        => ExecuteWrite("sp_TaiKhoan_TuSuaHoSo", "@MaTaiKhoan", accountId, "@HoTen", request.Name.Trim(),
+            "@SoDienThoai", request.Phone, "@Email", request.Email);
+
     public bool UpdatePasswordHash(string accountId, string passwordHash)
         => ExecuteWrite("sp_TaiKhoan_CapNhatMatKhauHash", "@MaTaiKhoan", accountId, "@PasswordHash", passwordHash);
     public bool RegisterPatient(ClinicPatientRegistrationRequest request, string passwordHash)
@@ -311,12 +310,18 @@ public sealed class ClinicRepository : IClinicRepository
     public bool CreateStaff(SaveClinicStaffRequest request)
         => ExecuteWrite("sp_NhanVien_Them", "@MaTaiKhoan", request.AccountId, "@HoTen", request.Name,
             "@Email", request.Email, "@SoDienThoai", request.Phone, "@ChucDanh", request.Position,
-            "@BoPhan", request.Department, "@NgayVaoLam", request.StartDate, "@DangLamViec", request.IsWorking);
+            "@BoPhan", request.Department, "@NgayVaoLam", request.StartDate, "@DangLamViec", request.IsWorking, "@CCCD", request.CitizenId,
+            "@HocVi", request.Degree?.Trim(), "@NgaySinh", request.DateOfBirth, "@GioiTinh", request.Gender,
+            "@DiaChi", request.Address?.Trim(), "@ChungChiHanhNghe", request.LicenseNumber?.Trim(),
+            "@SoNamKinhNghiem", request.ExperienceYears, "@GioiThieu", request.Biography?.Trim());
 
     public bool UpdateStaff(string accountId, SaveClinicStaffRequest request)
         => ExecuteWrite("sp_NhanVien_Sua", "@MaTaiKhoan", accountId, "@HoTen", request.Name,
             "@Email", request.Email, "@SoDienThoai", request.Phone, "@ChucDanh", request.Position,
-            "@BoPhan", request.Department, "@NgayVaoLam", request.StartDate, "@DangLamViec", request.IsWorking);
+            "@BoPhan", request.Department, "@NgayVaoLam", request.StartDate, "@DangLamViec", request.IsWorking, "@CCCD", request.CitizenId,
+            "@HocVi", request.Degree?.Trim(), "@NgaySinh", request.DateOfBirth, "@GioiTinh", request.Gender,
+            "@DiaChi", request.Address?.Trim(), "@ChungChiHanhNghe", request.LicenseNumber?.Trim(),
+            "@SoNamKinhNghiem", request.ExperienceYears, "@GioiThieu", request.Biography?.Trim());
 
     public bool DeleteStaff(string accountId)
         => ExecuteWrite("sp_NhanVien_Xoa", "@MaTaiKhoan", accountId);
@@ -344,16 +349,12 @@ public sealed class ClinicRepository : IClinicRepository
             .ConvertTo<ClinicAuditLogModel>().ToList();
     }
 
-    public List<ClinicDoctorRevenueModel> GetDoctorRevenue(DateTime from, DateTime to)
-        => Execute("sp_BaoCaoDoanhThuTheoBacSi", "@TuNgay", from.Date, "@DenNgay", to.Date)
-            .ConvertTo<ClinicDoctorRevenueModel>().ToList();
-
     public List<ClinicDailyReportModel> GetDailyReport(DateTime? from, DateTime? to)
         => Execute("sp_BaoCao_TongHopTheoNgay", "@TuNgay", from?.Date, "@DenNgay", to?.Date)
             .ConvertTo<ClinicDailyReportModel>().ToList();
 
-    public List<ClinicAnalysisReportModel> GetAnalysisReport(string type, DateTime from, DateTime to)
-        => Execute("sp_BaoCao_DuLieuPhanTich", "@LoaiBaoCao", type, "@TuNgay", from.Date, "@DenNgay", to.Date)
+    public List<ClinicAnalysisReportModel> GetAnalysisByDay(string type)
+        => Execute("sp_BaoCao_PhanTichTheoNgay", "@LoaiBaoCao", type)
             .ConvertTo<ClinicAnalysisReportModel>().ToList();
 
     public List<ClinicInvoiceModel> GetPaidInvoicesByPaymentDate(DateTime from, DateTime to)
@@ -427,10 +428,22 @@ public sealed class ClinicRepository : IClinicRepository
     public bool DeleteAppointment(string id) => ExecuteWrite("usp_LichHen_Xoa", "@MaLichHen", id);
     public bool ConfirmAppointment(string id, string doctor) => ExecuteWrite("usp_LichHen_XacNhan", "@MaLichHen", id, "@BacSi", doctor);
     public bool ReceptionConfirmAppointment(string id) => ExecuteWrite("dbo.usp_LichHen_TiepNhanXacNhan", "@MaLichHen", id);
+    public bool MarkAppointmentAbsent(string id) => ExecuteDirectWrite("sp_LichHen_KhongToi", "@MaLichHen", id);
+    public bool UndoReception(string id) => ExecuteDirectWrite("sp_LichHen_HoanTac", "@MaLichHen", id);
     public bool RejectAppointment(string id, string doctor, string? reason) => ExecuteWrite("usp_LichHen_TuChoi", "@MaLichHen", id, "@BacSi", doctor, "@LyDo", reason);
     public bool CreateEncounter(SaveClinicEncounterRequest r) => ExecuteWrite("usp_LanKham_Them", "@MaBenhNhan", r.PatientId, "@MaLichHen", r.AppointmentId, "@BacSi", r.Doctor, "@TrieuChung", r.Symptoms, "@ChanDoan", r.Diagnosis, "@Mach", r.Pulse, "@HuyetAp", r.BloodPressure, "@NhietDo", r.Temperature, "@LoiDan", r.Advice, "@TrangThai", r.Status);
     public bool UpdateEncounter(string id, SaveClinicEncounterRequest r) => ExecuteWrite("usp_LanKham_HoanTat", "@MaLanKham", id, "@BacSi", r.Doctor, "@TrieuChung", r.Symptoms, "@ChanDoan", r.Diagnosis, "@Mach", r.Pulse, "@HuyetAp", r.BloodPressure, "@NhietDo", r.Temperature, "@LoiDan", r.Advice, "@TrangThai", r.Status, "@CapNhatHoSo", r.UpdatePatientProfile, "@TienSu", r.History, "@DiUng", r.Allergy, "@NguoiThucHien", r.Doctor);
     public bool DeleteEncounter(string id) => ExecuteWrite("usp_LanKham_Xoa", "@MaLanKham", id);
+
+    public List<ClinicTrashModel> GetTrash()
+    {
+        var items = Execute("sp_ThungRac_DanhSach").ConvertTo<ClinicTrashModel>().ToList();
+        foreach (var item in items) item.DeletedAt = DateTime.SpecifyKind(item.DeletedAt, DateTimeKind.Utc);
+        return items;
+    }
+    // Không bọc transaction ngoài: thủ tục tự quản lý để một mục lỗi không làm hỏng cả lượt dọn.
+    public bool RestoreTrash(int id) => ExecuteDirectWrite("sp_ThungRac_KhoiPhuc", "@MaThungRac", id);
+    public bool PurgeTrash() => ExecuteDirectWrite("sp_ThungRac_DonDep");
 
     private bool ExecuteWrite(string procedure, params object?[] parameters)
     {

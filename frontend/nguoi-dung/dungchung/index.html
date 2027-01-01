@@ -83,6 +83,7 @@
                     </form>
                     <form id="resetCodeForm" class="hidden">
                         <p class="muted" id="resetCodeHint"></p>
+                        <p class="muted" id="resetCodeTimer" aria-live="off"></p>
                         <input name="email" type="hidden">
                         <input name="phone" type="hidden">
                         <label class="field"><span>Mã xác minh 6 số</span><input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="Nhập mã nhận qua email hoặc SMS" required></label>
@@ -90,6 +91,7 @@
                     </form>
                     <form id="newPasswordForm" class="hidden">
                         <p class="muted" id="newPasswordHint">Mã xác minh hợp lệ. Hãy tạo mật khẩu mới.</p>
+                        <p class="muted" id="newPasswordTimer" aria-live="off"></p>
                         <input name="email" type="hidden">
                         <input name="phone" type="hidden">
                         <input name="code" type="hidden">
@@ -104,8 +106,9 @@
             </div>
         </section>
     </main>
-    <script src="api-config.js?v=20261220-yuna-routes"></script>
-    <script src="auth.js?v=20261227-banggia"></script>
+    <script src="ten-truong.js?v=20270101"></script>
+    <script src="api-config.js?v=20270101"></script>
+    <script src="auth.js?v=20261230"></script>
 </body>
 </html>
 

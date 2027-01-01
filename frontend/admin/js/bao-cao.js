@@ -49,8 +49,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let invoicesByDay = new Map();
     let doctorRevenue = [];
     let activeAnalysisRows = [];
-    const doctorRevenueCache = new Map();
-    let doctorRevenueRequest = 0;
+    let allReports = { days: [], invoices: [], analysis: {} };
     let analysisRequest = 0;
     let reportInvoiceRows = [];
 
@@ -104,6 +103,27 @@ document.addEventListener("DOMContentLoaded", async () => {
         printWindow.document.close();
         showToast("Đã tạo bản PDF. Chọn “Lưu dưới dạng PDF” trong hộp thoại In.");
     };
+    const inRange = (value, start, end) => {
+        const day = dateOf(value);
+        return day !== "" && (!start || day >= start) && (!end || day <= end);
+    };
+    // Lọc theo ngày rồi cộng dồn theo từng nhãn (bác sĩ, dịch vụ, thuốc, ngày).
+    function summarize(typeName, start, end) {
+        const fields = ["count", "amount", "examinationFee", "medicineFee", "serviceFee", "total"];
+        const groups = new Map();
+        (allReports.analysis[typeName] ?? []).filter((row) => inRange(row.day, start, end)).forEach((row) => {
+            const sum = groups.get(row.label) ?? { label: row.label, rate: 0, ...Object.fromEntries(fields.map((key) => [key, 0])) };
+            fields.forEach((key) => { sum[key] += Number(row[key] ?? 0); });
+            groups.set(row.label, sum);
+        });
+        const rows = [...groups.values()];
+        if (typeName === "no-show-rate") {
+            rows.forEach((row) => { row.rate = row.count ? Math.round(row.amount * 10000 / row.count) / 100 : 0; });
+            return rows.sort((a, b) => a.label.localeCompare(b.label));
+        }
+        const key = typeName === "top-drugs" ? "count" : "total";
+        return rows.sort((a, b) => b[key] - a[key] || a.label.localeCompare(b.label, "vi"));
+    }
     const selectedDays = () => allDays.filter((day) =>
         (!from.value || day >= from.value) && (!to.value || day <= to.value));
     const effectiveDateRange = () => ({
@@ -118,8 +138,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 && dateOf(invoice.createdAt ?? invoice.CreatedAt) === startDay);
         }
 
-        const query = new URLSearchParams({ from: startDay, to: endDay });
-        return await requestApi(`/reports/paid-invoices?${query}`) ?? [];
+        return allReports.invoices.filter((invoice) => inRange(invoice.createdAt, startDay, endDay));
     }
 
     async function loadInvoicesForExport() {
@@ -175,7 +194,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     async function loadReportData() {
-        const dailyRows = await requestApi("/reports/daily-summary");
+        // Tải toàn bộ số liệu một lần; đổi khoảng ngày chỉ lọc lại trên trình duyệt.
+        allReports = await requestApi("/reports/getall");
+        const dailyRows = allReports.days;
         reportData = {};
         invoicesByDay = new Map();
         (dailyRows ?? []).forEach((row) => {
@@ -200,18 +221,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             document.querySelector("#doctorRevenueEmpty").hidden = false;
             return;
         }
-        const cacheKey = `${range.from}|${range.to}`;
-        const requestId = ++doctorRevenueRequest;
-        if (doctorRevenueCache.has(cacheKey)) {
-            doctorRevenue = doctorRevenueCache.get(cacheKey);
-        } else {
-            const query = `from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`;
-            const rows = await requestApi(`/reports/revenue-by-doctor?${query}`) ?? [];
-            doctorRevenueCache.set(cacheKey, rows);
-            if (requestId !== doctorRevenueRequest) return;
-            doctorRevenue = rows;
-        }
-        if (requestId !== doctorRevenueRequest) return;
+        doctorRevenue = summarize("revenue-by-doctor", range.from, range.to).map((row) => ({
+            doctor: row.label, invoiceCount: row.count, examinationFee: row.examinationFee,
+            medicineFee: row.medicineFee, serviceFee: row.serviceFee, total: row.total
+        }));
         body.replaceChildren(...doctorRevenue.map((item) => {
             const row = document.createElement("tr");
             [item.doctor ?? item.Doctor, item.invoiceCount ?? item.InvoiceCount,
@@ -321,19 +334,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.querySelector("#analysisEmpty").hidden = true;
         document.querySelector(".analysis-table").hidden = true;
         try {
-            const query = new URLSearchParams(range);
-            const rows = await requestApi(`/reports/analysis/${typeName}?${query}`) ?? [];
-            if (currentRequest !== analysisRequest) return;
-            const normalizedRows = rows.map((row) => ({
-                label: row.label ?? row.Label,
-                count: Number(row.count ?? row.Count ?? 0),
-                amount: Number(row.amount ?? row.Amount ?? 0),
-                rate: Number(row.rate ?? row.Rate ?? 0),
-                examinationFee: Number(row.examinationFee ?? row.ExaminationFee ?? 0),
-                medicineFee: Number(row.medicineFee ?? row.MedicineFee ?? 0),
-                serviceFee: Number(row.serviceFee ?? row.ServiceFee ?? 0),
-                total: Number(row.total ?? row.Total ?? 0)
-            }));
+            const normalizedRows = summarize(typeName, from.value, to.value);
             activeAnalysisRows = normalizedRows;
             document.querySelector("#analysisTitle").textContent = config.title;
             document.querySelector("#analysisDescription").textContent = `${formatDay(range.from)} – ${formatDay(range.to)} · ${normalizedRows.length} dòng dữ liệu`;

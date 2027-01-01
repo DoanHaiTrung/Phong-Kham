@@ -64,6 +64,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         toggle.textContent = isActive(account) ? "Vô hiệu hóa" : "Kích hoạt";
         toggle.addEventListener("click", () => updateAccountStatus(account, toggle));
         actions.append(detail, toggle);
+        if (!["Admin", "Bệnh nhân"].includes(roleLabel(account))) {
+            const grant = document.createElement("button");
+            grant.type = "button";
+            grant.className = "btn btn-outline btn-sm";
+            grant.textContent = "Cấp thêm quyền";
+            grant.addEventListener("click", () => openGrantDialog(account));
+            actions.append(grant);
+        }
 
         row.append(
             createCell(nameOf(account), { bold: true }),
@@ -74,6 +82,59 @@ document.addEventListener("DOMContentLoaded", async () => {
             createCell("", { node: actions })
         );
         return row;
+    }
+
+    // Chức năng nằm sẵn trong từng vai trò (khớp PermissionPolicy ở máy chủ).
+    const roleDefaults = {
+        "Lễ tân": ["Lịch hẹn", "Bệnh nhân", "Hóa đơn"],
+        "Bác sĩ": ["Lịch hẹn", "Bệnh nhân", "Khám bệnh", "Đơn thuốc"],
+        "Dược sĩ": ["Đơn thuốc", "Kho thuốc"]
+    };
+    const grantable = ["Lịch hẹn", "Bệnh nhân", "Khám bệnh", "Đơn thuốc", "Kho thuốc", "Hóa đơn",
+        "Danh mục dịch vụ & bảng giá", "Báo cáo", "Quản lý nhân sự", "Nhật ký hệ thống"];
+
+    // Mỗi ô bật/tắt được lưu ngay; tắt là mất quyền ở lần gọi tiếp theo.
+    async function openGrantDialog(account) {
+        const path = `/permissions/${encodeURIComponent(accountId(account))}`;
+        let current;
+        try { current = await requestApi(path); } catch (error) { showToast(error.message); return; }
+        const dialog = document.createElement("dialog");
+        dialog.className = "account-dialog";
+        dialog.innerHTML = `<div class="account-dialog-card">
+            <div class="account-dialog-heading"><div><h2></h2><p>Chỉ liệt kê chức năng ngoài vai trò. Tắt ô là thu lại quyền.</p></div></div>
+            <table style="width:100%;min-width:0"><thead><tr><th>Chức năng</th><th>Xem</th><th>Thêm / sửa</th></tr></thead><tbody></tbody></table>
+            <div class="actions"><button type="button" class="btn btn-secondary" data-close>Đóng</button></div></div>`;
+        dialog.querySelector("h2").textContent = `Cấp thêm quyền cho ${nameOf(account) || usernameOf(account)}`;
+        const own = roleDefaults[roleLabel(account)] ?? [];
+        grantable.filter((feature) => !own.includes(feature)).forEach((feature) => {
+            const saved = current.find((item) => item.feature === feature && item.isCustom);
+            const row = document.createElement("tr");
+            const view = Object.assign(document.createElement("input"), { type: "checkbox", checked: !!saved?.canView });
+            const edit = Object.assign(document.createElement("input"), { type: "checkbox", checked: !!saved?.canEdit });
+            view.setAttribute("aria-label", `Xem ${feature}`);
+            edit.setAttribute("aria-label", `Thêm sửa ${feature}`);
+            const save = async (changed) => {
+                if (changed === edit && edit.checked) view.checked = true;
+                if (changed === view && !view.checked) edit.checked = false;
+                view.disabled = edit.disabled = true;
+                try {
+                    await requestApi(path, { method: "PUT", body: JSON.stringify({ feature, canView: view.checked,
+                        canCreate: edit.checked, canEdit: edit.checked, canDelete: false }) });
+                    showToast(view.checked ? `Đã cấp quyền ${feature}.` : `Đã thu quyền ${feature}.`);
+                } catch (error) {
+                    changed.checked = !changed.checked;
+                    showToast(error.message);
+                } finally { view.disabled = edit.disabled = false; }
+            };
+            view.addEventListener("change", () => save(view));
+            edit.addEventListener("change", () => save(edit));
+            row.append(createCell(feature), createCell("", { node: view }), createCell("", { node: edit }));
+            dialog.querySelector("tbody").append(row);
+        });
+        dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+        dialog.addEventListener("close", () => dialog.remove());
+        document.body.append(dialog);
+        dialog.showModal();
     }
 
     function showAccountDetails(account) {
@@ -93,7 +154,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     async function updateAccountStatus(account, button) {
         const nextState = !isActive(account);
         const action = nextState ? "kích hoạt lại" : "vô hiệu hóa";
-        if (!window.confirm(`Bạn có chắc muốn ${action} tài khoản ${nameOf(account)} (${usernameOf(account)})?`)) return;
+        if (!await confirmBox(`Bạn có chắc muốn ${action} tài khoản ${nameOf(account)} (${usernameOf(account)})?`)) return;
         button.disabled = true;
         try {
             await requestApi(`/accounts/${encodeURIComponent(accountId(account))}/status`, {

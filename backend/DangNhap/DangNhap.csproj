@@ -25,4 +25,9 @@
     <Compile Include="..\NguoiDung\Controllers\Filters\*.cs" Link="Controllers\Filters\%(Filename)%(Extension)" />
     <Compile Include="..\NguoiDung\Controllers\Shared\*.cs" Link="Controllers\Shared\%(Filename)%(Extension)" />
   </ItemGroup>
+  <!-- Bỏ qua file đã xóa nhưng còn sót lại khi chép đè bản mới lên thư mục cũ. -->
+  <ItemGroup>
+    <Compile Remove="Controllers\DichVuController.cs" />
+    <Compile Remove="Controllers\BacSiController.cs" />
+  </ItemGroup>
 </Project>

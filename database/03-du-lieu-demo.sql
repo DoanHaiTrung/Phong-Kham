@@ -311,7 +311,7 @@ WHERE NOT EXISTS(SELECT 1 FROM dbo.NhanVien nv
 )
 UPDATE nv
 SET ChucDanh=CASE s.TenVaiTro WHEN N'Admin' THEN N'Quản trị viên' ELSE s.TenVaiTro END,
-    BoPhan=CASE s.TenVaiTro WHEN N'Bác sĩ' THEN N'Khám bệnh'
+    BoPhan=CASE s.TenVaiTro WHEN N'Bác sĩ' THEN nv.BoPhan
                             WHEN N'Dược sĩ' THEN N'Dược - Nhà thuốc'
                             WHEN N'Lễ tân' THEN N'Tiếp đón - Thu phí'
                             ELSE N'Điều hành' END,
@@ -320,6 +320,19 @@ SET ChucDanh=CASE s.TenVaiTro WHEN N'Admin' THEN N'Quản trị viên' ELSE s.Te
 FROM dbo.NhanVien nv
 JOIN EmployeeSource s ON s.MaTaiKhoan=nv.MaTaiKhoan
 JOIN dbo.TaiKhoan t ON t.MaTaiKhoan=s.MaTaiKhoan;
+
+/* Mỗi bác sĩ chưa có chuyên khoa được xếp vào một chuyên khoa khám (bác sĩ chỉ thấy lịch đúng khoa). */
+;WITH BacSiChuaCoKhoa AS
+(
+    SELECT nv.BoPhan, ROW_NUMBER() OVER(ORDER BY nv.MaTaiKhoan) AS So
+    FROM dbo.NhanVien nv
+    JOIN dbo.TaiKhoan t ON t.MaTaiKhoan=nv.MaTaiKhoan
+    JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro
+    WHERE v.TenVaiTro=N'Bác sĩ'
+      AND ISNULL(nv.BoPhan,N'') IN (N'',N'Khám bệnh',N'Điều hành')
+)
+UPDATE BacSiChuaCoKhoa
+SET BoPhan=CHOOSE((So-1)%3+1,N'Nội tổng quát',N'Tai mũi họng',N'Da liễu');
 
 ;WITH PatientAccounts AS (SELECT MaTaiKhoan,ROW_NUMBER() OVER(ORDER BY MaTaiKhoan) AS No FROM dbo.TaiKhoan WHERE MaVaiTro=(SELECT MaVaiTro FROM dbo.VaiTro WHERE TenVaiTro=N'Bệnh nhân')),
 DemoPatients AS (SELECT MaBenhNhan,ROW_NUMBER() OVER(ORDER BY MaBenhNhan) AS No FROM dbo.BenhNhan WHERE SoDienThoai LIKE '0999%')
@@ -1127,7 +1140,6 @@ IF @RolePharmacy IS NOT NULL
     UPDATE dbo.VaiTroQuyen SET DuocXem=1,DuocThem=0,DuocSua=1,DuocXoa=0,NgayCapNhat=SYSUTCDATETIME()
     WHERE MaVaiTro=@RolePharmacy AND MaChucNang=N'Đơn thuốc';
 GO
-<<<<<<< HEAD
 
 /* Sửa dữ liệu mẫu: đơn còn "Chờ cấp phát" mà hóa đơn đã lập/đã thu thì dược sĩ không cấp phát được.
    Ẩn (DaXoa=1) các hóa đơn đó, CHỈ với bệnh nhân mẫu. Chạy lại nhiều lần được. */
@@ -1144,5 +1156,101 @@ UPDATE d SET MaHoaDonThuoc =
     (SELECT TOP (1) h.MaHoaDon FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0 AND h.TienThuoc>0)
 FROM dbo.DonThuoc d WHERE d.TrangThai=N'Đã cấp phát' AND d.MaHoaDonThuoc IS NULL;
 GO
-=======
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
+
+GO
+/* Bỏ bước lễ tân xác nhận: lịch đặt xong là thành công. */
+UPDATE dbo.LichHen SET TrangThai=N'Đã đặt lịch' WHERE TrangThai IN (N'Chờ xác nhận',N'Chờ phân công',N'Đã xác nhận');
+UPDATE dbo.LichHen SET TrangThai=N'Không tới' WHERE TrangThai=N'Không đến';
+GO
+GO
+
+/* Dịch vụ chuyên sâu theo từng chuyên khoa (chạy lại không tạo trùng). */
+IF COL_LENGTH(N'dbo.DichVu',N'ChuyenKhoa') IS NULL
+    ALTER TABLE dbo.DichVu ADD ChuyenKhoa NVARCHAR(150) NULL;
+GO
+UPDATE dbo.DichVu SET ChuyenKhoa=N'Nội tổng quát' WHERE ChuyenKhoa IS NULL AND TenDichVu IN (N'Khám tổng quát',N'Siêu âm ổ bụng');
+UPDATE dbo.DichVu SET ChuyenKhoa=N'Tim mạch' WHERE ChuyenKhoa IS NULL AND TenDichVu=N'Điện tim';
+/* Dịch vụ không gắn khoa (ví dụ Xét nghiệm máu) dùng chung cho mọi khoa. */
+INSERT dbo.DichVu(TenDichVu,NhomDichVu,DonGia,DangHoatDong,ChuyenKhoa)
+SELECT s.Ten,s.Nhom,s.Gia,1,s.Khoa FROM (VALUES
+    (N'Xét nghiệm đường huyết và HbA1c',N'Xét nghiệm',150000,N'Nội tổng quát'),
+    (N'Xét nghiệm chức năng gan thận',N'Xét nghiệm',220000,N'Nội tổng quát'),
+    (N'Nội soi dạ dày',N'Thủ thuật',600000,N'Nội tổng quát'),
+    (N'Khám nhi',N'Khám chuyên khoa',150000,N'Nhi khoa'),
+    (N'Đánh giá dinh dưỡng và tăng trưởng',N'Tư vấn',180000,N'Nhi khoa'),
+    (N'Khí dung mũi họng cho trẻ',N'Thủ thuật',80000,N'Nhi khoa'),
+    (N'Xét nghiệm vi chất dinh dưỡng',N'Xét nghiệm',350000,N'Nhi khoa'),
+    (N'Tư vấn tiêm chủng',N'Tư vấn',100000,N'Nhi khoa'),
+    (N'Khám tai mũi họng',N'Khám chuyên khoa',150000,N'Tai mũi họng'),
+    (N'Nội soi tai mũi họng',N'Thăm dò chức năng',250000,N'Tai mũi họng'),
+    (N'Đo thính lực',N'Thăm dò chức năng',180000,N'Tai mũi họng'),
+    (N'Đo nhĩ lượng',N'Thăm dò chức năng',150000,N'Tai mũi họng'),
+    (N'Lấy dị vật tai mũi họng',N'Thủ thuật',200000,N'Tai mũi họng'),
+    (N'Khám da liễu',N'Khám chuyên khoa',150000,N'Da liễu'),
+    (N'Soi da chuyên sâu',N'Thăm dò chức năng',180000,N'Da liễu'),
+    (N'Xét nghiệm nấm da',N'Xét nghiệm',120000,N'Da liễu'),
+    (N'Điều trị mụn chuyên sâu',N'Thủ thuật',450000,N'Da liễu'),
+    (N'Áp lạnh mụn cóc',N'Thủ thuật',300000,N'Da liễu'),
+    (N'Khám phụ khoa',N'Khám chuyên khoa',180000,N'Sản phụ khoa'),
+    (N'Khám thai',N'Khám chuyên khoa',200000,N'Sản phụ khoa'),
+    (N'Siêu âm thai 4D',N'Chẩn đoán hình ảnh',350000,N'Sản phụ khoa'),
+    (N'Tầm soát ung thư cổ tử cung (Pap)',N'Xét nghiệm',400000,N'Sản phụ khoa'),
+    (N'Soi cổ tử cung',N'Thủ thuật',300000,N'Sản phụ khoa'),
+    (N'Khám mắt',N'Khám chuyên khoa',150000,N'Mắt'),
+    (N'Đo thị lực và khúc xạ',N'Thăm dò chức năng',100000,N'Mắt'),
+    (N'Đo nhãn áp',N'Thăm dò chức năng',90000,N'Mắt'),
+    (N'Soi đáy mắt',N'Thăm dò chức năng',150000,N'Mắt'),
+    (N'Chụp OCT võng mạc',N'Chẩn đoán hình ảnh',450000,N'Mắt'),
+    (N'Khám răng hàm mặt',N'Khám chuyên khoa',100000,N'Răng hàm mặt'),
+    (N'Cạo vôi răng',N'Thủ thuật',200000,N'Răng hàm mặt'),
+    (N'Trám răng',N'Thủ thuật',300000,N'Răng hàm mặt'),
+    (N'Nhổ răng',N'Thủ thuật',500000,N'Răng hàm mặt'),
+    (N'Chụp X-quang răng toàn cảnh',N'Chẩn đoán hình ảnh',200000,N'Răng hàm mặt'),
+    (N'Khám cơ xương khớp',N'Khám chuyên khoa',180000,N'Cơ xương khớp'),
+    (N'Chụp X-quang xương khớp',N'Chẩn đoán hình ảnh',200000,N'Cơ xương khớp'),
+    (N'Đo mật độ xương',N'Thăm dò chức năng',250000,N'Cơ xương khớp'),
+    (N'Siêu âm khớp',N'Chẩn đoán hình ảnh',220000,N'Cơ xương khớp'),
+    (N'Tiêm khớp',N'Thủ thuật',400000,N'Cơ xương khớp'),
+    (N'Khám tim mạch',N'Khám chuyên khoa',200000,N'Tim mạch'),
+    (N'Siêu âm tim',N'Chẩn đoán hình ảnh',350000,N'Tim mạch'),
+    (N'Holter điện tim 24 giờ',N'Thăm dò chức năng',600000,N'Tim mạch'),
+    (N'Nghiệm pháp gắng sức',N'Thăm dò chức năng',500000,N'Tim mạch'),
+    (N'Khám thần kinh',N'Khám chuyên khoa',200000,N'Thần kinh'),
+    (N'Điện não đồ',N'Thăm dò chức năng',300000,N'Thần kinh'),
+    (N'Đo điện cơ',N'Thăm dò chức năng',400000,N'Thần kinh'),
+    (N'Siêu âm Doppler mạch máu não',N'Chẩn đoán hình ảnh',350000,N'Thần kinh'),
+    (N'Chụp MRI sọ não',N'Chẩn đoán hình ảnh',1800000,N'Thần kinh')) AS s(Ten,Nhom,Gia,Khoa)
+WHERE NOT EXISTS(SELECT 1 FROM dbo.DichVu d WHERE d.TenDichVu=s.Ten);
+INSERT dbo.DichVu(TenDichVu,NhomDichVu,DonGia,DangHoatDong)
+SELECT N'Xét nghiệm nước tiểu',N'Xét nghiệm',80000,1
+WHERE NOT EXISTS(SELECT 1 FROM dbo.DichVu WHERE TenDichVu=N'Xét nghiệm nước tiểu');
+GO
+
+/* Mỗi bác sĩ phải thuộc một chuyên khoa: tạo hồ sơ còn thiếu và xếp khoa cho người chưa có. */
+INSERT dbo.NhanVien(MaNhanVien,MaTaiKhoan,ChucDanh,BoPhan,DangLamViec)
+SELECT CONCAT(N'NV-',t.MaTaiKhoan),t.MaTaiKhoan,N'Bác sĩ',NULL,t.DangHoatDong
+FROM dbo.TaiKhoan t JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro
+WHERE v.TenVaiTro=N'Bác sĩ' AND NOT EXISTS(SELECT 1 FROM dbo.NhanVien nv WHERE nv.MaTaiKhoan=t.MaTaiKhoan);
+;WITH ChuaCoKhoa AS
+(
+    SELECT nv.BoPhan, ROW_NUMBER() OVER(ORDER BY nv.MaTaiKhoan) AS So
+    FROM dbo.NhanVien nv
+    JOIN dbo.TaiKhoan t ON t.MaTaiKhoan=nv.MaTaiKhoan
+    JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro
+    WHERE v.TenVaiTro=N'Bác sĩ'
+      AND NOT EXISTS(SELECT 1 FROM dbo.vw_ChuyenKhoa k WHERE k.Name=nv.BoPhan)
+)
+UPDATE c SET BoPhan=k.Name FROM ChuaCoKhoa c JOIN dbo.vw_ChuyenKhoa k ON k.ThuTu=(c.So-1)%10+1;
+GO
+GO
+
+/* Dữ liệu MẪU: điền học vị cho bác sĩ đang để trống. Sửa lại trong Quản lý nhân sự cho đúng thực tế. */
+UPDATE nv SET HocVi = CASE s.STT % 4 WHEN 0 THEN N'Bác sĩ chuyên khoa I' WHEN 1 THEN N'Thạc sĩ, Bác sĩ'
+                                   WHEN 2 THEN N'Bác sĩ chuyên khoa II' ELSE N'Tiến sĩ, Bác sĩ' END
+FROM dbo.NhanVien nv
+JOIN (SELECT n.MaNhanVien, ROW_NUMBER() OVER (ORDER BY n.MaNhanVien) AS STT
+      FROM dbo.NhanVien n
+      JOIN dbo.TaiKhoan t ON t.MaTaiKhoan = n.MaTaiKhoan
+      JOIN dbo.VaiTro v ON v.MaVaiTro = t.MaVaiTro AND v.TenVaiTro = N'Bác sĩ') s ON s.MaNhanVien = nv.MaNhanVien
+WHERE nv.HocVi IS NULL;
+GO

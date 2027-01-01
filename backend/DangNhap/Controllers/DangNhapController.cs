@@ -13,6 +13,7 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
     // Xác thực thông tin và cấp JWT có thời hạn.
     [AllowAnonymous]
     [HttpPost("login")]
+    [ThongDiep("Đăng nhập thành công.")]
     [EnableRateLimiting("auth")]
     [ProducesResponseType(typeof(ClinicLoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -32,6 +33,7 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
     /// Tạo tài khoản và hồ sơ bệnh nhân liên kết.
     [AllowAnonymous]
     [HttpPost("login/register")]
+    [ThongDiep("Đăng ký thành công. Bạn có thể đăng nhập ngay.")]
     [EnableRateLimiting("auth")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -50,6 +52,7 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
 
     /// Trả hồ sơ và quyền hiệu lực của phiên đăng nhập hiện tại.
     [HttpGet("taikhoan/toi")]
+    [ThongDiep("Tải thông tin tài khoản thành công.")]
     [ProducesResponseType(typeof(ClinicCurrentUserResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public ActionResult<ClinicCurrentUserResponse> Me()
@@ -73,6 +76,7 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
     }
 
     [HttpGet("taikhoan/hoso")]
+    [ThongDiep("Tải hồ sơ thành công.")]
     [ProducesResponseType(typeof(ClinicUserProfileModel), StatusCodes.Status200OK)]
     public ActionResult<ClinicUserProfileModel> GetProfile()
     {
@@ -89,7 +93,26 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
         }
     }
 
+    // Nhân sự tự sửa họ tên, điện thoại, email. Bệnh nhân dùng PUT benhnhan/hoso.
+    [HttpPut("taikhoan/hoso")]
+    [ThongDiep("Đã cập nhật hồ sơ.")]
+    [Authorize(Roles = "Admin,Lễ tân,Bác sĩ,Dược sĩ")]
+    public ActionResult UpdateProfile([FromBody] UpdateStaffProfileRequest request)
+    {
+        try
+        {
+            var accountId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(accountId)) return Unauthorized();
+            return UpdatedResponse(() => Clinic.UpdateStaffProfile(accountId, request));
+        }
+        catch (Exception exception)
+        {
+            return this.Loi(exception, "Không thể cập nhật hồ sơ.");
+        }
+    }
+
     [HttpPut("taikhoan/matkhau")]
+    [ThongDiep("Đổi mật khẩu thành công.")]
     [EnableRateLimiting("auth")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public ActionResult ChangePassword([FromBody] ClinicChangePasswordRequest request)
@@ -99,9 +122,9 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
             var username = User.Identity?.Name;
             if (string.IsNullOrWhiteSpace(username)) return Unauthorized();
             if (string.Equals(request.CurrentPassword, request.NewPassword, StringComparison.Ordinal))
-                return BadRequest("Mật khẩu mới phải khác mật khẩu hiện tại.");
+                return BadRequest(new { message = "Mật khẩu mới phải khác mật khẩu hiện tại." });
             if (!Clinic.ChangePassword(username, request.CurrentPassword, request.NewPassword))
-                return BadRequest("Mật khẩu hiện tại không chính xác hoặc không thể đổi mật khẩu.");
+                return BadRequest(new { message = "Mật khẩu hiện tại không chính xác hoặc không thể đổi mật khẩu." });
             return NoContent();
         }
         catch (Exception exception)
@@ -113,6 +136,7 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
     // Luôn trả nội dung chung để tránh dò tài khoản.
     [AllowAnonymous]
     [HttpPost("login/forgot-password")]
+    [ThongDiep("Đã gửi hướng dẫn đặt lại mật khẩu.")]
     [EnableRateLimiting("auth")]
     public ActionResult<object> ForgotPassword([FromBody] ClinicForgotPasswordRequest request)
     {
@@ -129,6 +153,7 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
 
     [AllowAnonymous]
     [HttpPost("login/forgot-password/phone")]
+    [ThongDiep("Đã gửi mã xác minh.")]
     [EnableRateLimiting("auth")]
     public ActionResult<ClinicForgotPasswordPhoneResponse> ForgotPasswordByPhone([FromBody] ClinicForgotPasswordPhoneRequest request)
     {
@@ -145,6 +170,7 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
 
     [AllowAnonymous]
     [HttpPost("login/verify-reset-code")]
+    [ThongDiep("Mã xác minh hợp lệ.")]
     [EnableRateLimiting("auth")]
     public ActionResult<ClinicPasswordResetCodeResponse> VerifyResetCode([FromBody] ClinicVerifyPasswordResetCodeRequest request)
     {
@@ -163,6 +189,7 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
 
     [AllowAnonymous]
     [HttpPost("login/reset-password/code")]
+    [ThongDiep("Đặt lại mật khẩu thành công.")]
     [EnableRateLimiting("auth")]
     public ActionResult ResetPasswordByCode([FromBody] ClinicResetPasswordByCodeRequest request)
     {
@@ -180,6 +207,7 @@ public sealed class DangNhapController(IClinicBusiness clinic) : ControllerNenPh
 
     [AllowAnonymous]
     [HttpPost("login/reset-password")]
+    [ThongDiep("Đặt lại mật khẩu thành công.")]
     [EnableRateLimiting("auth")]
     public ActionResult ResetPassword([FromBody] ClinicResetPasswordRequest request)
     {

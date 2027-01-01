@@ -10,7 +10,6 @@ public interface IClinicRepository
     ClinicAppointmentModel? GetAppointment(string id);
     ClinicPagedResponse<ClinicPatientModel> GetPatients(int page, int pageSize);
     ClinicPatientModel? GetPatient(string id);
-    List<ClinicPatientHistoryModel> GetPatientHistory(string patientId);
     List<ClinicClinicalTestModel> GetClinicalTests(string patientId, string? encounterId = null);
     bool CreateClinicalTest(CreateClinicClinicalTestRequest request, string doctor);
     List<ClinicDrugModel> GetDrugs();
@@ -38,6 +37,7 @@ public interface IClinicRepository
     bool AccountExists(string identity);
     ClinicAuthenticatedAccount? GetAccountForAuthentication(string username);
     ClinicUserProfileModel? GetUserProfile(string accountId);
+    bool UpdateStaffProfile(string accountId, UpdateStaffProfileRequest request);
     bool UpdatePasswordHash(string accountId, string passwordHash);
     bool RegisterPatient(ClinicPatientRegistrationRequest request, string passwordHash);
     bool QueuePasswordReset(string email, string codeHash, string code, DateTime expiresAt);
@@ -60,9 +60,8 @@ public interface IClinicRepository
     List<ClinicServiceModel> GetServices();
     List<ClinicSpecialtyModel> GetSpecialties();
     List<ClinicAuditLogModel> GetAuditLogs(string? keyword = null, string? action = null, DateTime? from = null, DateTime? to = null);
-    List<ClinicDoctorRevenueModel> GetDoctorRevenue(DateTime from, DateTime to);
     List<ClinicDailyReportModel> GetDailyReport(DateTime? from, DateTime? to);
-    List<ClinicAnalysisReportModel> GetAnalysisReport(string type, DateTime from, DateTime to);
+    List<ClinicAnalysisReportModel> GetAnalysisByDay(string type);
     List<ClinicInvoiceModel> GetPaidInvoicesByPaymentDate(DateTime from, DateTime to);
     bool WriteAuditLog(string actor, string action, string objectName, string? recordCode);
     bool UpdatePermission(string accountId, UpdateClinicPermissionRequest request);
@@ -82,8 +81,13 @@ public interface IClinicRepository
     bool DeleteAppointment(string id);
     bool ConfirmAppointment(string id, string doctor);
     bool ReceptionConfirmAppointment(string id);
+    bool MarkAppointmentAbsent(string id);
+    bool UndoReception(string id);
     bool RejectAppointment(string id, string doctor, string? reason);
     bool CreateEncounter(SaveClinicEncounterRequest request);
     bool UpdateEncounter(string id, SaveClinicEncounterRequest request);
     bool DeleteEncounter(string id);
+    List<ClinicTrashModel> GetTrash();
+    bool RestoreTrash(int id);
+    bool PurgeTrash();
 }

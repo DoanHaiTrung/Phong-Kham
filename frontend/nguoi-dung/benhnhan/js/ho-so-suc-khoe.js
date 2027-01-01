@@ -204,20 +204,6 @@ async function loadPatientTable(key) {
 
 async function loadPatientProfile() {
     const profile = await patientApi("/portal/profile");
-    const profileFields = [
-        ["Họ tên", patientValue(profile, "name", "Name")],
-        ["CCCD / CMND", patientValue(profile, "citizenId", "CitizenId")],
-        ["Ngày sinh", formatPatientDate(patientValue(profile, "dateOfBirth", "DateOfBirth")).replace(/^\d{1,2}:\d{2}\s*/, "")],
-        ["Giới tính", patientValue(profile, "gender", "Gender")],
-        ["Điện thoại", patientValue(profile, "phone", "Phone")],
-        ["Người liên hệ khẩn cấp", patientValue(profile, "emergencyContactName", "EmergencyContactName")],
-        ["Điện thoại liên hệ khẩn cấp", patientValue(profile, "emergencyContactPhone", "EmergencyContactPhone")],
-        ["Email", patientValue(profile, "email", "Email")],
-        ["Địa chỉ", patientValue(profile, "address", "Address")],
-        ["Tiền sử", patientValue(profile, "history", "History")],
-        ["Dị ứng", patientValue(profile, "allergy", "Allergy")]
-    ];
-    const profileBox = document.querySelector("#patientProfile");
     const name = patientValue(profile, "name", "Name");
     document.querySelector("#patientName").textContent = patientText(name);
     document.querySelector("#patientAvatar").textContent = patientText(name).split(/\s+/).map((part) => part[0]).join("").slice(-2).toUpperCase() || "BN";
@@ -225,17 +211,6 @@ async function loadPatientProfile() {
     document.querySelector("#patientGender").textContent = patientText(patientValue(profile, "gender", "Gender"));
     document.querySelector("#patientBirthDate").textContent = formatPatientDate(patientValue(profile, "dateOfBirth", "DateOfBirth")).replace(/^\d{1,2}:\d{2}\s*/, "");
     document.querySelector("#patientContact").textContent = [patientValue(profile, "phone", "Phone"), patientValue(profile, "email", "Email")].filter((value) => value !== "—").join("  ·  ") || "Chưa có thông tin liên hệ";
-    profileBox.replaceChildren();
-    profileFields.forEach(([label, value]) => {
-        const item = document.createElement("div");
-        item.className = "patient-profile-item";
-        const title = document.createElement("b");
-        title.textContent = label;
-        const content = document.createElement("span");
-        content.textContent = patientText(value);
-        item.append(title, content);
-        profileBox.append(item);
-    });
 }
 
 async function runPatientLoads(tasks, concurrency = 2) {

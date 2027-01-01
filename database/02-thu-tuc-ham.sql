@@ -38,11 +38,7 @@ SET TrangThai = CASE
     ELSE N'Chờ cấp phát'
 END
 FROM dbo.DonThuoc d
-<<<<<<< HEAD
 WHERE d.TrangThai NOT IN (N'Chờ cấp phát', N'Đã cấp phát', N'Chưa cấp', N'Chờ thuốc', N'Cần đổi thuốc')
-=======
-WHERE d.TrangThai NOT IN (N'Chờ cấp phát', N'Đã cấp phát', N'Chưa cấp')
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
    OR
    (
        d.TrangThai=N'Chưa cấp'
@@ -59,7 +55,6 @@ WHERE d.TrangThai NOT IN (N'Chờ cấp phát', N'Đã cấp phát', N'Chưa c�
        )
    );
 GO
-<<<<<<< HEAD
 IF OBJECT_ID(N'dbo.CK_DonThuoc_TrangThai', N'C') IS NOT NULL
     ALTER TABLE dbo.DonThuoc DROP CONSTRAINT CK_DonThuoc_TrangThai;
 GO
@@ -78,20 +73,11 @@ BEGIN
         (SELECT TOP (1) h.MaHoaDon FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0 AND h.TienThuoc>0)
         FROM dbo.DonThuoc d WHERE d.TrangThai=N''Đã cấp phát'';';
 END;
-=======
-IF NOT EXISTS
-(
-    SELECT 1
-    FROM sys.check_constraints
-    WHERE name = N'CK_DonThuoc_TrangThai'
-      AND parent_object_id = OBJECT_ID(N'dbo.DonThuoc')
-)
-    ALTER TABLE dbo.DonThuoc WITH CHECK
-        ADD CONSTRAINT CK_DonThuoc_TrangThai
-        CHECK (TrangThai IN (N'Chờ cấp phát', N'Chưa cấp', N'Đã cấp phát'));
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
 GO
 
+IF COL_LENGTH(N'dbo.LichHen',N'ThoiDiemTiepNhan') IS NULL
+    ALTER TABLE dbo.LichHen ADD ThoiDiemTiepNhan DATETIME2 NULL;
+GO
 CREATE OR ALTER PROCEDURE dbo.sp_TimBenhNhan
     @TuKhoa NVARCHAR(150) = NULL,
     @Trang INT = 1,
@@ -109,20 +95,46 @@ BEGIN
 END;
 GO
 
+IF COL_LENGTH(N'dbo.TaiKhoan', N'CCCD') IS NULL
+    ALTER TABLE dbo.TaiKhoan ADD CCCD VARCHAR(12) NULL;
+GO
+/* Danh sách chuyên khoa khám dùng chung cho đặt lịch, dịch vụ và hồ sơ bác sĩ. */
+CREATE OR ALTER VIEW dbo.vw_ChuyenKhoa
+AS
+SELECT ThuTu,Name FROM (VALUES
+    (1,N'Nội tổng quát'),
+    (2,N'Nhi khoa'),
+    (3,N'Tai mũi họng'),
+    (4,N'Da liễu'),
+    (5,N'Sản phụ khoa'),
+    (6,N'Mắt'),
+    (7,N'Răng hàm mặt'),
+    (8,N'Cơ xương khớp'),
+    (9,N'Tim mạch'),
+    (10,N'Thần kinh')) AS k(ThuTu,Name);
+GO
+IF COL_LENGTH(N'dbo.DichVu',N'ChuyenKhoa') IS NULL
+    ALTER TABLE dbo.DichVu ADD ChuyenKhoa NVARCHAR(150) NULL;
+GO
 CREATE OR ALTER PROCEDURE dbo.sp_NhanVien_DanhSach
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT nv.MaNhanVien AS Id, t.MaTaiKhoan AS AccountId,
+    SELECT ISNULL(nv.MaNhanVien, N'') AS Id, t.MaTaiKhoan AS AccountId,
            ISNULL(t.TenDangNhap, N'') AS Username, t.HoTen AS Name,
            ISNULL(t.Email, N'') AS Email, ISNULL(t.SoDienThoai, N'') AS Phone,
            t.DangHoatDong AS IsActive, v.TenVaiTro AS Role,
-           nv.ChucDanh AS Position, ISNULL(nv.BoPhan, N'') AS Department,
-           nv.NgayVaoLam AS StartDate, nv.DangLamViec AS IsWorking
-    FROM dbo.NhanVien nv
-    INNER JOIN dbo.TaiKhoan t ON t.MaTaiKhoan=nv.MaTaiKhoan
+           ISNULL(nv.ChucDanh, v.TenVaiTro) AS Position, ISNULL(nv.BoPhan, N'') AS Department,
+           nv.NgayVaoLam AS StartDate, ISNULL(nv.DangLamViec, t.DangHoatDong) AS IsWorking, ISNULL(t.CCCD, N'') AS CitizenId,
+           ISNULL(nv.HocVi, N'') AS Degree, nv.NgaySinh AS DateOfBirth, ISNULL(nv.GioiTinh, N'') AS Gender,
+           ISNULL(nv.DiaChi, N'') AS Address, ISNULL(nv.ChungChiHanhNghe, N'') AS LicenseNumber,
+           nv.SoNamKinhNghiem AS ExperienceYears, ISNULL(nv.GioiThieu, N'') AS Biography
+    FROM dbo.TaiKhoan t
     INNER JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro
+    LEFT JOIN dbo.NhanVien nv ON nv.MaTaiKhoan=t.MaTaiKhoan
     WHERE v.TenVaiTro IN (N'Admin',N'Bác sĩ',N'Dược sĩ',N'Lễ tân')
+      AND ISNULL(nv.DaXoa,0)=0
+      AND (nv.MaNhanVien IS NOT NULL OR (v.TenVaiTro=N'Bác sĩ' AND t.DangHoatDong=1))
     ORDER BY t.HoTen, nv.MaNhanVien;
 END;
 GO
@@ -130,41 +142,102 @@ GO
 CREATE OR ALTER PROCEDURE dbo.sp_NhanVien_Them
     @MaTaiKhoan NVARCHAR(20), @HoTen NVARCHAR(150), @Email VARCHAR(150)=NULL,
     @SoDienThoai VARCHAR(20)=NULL, @ChucDanh NVARCHAR(80), @BoPhan NVARCHAR(120)=NULL,
-    @NgayVaoLam DATE=NULL, @DangLamViec BIT=1
+    @NgayVaoLam DATE=NULL, @DangLamViec BIT=1, @CCCD VARCHAR(12)=NULL,
+    @HocVi NVARCHAR(100)=NULL, @NgaySinh DATE=NULL, @GioiTinh NVARCHAR(10)=NULL, @DiaChi NVARCHAR(250)=NULL,
+    @ChungChiHanhNghe NVARCHAR(50)=NULL, @SoNamKinhNghiem INT=NULL, @GioiThieu NVARCHAR(1000)=NULL
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan t JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro
                    WHERE t.MaTaiKhoan=@MaTaiKhoan AND v.TenVaiTro IN (N'Admin',N'Bác sĩ',N'Dược sĩ',N'Lễ tân'))
         THROW 52001,N'Tài khoản không thuộc nhóm nhân sự hợp lệ.',1;
+    IF EXISTS (SELECT 1 FROM dbo.NhanVien WHERE MaTaiKhoan=@MaTaiKhoan AND DaXoa=1)
+        THROW 50153,N'Hồ sơ này đang trong thùng rác, hãy khôi phục.',1;
     IF EXISTS (SELECT 1 FROM dbo.NhanVien WHERE MaTaiKhoan=@MaTaiKhoan)
         THROW 52002,N'Tài khoản đã có hồ sơ nhân sự.',1;
-    UPDATE dbo.TaiKhoan SET HoTen=@HoTen,Email=NULLIF(@Email,''),SoDienThoai=NULLIF(@SoDienThoai,'') WHERE MaTaiKhoan=@MaTaiKhoan;
+    IF NULLIF(@CCCD,'') IS NOT NULL AND (LEN(@CCCD) NOT IN (9,12) OR @CCCD LIKE '%[^0-9]%')
+        THROW 50002,N'CCCD phải gồm 9 hoặc 12 chữ số.',1;
+    IF EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE CCCD=NULLIF(@CCCD,'') AND MaTaiKhoan<>@MaTaiKhoan)
+        THROW 50012,N'CCCD này đã thuộc tài khoản khác.',1;
+    IF EXISTS (SELECT 1 FROM dbo.TaiKhoan t JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro
+               WHERE t.MaTaiKhoan=@MaTaiKhoan AND v.TenVaiTro=N'Bác sĩ')
+       AND NOT EXISTS (SELECT 1 FROM dbo.vw_ChuyenKhoa WHERE Name=@BoPhan)
+        THROW 50144,N'Bác sĩ phải được chọn một chuyên khoa khám.',1;
+    IF @NgaySinh > CAST(SYSUTCDATETIME() AS DATE) OR @NgaySinh < '1900-01-01'
+        THROW 50145,N'Ngày sinh không hợp lệ.',1;
+    IF @SoNamKinhNghiem < 0 OR @SoNamKinhNghiem > 80
+        THROW 50146,N'Số năm kinh nghiệm không hợp lệ.',1;
+    UPDATE dbo.TaiKhoan SET HoTen=@HoTen,Email=NULLIF(@Email,''),SoDienThoai=NULLIF(@SoDienThoai,''),CCCD=COALESCE(NULLIF(@CCCD,''),CCCD) WHERE MaTaiKhoan=@MaTaiKhoan;
     INSERT dbo.NhanVien(MaNhanVien,MaTaiKhoan,ChucDanh,BoPhan,NgayVaoLam,DangLamViec)
     VALUES(CONCAT(N'NV-',@MaTaiKhoan),@MaTaiKhoan,@ChucDanh,NULLIF(@BoPhan,N''),@NgayVaoLam,@DangLamViec);
+    UPDATE dbo.NhanVien SET
+        HocVi=CASE WHEN @HocVi IS NULL THEN HocVi ELSE NULLIF(@HocVi,N'') END,
+        NgaySinh=COALESCE(@NgaySinh,NgaySinh),
+        GioiTinh=CASE WHEN @GioiTinh IS NULL THEN GioiTinh ELSE NULLIF(@GioiTinh,N'') END,
+        DiaChi=CASE WHEN @DiaChi IS NULL THEN DiaChi ELSE NULLIF(@DiaChi,N'') END,
+        ChungChiHanhNghe=CASE WHEN @ChungChiHanhNghe IS NULL THEN ChungChiHanhNghe ELSE NULLIF(@ChungChiHanhNghe,N'') END,
+        SoNamKinhNghiem=COALESCE(@SoNamKinhNghiem,SoNamKinhNghiem),
+        GioiThieu=CASE WHEN @GioiThieu IS NULL THEN GioiThieu ELSE NULLIF(@GioiThieu,N'') END
+    WHERE MaTaiKhoan=@MaTaiKhoan;
 END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_NhanVien_Sua
     @MaTaiKhoan NVARCHAR(20), @HoTen NVARCHAR(150), @Email VARCHAR(150)=NULL,
     @SoDienThoai VARCHAR(20)=NULL, @ChucDanh NVARCHAR(80), @BoPhan NVARCHAR(120)=NULL,
-    @NgayVaoLam DATE=NULL, @DangLamViec BIT=1
+    @NgayVaoLam DATE=NULL, @DangLamViec BIT=1, @CCCD VARCHAR(12)=NULL,
+    @HocVi NVARCHAR(100)=NULL, @NgaySinh DATE=NULL, @GioiTinh NVARCHAR(10)=NULL, @DiaChi NVARCHAR(250)=NULL,
+    @ChungChiHanhNghe NVARCHAR(50)=NULL, @SoNamKinhNghiem INT=NULL, @GioiThieu NVARCHAR(1000)=NULL
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
-    IF NOT EXISTS (SELECT 1 FROM dbo.NhanVien WHERE MaTaiKhoan=@MaTaiKhoan)
+    IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan t JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro
+                   WHERE t.MaTaiKhoan=@MaTaiKhoan AND v.TenVaiTro IN (N'Admin',N'Bác sĩ',N'Dược sĩ',N'Lễ tân'))
         THROW 52003,N'Không tìm thấy hồ sơ nhân sự.',1;
-    UPDATE dbo.TaiKhoan SET HoTen=@HoTen,Email=NULLIF(@Email,''),SoDienThoai=NULLIF(@SoDienThoai,'') WHERE MaTaiKhoan=@MaTaiKhoan;
+    IF NULLIF(@CCCD,'') IS NOT NULL AND EXISTS (SELECT 1 FROM dbo.TaiKhoan
+        WHERE MaTaiKhoan=@MaTaiKhoan AND NULLIF(CCCD,'') IS NOT NULL AND CCCD<>@CCCD)
+        THROW 50147, N'CCCD đã đăng ký, không được sửa.', 1;
+    IF NULLIF(@CCCD,'') IS NOT NULL AND (LEN(@CCCD) NOT IN (9,12) OR @CCCD LIKE '%[^0-9]%')
+        THROW 50002,N'CCCD phải gồm 9 hoặc 12 chữ số.',1;
+    IF EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE CCCD=NULLIF(@CCCD,'') AND MaTaiKhoan<>@MaTaiKhoan)
+        THROW 50012,N'CCCD này đã thuộc tài khoản khác.',1;
+    IF EXISTS (SELECT 1 FROM dbo.TaiKhoan t JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro
+               WHERE t.MaTaiKhoan=@MaTaiKhoan AND v.TenVaiTro=N'Bác sĩ')
+       AND NOT EXISTS (SELECT 1 FROM dbo.vw_ChuyenKhoa WHERE Name=@BoPhan)
+        THROW 50144,N'Bác sĩ phải được chọn một chuyên khoa khám.',1;
+    IF @NgaySinh > CAST(SYSUTCDATETIME() AS DATE) OR @NgaySinh < '1900-01-01'
+        THROW 50145,N'Ngày sinh không hợp lệ.',1;
+    IF @SoNamKinhNghiem < 0 OR @SoNamKinhNghiem > 80
+        THROW 50146,N'Số năm kinh nghiệm không hợp lệ.',1;
+    UPDATE dbo.TaiKhoan SET HoTen=@HoTen,Email=NULLIF(@Email,''),SoDienThoai=NULLIF(@SoDienThoai,''),CCCD=COALESCE(NULLIF(@CCCD,''),CCCD) WHERE MaTaiKhoan=@MaTaiKhoan;
     UPDATE dbo.NhanVien SET ChucDanh=@ChucDanh,BoPhan=NULLIF(@BoPhan,N''),NgayVaoLam=@NgayVaoLam,DangLamViec=@DangLamViec WHERE MaTaiKhoan=@MaTaiKhoan;
+    IF @@ROWCOUNT=0
+        INSERT dbo.NhanVien(MaNhanVien,MaTaiKhoan,ChucDanh,BoPhan,NgayVaoLam,DangLamViec)
+        VALUES(CONCAT(N'NV-',@MaTaiKhoan),@MaTaiKhoan,@ChucDanh,NULLIF(@BoPhan,N''),@NgayVaoLam,@DangLamViec);
+    UPDATE dbo.NhanVien SET
+        HocVi=CASE WHEN @HocVi IS NULL THEN HocVi ELSE NULLIF(@HocVi,N'') END,
+        NgaySinh=COALESCE(@NgaySinh,NgaySinh),
+        GioiTinh=CASE WHEN @GioiTinh IS NULL THEN GioiTinh ELSE NULLIF(@GioiTinh,N'') END,
+        DiaChi=CASE WHEN @DiaChi IS NULL THEN DiaChi ELSE NULLIF(@DiaChi,N'') END,
+        ChungChiHanhNghe=CASE WHEN @ChungChiHanhNghe IS NULL THEN ChungChiHanhNghe ELSE NULLIF(@ChungChiHanhNghe,N'') END,
+        SoNamKinhNghiem=COALESCE(@SoNamKinhNghiem,SoNamKinhNghiem),
+        GioiThieu=CASE WHEN @GioiThieu IS NULL THEN GioiThieu ELSE NULLIF(@GioiThieu,N'') END
+    WHERE MaTaiKhoan=@MaTaiKhoan;
 END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_NhanVien_Xoa @MaTaiKhoan NVARCHAR(20)
 AS
 BEGIN
-    SET NOCOUNT ON;
-    DELETE FROM dbo.NhanVien WHERE MaTaiKhoan=@MaTaiKhoan;
-    IF @@ROWCOUNT=0 THROW 52004,N'Không tìm thấy hồ sơ nhân sự.',1;
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @Ten NVARCHAR(250), @Cu BIT;
+    SELECT @Ten = t.HoTen, @Cu = t.DangHoatDong FROM dbo.NhanVien nv JOIN dbo.TaiKhoan t ON t.MaTaiKhoan = nv.MaTaiKhoan WHERE nv.MaTaiKhoan = @MaTaiKhoan AND nv.DaXoa = 0;
+    IF @Ten IS NULL THROW 50001, N'Không tìm thấy dữ liệu cần xóa.', 1;
+    INSERT dbo.ThungRac(Loai, MaBanGhi, TenHienThi, TrangThaiCu) VALUES (N'Nhân sự', @MaTaiKhoan, @Ten, @Cu);
+    UPDATE dbo.NhanVien SET DaXoa = 1 WHERE MaTaiKhoan = @MaTaiKhoan;
+    UPDATE dbo.TaiKhoan SET DangHoatDong = 0 WHERE MaTaiKhoan = @MaTaiKhoan;
+    COMMIT;
 END;
 GO
 
@@ -304,7 +377,9 @@ BEGIN
            ISNULL(h.LyDoKham, N'') AS Reason,
            ISNULL(svc.ServiceSummary,N'') AS ServiceSummary,
            ISNULL(svc.ServiceTotal,0) AS ServiceTotal,
-           h.TrangThai AS Status
+           h.TrangThai AS Status,
+           CAST(CASE WHEN h.TrangThai IN (N'Không tới',N'Đã check-in') AND DATEDIFF(MINUTE,h.ThoiDiemTiepNhan,SYSUTCDATETIME())<=60
+                     THEN 1 ELSE 0 END AS BIT) AS CanUndo
     FROM dbo.LichHen h
     JOIN dbo.BenhNhan b ON b.MaBenhNhan = h.MaBenhNhan
     OUTER APPLY
@@ -344,13 +419,17 @@ BEGIN
            ISNULL(h.LyDoKham, N'') AS Reason,
            ISNULL(svc.ServiceSummary,N'') AS ServiceSummary,
            ISNULL(svc.ServiceTotal,0) AS ServiceTotal,
-           h.TrangThai AS Status
+           ISNULL(svc.ServiceCodes,N'') AS ServiceCodes,
+           h.TrangThai AS Status,
+           CAST(CASE WHEN h.TrangThai IN (N'Không tới',N'Đã check-in') AND DATEDIFF(MINUTE,h.ThoiDiemTiepNhan,SYSUTCDATETIME())<=60
+                     THEN 1 ELSE 0 END AS BIT) AS CanUndo
     FROM dbo.LichHen h
     INNER JOIN dbo.BenhNhan b ON b.MaBenhNhan = h.MaBenhNhan
     OUTER APPLY
     (
         SELECT STRING_AGG(dv.TenDichVu,N', ') AS ServiceSummary,
-               SUM(ldv.SoLuong*ldv.DonGia) AS ServiceTotal
+               SUM(ldv.SoLuong*ldv.DonGia) AS ServiceTotal,
+               STRING_AGG(CONVERT(NVARCHAR(MAX),dv.MaDichVu),N',') AS ServiceCodes
         FROM dbo.LichHenDichVu ldv JOIN dbo.DichVu dv ON dv.MaDichVu=ldv.MaDichVu
         WHERE ldv.MaLichHen=h.MaLichHen
     ) svc
@@ -457,7 +536,7 @@ BEGIN
            DonGia AS Price,
            DangHoatDong AS IsActive
     FROM dbo.Thuoc
-    WHERE MaThuoc = @MaThuoc;
+    WHERE MaThuoc = @MaThuoc AND DaXoa = 0;
 END;
 GO
 
@@ -475,7 +554,6 @@ BEGIN
            ISNULL(d.ChanDoan, N'') AS Diagnosis,
            ISNULL(d.LoiDan, N'') AS Instructions,
            d.TrangThai AS Status,
-<<<<<<< HEAD
            CASE
                WHEN d.MaHoaDonThuoc IS NOT NULL THEN
                     CASE WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaHoaDon=d.MaHoaDonThuoc AND h.TrangThai=N'Đã thanh toán')
@@ -486,12 +564,6 @@ BEGIN
                WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0)
                     THEN N'Chưa thanh toán'
                ELSE N'Chưa lập hóa đơn' END AS PaymentStatus,
-=======
-           CASE WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0 AND h.TrangThai=N'Đã thanh toán')
-                THEN N'Đã thanh toán'
-                WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0)
-                THEN N'Chưa thanh toán' ELSE N'Chưa lập hóa đơn' END AS PaymentStatus,
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
            d.MaBenhNhan AS PatientId,
            d.MaLanKham AS EncounterId,
            b.MaBenhNhan AS PatientCode,
@@ -552,7 +624,6 @@ BEGIN
            ISNULL(d.ChanDoan, N'') AS Diagnosis,
            ISNULL(d.LoiDan, N'') AS Instructions,
            d.TrangThai AS Status,
-<<<<<<< HEAD
            CASE
                WHEN d.MaHoaDonThuoc IS NOT NULL THEN
                     CASE WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaHoaDon=d.MaHoaDonThuoc AND h.TrangThai=N'Đã thanh toán')
@@ -563,12 +634,6 @@ BEGIN
                WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0)
                     THEN N'Chưa thanh toán'
                ELSE N'Chưa lập hóa đơn' END AS PaymentStatus,
-=======
-           CASE WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0 AND h.TrangThai=N'Đã thanh toán')
-                THEN N'Đã thanh toán'
-                WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0)
-                THEN N'Chưa thanh toán' ELSE N'Chưa lập hóa đơn' END AS PaymentStatus,
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
            d.MaBenhNhan AS PatientId,
            d.MaLanKham AS EncounterId,
            b.MaBenhNhan AS PatientCode,
@@ -676,17 +741,10 @@ BEGIN
         FROM dbo.DonThuoc WITH (UPDLOCK, HOLDLOCK)
         WHERE MaDonThuoc=@MaDonThuoc AND DaXoa=0;
         IF @MaLanKham IS NULL THROW 50001, N'Không tìm thấy đơn thuốc.', 1;
-<<<<<<< HEAD
         IF @TrangThai NOT IN (N'Chờ cấp phát', N'Cần đổi thuốc')
             THROW 50003, N'Chỉ được sửa đơn thuốc đang chờ cấp phát.', 1;
         IF EXISTS (SELECT 1 FROM dbo.HoaDon WITH (UPDLOCK, HOLDLOCK) WHERE MaLanKham=@MaLanKham AND DaXoa=0 AND TienThuoc>0)
             THROW 50003, N'Tiền thuốc đã lập hóa đơn; không thể sửa đơn thuốc.', 1;
-=======
-        IF @TrangThai <> N'Chờ cấp phát'
-            THROW 50003, N'Chỉ được sửa đơn thuốc đang chờ cấp phát.', 1;
-        IF EXISTS (SELECT 1 FROM dbo.HoaDon WITH (UPDLOCK, HOLDLOCK) WHERE MaLanKham=@MaLanKham AND DaXoa=0)
-            THROW 50003, N'Lượt khám đã lập hóa đơn; không thể sửa đơn thuốc.', 1;
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
         IF ISJSON(@DanhSachThuocJson)<>1 OR NOT EXISTS (SELECT 1 FROM OPENJSON(@DanhSachThuocJson))
             THROW 50002, N'Đơn thuốc phải có ít nhất một dòng thuốc hợp lệ.', 1;
         DECLARE @SoDong INT=(SELECT COUNT(*) FROM OPENJSON(@DanhSachThuocJson));
@@ -704,15 +762,8 @@ BEGIN
         )
             THROW 50002, N'Một hoặc nhiều dòng thuốc không hợp lệ hoặc thuốc đã ngừng hoạt động.', 1;
 
-<<<<<<< HEAD
         DELETE FROM dbo.KhoGiaoDich WHERE MaChiTietDonThuoc IN (SELECT MaChiTiet FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc=@MaDonThuoc);
         UPDATE dbo.DonThuoc SET ChanDoan=@ChanDoan, LoiDan=@LoiDan, TrangThai=N'Chờ cấp phát', NgayChoThuoc=NULL, DaBaoThuoc=0
-=======
-        DELETE FROM dbo.HoaDonChiTiet WHERE MaHoaDon IN (SELECT MaHoaDon FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham);
-        DELETE FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham;
-        DELETE FROM dbo.KhoGiaoDich WHERE MaChiTietDonThuoc IN (SELECT MaChiTiet FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc=@MaDonThuoc);
-        UPDATE dbo.DonThuoc SET ChanDoan=@ChanDoan, LoiDan=@LoiDan, TrangThai=N'Chờ cấp phát'
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
         WHERE MaDonThuoc=@MaDonThuoc;
         DELETE dbo.ChiTietDonThuoc WHERE MaDonThuoc=@MaDonThuoc;
         INSERT dbo.ChiTietDonThuoc (MaDonThuoc, MaThuoc, SoLuong, LieuDung, DuongDung, SoNgayDung)
@@ -736,26 +787,18 @@ GO
 CREATE OR ALTER PROCEDURE dbo.sp_DonThuoc_Xoa @MaDonThuoc NVARCHAR(30)
 AS
 BEGIN
-    SET NOCOUNT ON;
-    SET XACT_ABORT ON;
-    BEGIN TRY
-        BEGIN TRANSACTION;
-        DECLARE @MaLanKham NVARCHAR(30), @TrangThai NVARCHAR(40);
-        SELECT @MaLanKham=MaLanKham, @TrangThai=TrangThai
-        FROM dbo.DonThuoc WITH (UPDLOCK, HOLDLOCK)
-        WHERE MaDonThuoc=@MaDonThuoc AND DaXoa=0;
-        IF @MaLanKham IS NULL THROW 50001, N'Không tìm thấy đơn thuốc.', 1;
-        DELETE FROM dbo.HoaDonChiTiet WHERE MaHoaDon IN (SELECT MaHoaDon FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham);
-        DELETE FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham;
-        DELETE FROM dbo.KhoGiaoDich WHERE MaChiTietDonThuoc IN (SELECT MaChiTiet FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc=@MaDonThuoc);
-        DELETE FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc=@MaDonThuoc;
-        DELETE FROM dbo.DonThuoc WHERE MaDonThuoc=@MaDonThuoc;
-        COMMIT;
-    END TRY
-    BEGIN CATCH
-        IF XACT_STATE()<>0 ROLLBACK;
-        THROW;
-    END CATCH;
+    /* Xóa mềm: ẩn dữ liệu và đưa vào thùng rác, chưa xóa khỏi CSDL. */
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @Ten NVARCHAR(250) = (SELECT b.HoTen FROM dbo.DonThuoc d WITH (UPDLOCK) JOIN dbo.BenhNhan b ON b.MaBenhNhan = d.MaBenhNhan WHERE d.MaDonThuoc = @MaDonThuoc AND d.DaXoa = 0);
+    IF @Ten IS NULL THROW 50001, N'Không tìm thấy dữ liệu cần xóa.', 1;
+    INSERT dbo.ThungRac(Loai, MaBanGhi, TenHienThi) VALUES (N'Đơn thuốc', @MaDonThuoc, @Ten);
+    DECLARE @Ma INT = SCOPE_IDENTITY();
+    INSERT dbo.ThungRacChiTiet(MaThungRac, Bang, Khoa)
+    SELECT @Ma, N'DonThuoc', CONVERT(NVARCHAR(40), MaDonThuoc) FROM dbo.DonThuoc WHERE DaXoa = 0 AND MaDonThuoc = @MaDonThuoc
+    UNION ALL SELECT @Ma, N'HoaDon', CONVERT(NVARCHAR(40), MaHoaDon) FROM dbo.HoaDon WHERE DaXoa = 0 AND MaLanKham IN (SELECT MaLanKham FROM dbo.DonThuoc WHERE MaDonThuoc = @MaDonThuoc);
+    EXEC dbo.usp_ThungRac_DanhDau @Ma, 1;
+    COMMIT;
 END;
 GO
 
@@ -770,7 +813,6 @@ BEGIN
         THROW 50114, N'Phương thức thanh toán là bắt buộc.', 1;
     BEGIN TRY
         BEGIN TRANSACTION;
-<<<<<<< HEAD
         DECLARE @MaLanKham NVARCHAR(30), @MaBenhNhan NVARCHAR(30), @TrangThai NVARCHAR(40),
                 @HoaDonThuoc NVARCHAR(30), @DaThuDichVu BIT=0;
         SELECT @MaLanKham=MaLanKham, @MaBenhNhan=MaBenhNhan, @TrangThai=TrangThai, @HoaDonThuoc=MaHoaDonThuoc
@@ -778,21 +820,12 @@ BEGIN
         WHERE MaDonThuoc=@MaDonThuoc AND DaXoa=0;
         IF @MaLanKham IS NULL THROW 50101, N'Không tìm thấy đơn thuốc.', 1;
         IF @TrangThai NOT IN (N'Đã cấp phát',N'Chưa cấp',N'Chờ thuốc')
-=======
-        DECLARE @MaLanKham NVARCHAR(30), @MaBenhNhan NVARCHAR(30), @TrangThai NVARCHAR(40);
-        SELECT @MaLanKham=MaLanKham, @MaBenhNhan=MaBenhNhan, @TrangThai=TrangThai
-        FROM dbo.DonThuoc WITH (UPDLOCK,HOLDLOCK)
-        WHERE MaDonThuoc=@MaDonThuoc AND DaXoa=0;
-        IF @MaLanKham IS NULL THROW 50101, N'Không tìm thấy đơn thuốc.', 1;
-        IF @TrangThai NOT IN (N'Đã cấp phát',N'Chưa cấp')
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
             THROW 50102, N'Trạng thái đơn thuốc không hợp lệ để thu phí.', 1;
         IF NOT EXISTS (SELECT 1 FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc=@MaDonThuoc)
             THROW 50103, N'Đơn thuốc không có chi tiết để thanh toán.', 1;
 
         DECLARE @MaHoaDon NVARCHAR(30), @TrangThaiHoaDon NVARCHAR(40), @TienKham DECIMAL(18,2)=NULL,
                 @TienThuoc DECIMAL(18,2)=0, @TienDichVu DECIMAL(18,2)=0;
-<<<<<<< HEAD
         /* Ưu tiên hóa đơn chưa thu; nếu chỉ còn hóa đơn đã thu thì lập hóa đơn thứ hai cho tiền thuốc. */
         SELECT TOP (1) @MaHoaDon=MaHoaDon, @TrangThaiHoaDon=TrangThai
         FROM dbo.HoaDon WITH (UPDLOCK,HOLDLOCK)
@@ -818,27 +851,6 @@ BEGIN
                 + COALESCE((SELECT SUM(ldv.SoLuong*ldv.DonGia)
                     FROM dbo.LanKham lk JOIN dbo.LichHenDichVu ldv ON ldv.MaLichHen=lk.MaLichHen
                     WHERE lk.MaLanKham=@MaLanKham),0);
-=======
-        SELECT @MaHoaDon=MaHoaDon, @TrangThaiHoaDon=TrangThai
-        FROM dbo.HoaDon WITH (UPDLOCK,HOLDLOCK)
-        WHERE MaLanKham=@MaLanKham AND DaXoa=0;
-        IF @TrangThaiHoaDon=N'Đã thanh toán'
-            THROW 50116, N'Hóa đơn của lượt khám đã được thanh toán.', 1;
-
-        SELECT TOP (1) @TienKham=DonGia FROM dbo.DichVu
-        WHERE TenDichVu=N'Khám tổng quát' AND DangHoatDong=1;
-        SET @TienKham=0;
-        SELECT @TienThuoc=CASE WHEN @TrangThai=N'Đã cấp phát'
-            THEN COALESCE(SUM(c.SoLuong*t.DonGia),0) ELSE 0 END
-        FROM dbo.DonThuoc d JOIN dbo.ChiTietDonThuoc c ON c.MaDonThuoc=d.MaDonThuoc
-        JOIN dbo.Thuoc t ON t.MaThuoc=c.MaThuoc
-        WHERE d.MaLanKham=@MaLanKham AND d.DaXoa=0;
-        SELECT @TienDichVu=COALESCE((SELECT SUM(Gia) FROM dbo.CanLamSang
-            WHERE MaLanKham=@MaLanKham AND MaBenhNhan=@MaBenhNhan AND DaXoa=0),0)
-            + COALESCE((SELECT SUM(ldv.SoLuong*ldv.DonGia)
-                FROM dbo.LanKham lk JOIN dbo.LichHenDichVu ldv ON ldv.MaLichHen=lk.MaLichHen
-                WHERE lk.MaLanKham=@MaLanKham),0);
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
 
         IF @MaHoaDon IS NULL
         BEGIN
@@ -847,7 +859,6 @@ BEGIN
             OUTPUT inserted.MaHoaDon INTO @HoaDonMoi
             VALUES(@MaBenhNhan,@MaLanKham,@TienKham,@TienThuoc,@TienDichVu,N'Chưa thanh toán');
             SELECT @MaHoaDon=MaHoaDon FROM @HoaDonMoi;
-<<<<<<< HEAD
             IF @DaThuDichVu=0
                 INSERT dbo.HoaDonChiTiet(MaHoaDon,MaDichVu,NoiDung,SoLuong,DonGia)
                 SELECT @MaHoaDon,dv.MaDichVu,dv.TenDichVu,ldv.SoLuong,ldv.DonGia
@@ -860,23 +871,14 @@ BEGIN
 
         IF @TinhThuoc=1
         BEGIN
-=======
-
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
             IF COL_LENGTH(N'dbo.HoaDonChiTiet', N'LoaiKhoanThu') IS NULL
                 INSERT dbo.HoaDonChiTiet(MaHoaDon,MaThuoc,NoiDung,SoLuong,DonGia)
                 SELECT @MaHoaDon,c.MaThuoc,
                        LEFT(CONCAT(t.TenThuoc,N' ',COALESCE(t.HamLuong,N''),N' · ',c.LieuDung,N' · ',
                                    c.DuongDung,N' · ',c.SoNgayDung,N' ngày'),300),
                        c.SoLuong,t.DonGia
-<<<<<<< HEAD
                 FROM dbo.ChiTietDonThuoc c JOIN dbo.Thuoc t ON t.MaThuoc=c.MaThuoc
                 WHERE c.MaDonThuoc=@MaDonThuoc;
-=======
-                FROM dbo.DonThuoc d JOIN dbo.ChiTietDonThuoc c ON c.MaDonThuoc=d.MaDonThuoc
-                JOIN dbo.Thuoc t ON t.MaThuoc=c.MaThuoc
-                WHERE d.MaLanKham=@MaLanKham AND d.DaXoa=0 AND @TrangThai=N'Đã cấp phát';
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
             ELSE
                 EXEC sys.sp_executesql
                     N'INSERT dbo.HoaDonChiTiet(MaHoaDon,MaThuoc,NoiDung,SoLuong,DonGia,LoaiKhoanThu)
@@ -884,31 +886,12 @@ BEGIN
                              LEFT(CONCAT(t.TenThuoc,N'' '',COALESCE(t.HamLuong,N''''),N'' · '',c.LieuDung,N'' · '',
                                          c.DuongDung,N'' · '',c.SoNgayDung,N'' ngày''),300),
                              c.SoLuong,t.DonGia,N''THUOC''
-<<<<<<< HEAD
                       FROM dbo.ChiTietDonThuoc c JOIN dbo.Thuoc t ON t.MaThuoc=c.MaThuoc
                       WHERE c.MaDonThuoc=@MaDonThuoc;',
                     N'@MaHoaDon NVARCHAR(30), @MaDonThuoc NVARCHAR(30)',
                     @MaHoaDon=@MaHoaDon, @MaDonThuoc=@MaDonThuoc;
             UPDATE dbo.DonThuoc SET MaHoaDonThuoc=@MaHoaDon WHERE MaDonThuoc=@MaDonThuoc;
         END;
-=======
-                      FROM dbo.DonThuoc d JOIN dbo.ChiTietDonThuoc c ON c.MaDonThuoc=d.MaDonThuoc
-                      JOIN dbo.Thuoc t ON t.MaThuoc=c.MaThuoc
-                      WHERE d.MaLanKham=@MaLanKham AND d.DaXoa=0 AND @TrangThai=N''Đã cấp phát'';',
-                    N'@MaHoaDon NVARCHAR(30), @MaLanKham NVARCHAR(30), @TrangThai NVARCHAR(40)',
-                    @MaHoaDon=@MaHoaDon, @MaLanKham=@MaLanKham, @TrangThai=@TrangThai;
-            INSERT dbo.HoaDonChiTiet(MaHoaDon,MaDichVu,NoiDung,SoLuong,DonGia)
-            SELECT @MaHoaDon,dv.MaDichVu,dv.TenDichVu,ldv.SoLuong,ldv.DonGia
-            FROM dbo.LanKham lk JOIN dbo.LichHenDichVu ldv ON ldv.MaLichHen=lk.MaLichHen
-            JOIN dbo.DichVu dv ON dv.MaDichVu=ldv.MaDichVu
-            WHERE lk.MaLanKham=@MaLanKham;
-        END
-        ELSE IF NOT EXISTS
-        (
-            SELECT 1 FROM dbo.HoaDonChiTiet WHERE MaHoaDon=@MaHoaDon AND MaThuoc IS NOT NULL
-        )
-            THROW 50117, N'Hóa đơn hiện có chưa có dòng thuốc; không thể gộp đơn thuốc an toàn.', 1;
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
         UPDATE dbo.HoaDon SET TrangThai=N'Đã thanh toán',PhuongThucThanhToan=@PhuongThucThanhToan
         WHERE MaHoaDon=@MaHoaDon AND DaXoa=0 AND TrangThai=N'Chưa thanh toán';
 
@@ -936,13 +919,8 @@ BEGIN
     SELECT @TrangThai = TrangThai, @MaLanKham = MaLanKham FROM dbo.DonThuoc WITH (UPDLOCK, HOLDLOCK)
     WHERE MaDonThuoc = @MaDonThuoc AND DaXoa = 0;
     IF @TrangThai IS NULL THROW 50101, N'[50101] Đơn thuốc không tồn tại.', 1;
-<<<<<<< HEAD
     IF @TrangThai NOT IN (N'Chờ cấp phát', N'Chờ thuốc') THROW 50102, N'[50102] Đơn thuốc không ở trạng thái chờ cấp phát.', 1;
     IF EXISTS (SELECT 1 FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham AND DaXoa=0 AND TrangThai=N'Đã thanh toán' AND TienThuoc>0)
-=======
-    IF @TrangThai <> N'Chờ cấp phát' THROW 50102, N'[50102] Đơn thuốc không ở trạng thái chờ cấp phát.', 1;
-    IF EXISTS (SELECT 1 FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham AND DaXoa=0 AND TrangThai=N'Đã thanh toán')
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
         THROW 50116, N'[50116] Không thể cấp phát đơn thuốc đã thanh toán.', 1;
     IF NOT EXISTS (SELECT 1 FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc = @MaDonThuoc)
         THROW 50103, N'[50103] Đơn thuốc không có chi tiết để cấp phát.', 1;
@@ -1198,6 +1176,9 @@ BEGIN
 END;
 GO
 
+IF COL_LENGTH(N'dbo.TaiKhoan', N'CCCD') IS NULL
+    ALTER TABLE dbo.TaiKhoan ADD CCCD VARCHAR(12) NULL;
+GO
 CREATE OR ALTER PROCEDURE dbo.sp_TaiKhoan_HoSoCaNhan
     @MaTaiKhoan NVARCHAR(20)
 AS
@@ -1208,10 +1189,41 @@ BEGIN
            t.HoTen AS DisplayName,
            ISNULL(t.Email, '') AS Email,
            ISNULL(t.SoDienThoai, '') AS Phone,
-           v.TenVaiTro AS Role
+           v.TenVaiTro AS Role,
+           ISNULL((SELECT TOP(1) nv.BoPhan FROM dbo.NhanVien nv WHERE nv.MaTaiKhoan = t.MaTaiKhoan), N'') AS Department,
+           COALESCE(t.CCCD, (SELECT TOP(1) b.CCCD FROM dbo.BenhNhan b WHERE b.MaTaiKhoan = t.MaTaiKhoan AND b.DaXoa = 0), '') AS CitizenId,
+           ISNULL(n.ChucDanh, N'') AS Position, ISNULL(n.HocVi, N'') AS Degree, n.NgaySinh AS DateOfBirth,
+           ISNULL(n.GioiTinh, N'') AS Gender, ISNULL(n.DiaChi, N'') AS Address,
+           ISNULL(n.ChungChiHanhNghe, N'') AS LicenseNumber, n.SoNamKinhNghiem AS ExperienceYears,
+           ISNULL(n.GioiThieu, N'') AS Biography
     FROM dbo.TaiKhoan t
     JOIN dbo.VaiTro v ON v.MaVaiTro = t.MaVaiTro
+    OUTER APPLY (SELECT TOP(1) * FROM dbo.NhanVien nv WHERE nv.MaTaiKhoan = t.MaTaiKhoan) n
     WHERE t.MaTaiKhoan = @MaTaiKhoan AND t.DangHoatDong = 1;
+END;
+GO
+/* Nhân sự tự sửa hồ sơ: không đổi được CCCD và vai trò. */
+CREATE OR ALTER PROCEDURE dbo.sp_TaiKhoan_TuSuaHoSo
+    @MaTaiKhoan NVARCHAR(20), @HoTen NVARCHAR(150), @SoDienThoai VARCHAR(20) = NULL, @Email VARCHAR(150) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    SET @Email = NULLIF(LTRIM(RTRIM(@Email)), '');
+    SET @SoDienThoai = NULLIF(LTRIM(RTRIM(@SoDienThoai)), '');
+    BEGIN TRANSACTION;
+    DECLARE @VaiTro NVARCHAR(50), @HoTenCu NVARCHAR(150);
+    SELECT @VaiTro = v.TenVaiTro, @HoTenCu = t.HoTen
+    FROM dbo.TaiKhoan t WITH (UPDLOCK, HOLDLOCK) JOIN dbo.VaiTro v ON v.MaVaiTro = t.MaVaiTro
+    WHERE t.MaTaiKhoan = @MaTaiKhoan AND t.DangHoatDong = 1 AND v.TenVaiTro <> N'Bệnh nhân';
+    IF @VaiTro IS NULL THROW 50001, N'Không tìm thấy tài khoản nhân sự.', 1;
+    /* Lịch và hồ sơ khám gắn theo tên bác sĩ nên bác sĩ không tự đổi tên. */
+    IF @VaiTro = N'Bác sĩ' AND @HoTen <> @HoTenCu
+        THROW 50002, N'Họ tên bác sĩ do quản trị viên sửa.', 1;
+    IF EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE MaTaiKhoan <> @MaTaiKhoan
+               AND (SoDienThoai = @SoDienThoai OR Email = @Email))
+        THROW 50012, N'Email hoặc số điện thoại đã được tài khoản khác sử dụng.', 1;
+    UPDATE dbo.TaiKhoan SET HoTen = @HoTen, SoDienThoai = @SoDienThoai, Email = @Email WHERE MaTaiKhoan = @MaTaiKhoan;
+    COMMIT;
 END;
 GO
 
@@ -1356,7 +1368,7 @@ BEGIN
     SET MatKhau = @PasswordHash, MaDatLaiMatKhau = NULL, HanDatLaiMatKhau = NULL, SoLanSaiDatLaiMatKhau = 0
     FROM dbo.TaiKhoan t
     WHERE t.MaDatLaiMatKhau = @CodeHash AND t.HanDatLaiMatKhau > SYSUTCDATETIME()
-      AND t.DangHoatDong = 1 AND t.SoLanSaiDatLaiMatKhau < 5
+      AND t.DangHoatDong = 1 AND t.SoLanSaiDatLaiMatKhau < 3
       AND ((@Email IS NOT NULL AND (t.Email = @Email OR EXISTS
               (SELECT 1 FROM dbo.BenhNhan b WHERE b.MaTaiKhoan = t.MaTaiKhoan AND b.DaXoa = 0 AND b.Email = @Email)))
         OR (@Phone IS NOT NULL AND (t.SoDienThoai = @Phone OR EXISTS
@@ -1365,11 +1377,11 @@ BEGIN
     ELSE
         UPDATE t
         SET SoLanSaiDatLaiMatKhau = SoLanSaiDatLaiMatKhau + 1,
-            MaDatLaiMatKhau = CASE WHEN SoLanSaiDatLaiMatKhau + 1 >= 5 THEN NULL ELSE MaDatLaiMatKhau END,
-            HanDatLaiMatKhau = CASE WHEN SoLanSaiDatLaiMatKhau + 1 >= 5 THEN NULL ELSE HanDatLaiMatKhau END
+            MaDatLaiMatKhau = CASE WHEN SoLanSaiDatLaiMatKhau + 1 >= 3 THEN NULL ELSE MaDatLaiMatKhau END,
+            HanDatLaiMatKhau = CASE WHEN SoLanSaiDatLaiMatKhau + 1 >= 3 THEN NULL ELSE HanDatLaiMatKhau END
         FROM dbo.TaiKhoan t
         WHERE t.DangHoatDong = 1 AND t.MaDatLaiMatKhau IS NOT NULL
-          AND t.HanDatLaiMatKhau > SYSUTCDATETIME() AND t.SoLanSaiDatLaiMatKhau < 5
+          AND t.HanDatLaiMatKhau > SYSUTCDATETIME() AND t.SoLanSaiDatLaiMatKhau < 3
           AND ((@Email IS NOT NULL AND (t.Email = @Email OR EXISTS
                   (SELECT 1 FROM dbo.BenhNhan b WHERE b.MaTaiKhoan = t.MaTaiKhoan AND b.DaXoa = 0 AND b.Email = @Email)))
             OR (@Phone IS NOT NULL AND (t.SoDienThoai = @Phone OR EXISTS
@@ -1387,12 +1399,12 @@ BEGIN
     SET @Phone = LTRIM(RTRIM(@Phone));
     UPDATE t
     SET SoLanSaiDatLaiMatKhau = SoLanSaiDatLaiMatKhau + 1,
-        MaDatLaiMatKhau = CASE WHEN SoLanSaiDatLaiMatKhau + 1 >= 5 THEN NULL ELSE MaDatLaiMatKhau END,
-        HanDatLaiMatKhau = CASE WHEN SoLanSaiDatLaiMatKhau + 1 >= 5 THEN NULL ELSE HanDatLaiMatKhau END
+        MaDatLaiMatKhau = CASE WHEN SoLanSaiDatLaiMatKhau + 1 >= 3 THEN NULL ELSE MaDatLaiMatKhau END,
+        HanDatLaiMatKhau = CASE WHEN SoLanSaiDatLaiMatKhau + 1 >= 3 THEN NULL ELSE HanDatLaiMatKhau END
     FROM dbo.TaiKhoan t
     LEFT JOIN dbo.BenhNhan b ON b.MaTaiKhoan = t.MaTaiKhoan AND b.DaXoa = 0
     WHERE t.DangHoatDong = 1 AND t.MaDatLaiMatKhau IS NOT NULL
-      AND t.HanDatLaiMatKhau > SYSUTCDATETIME() AND t.SoLanSaiDatLaiMatKhau < 5
+      AND t.HanDatLaiMatKhau > SYSUTCDATETIME() AND t.SoLanSaiDatLaiMatKhau < 3
       AND ((@Email IS NOT NULL AND (t.Email = @Email OR b.Email = @Email))
         OR (@Phone IS NOT NULL AND (t.SoDienThoai = @Phone OR b.SoDienThoai = @Phone)))
       AND t.MaDatLaiMatKhau <> @CodeHash;
@@ -1406,7 +1418,7 @@ BEGIN
             OR (@Phone IS NOT NULL AND (t.SoDienThoai = @Phone OR b.SoDienThoai = @Phone)))
           AND t.MaDatLaiMatKhau = @CodeHash
           AND t.HanDatLaiMatKhau > SYSUTCDATETIME()
-          AND t.SoLanSaiDatLaiMatKhau < 5
+          AND t.SoLanSaiDatLaiMatKhau < 3
     ) THEN 1 ELSE 0 END AS BIT) AS IsValid;
 END;
 GO
@@ -1484,7 +1496,7 @@ BEGIN
           (
               SELECT 1 FROM dbo.LichHen h
               WHERE h.MaLichHen = n.MaLichHen AND h.DaXoa = 0
-                AND h.TrangThai NOT IN (N'Đã hủy', N'Đã huỷ', N'Đã hủy bỏ', N'Đã từ chối')
+                AND h.TrangThai NOT IN (N'Đã hủy', N'Không tới',N'Đã huỷ', N'Đã hủy bỏ', N'Đã từ chối')
           )
         ORDER BY n.ThoiGianDuKien, n.MaNhac
     )
@@ -1545,7 +1557,9 @@ BEGIN
            ISNULL(q.DuocXem, ISNULL(vq.DuocXem, 0)) AS CanView,
            ISNULL(q.DuocThem, ISNULL(vq.DuocThem, 0)) AS CanCreate,
            ISNULL(q.DuocSua, ISNULL(vq.DuocSua, 0)) AS CanEdit,
-           ISNULL(q.DuocXoa, ISNULL(vq.DuocXoa, 0)) AS CanDelete
+           ISNULL(q.DuocXoa, ISNULL(vq.DuocXoa, 0)) AS CanDelete,
+           /* 1 = Admin đã đặt riêng cho tài khoản này (được phép vượt vai trò). */
+           CAST(CASE WHEN q.MaTaiKhoan IS NULL THEN 0 ELSE 1 END AS BIT) AS IsCustom
     FROM ChucNang c
     LEFT JOIN dbo.TaiKhoanQuyen q ON q.MaTaiKhoan = @MaTaiKhoan AND q.MaChucNang = c.MaChucNang
     LEFT JOIN TaiKhoanVaiTro tv ON 1 = 1
@@ -1683,7 +1697,6 @@ BEGIN
            d.NgayKe AS PrescribedAt, d.BacSi AS Doctor,
            ISNULL(d.ChanDoan, N'') AS Diagnosis, ISNULL(d.LoiDan, N'') AS Instructions,
            d.TrangThai AS Status,
-<<<<<<< HEAD
            CASE
                WHEN d.MaHoaDonThuoc IS NOT NULL THEN
                     CASE WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaHoaDon=d.MaHoaDonThuoc AND h.TrangThai=N'Đã thanh toán')
@@ -1694,12 +1707,6 @@ BEGIN
                WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0)
                     THEN N'Chưa thanh toán'
                ELSE N'Chưa lập hóa đơn' END AS PaymentStatus,
-=======
-           CASE WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0 AND h.TrangThai=N'Đã thanh toán')
-                THEN N'Đã thanh toán'
-                WHEN EXISTS (SELECT 1 FROM dbo.HoaDon h WHERE h.MaLanKham=d.MaLanKham AND h.DaXoa=0)
-                THEN N'Chưa thanh toán' ELSE N'Chưa lập hóa đơn' END AS PaymentStatus,
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
            d.MaBenhNhan AS PatientId, d.MaLanKham AS EncounterId, b.MaBenhNhan AS PatientCode,
            b.NgaySinh AS PatientDateOfBirth, b.GioiTinh AS PatientGender, b.SoDienThoai AS PatientPhone
     FROM dbo.DonThuoc d JOIN dbo.BenhNhan b ON b.MaBenhNhan = d.MaBenhNhan
@@ -1973,38 +1980,36 @@ BEGIN
     SET @CCCD=NULLIF(LTRIM(RTRIM(@CCCD)), '');
     IF @CCCD IS NOT NULL AND (LEN(@CCCD) NOT IN (9,12) OR @CCCD LIKE '%[^0-9]%')
         THROW 50002, N'CCCD phải gồm 9 hoặc 12 chữ số.', 1;
-    UPDATE dbo.BenhNhan SET HoTen=@HoTen,CCCD=@CCCD,NgaySinh=@NgaySinh,GioiTinh=@GioiTinh,SoDienThoai=@SoDienThoai,
+    IF @CCCD IS NOT NULL AND EXISTS (SELECT 1 FROM dbo.BenhNhan
+        WHERE MaBenhNhan=@MaBenhNhan AND NULLIF(CCCD,'') IS NOT NULL AND CCCD<>@CCCD)
+        THROW 50147, N'CCCD đã đăng ký, không được sửa.', 1;
+    UPDATE dbo.BenhNhan SET HoTen=@HoTen,CCCD=COALESCE(NULLIF(CCCD,''),@CCCD),NgaySinh=@NgaySinh,GioiTinh=@GioiTinh,SoDienThoai=@SoDienThoai,
       LienHeKhanCapHoTen=@LienHeKhanCapHoTen,LienHeKhanCapSoDienThoai=@LienHeKhanCapSoDienThoai,
       Email=@Email,DiaChi=@DiaChi,TienSu=@TienSu,DiUng=@DiUng WHERE MaBenhNhan=@MaBenhNhan AND DaXoa=0;
     IF @@ROWCOUNT=0 THROW 50001, N'Không tìm thấy bệnh nhân.', 1;
 END;
 GO
-CREATE OR ALTER PROCEDURE dbo.usp_BenhNhan_Xoa @MaBenhNhan NVARCHAR(30) AS
+CREATE OR ALTER PROCEDURE dbo.usp_BenhNhan_Xoa @MaBenhNhan NVARCHAR(30)
+AS
 BEGIN
+    /* Xóa mềm: ẩn dữ liệu và đưa vào thùng rác, chưa xóa khỏi CSDL. */
     SET NOCOUNT ON; SET XACT_ABORT ON;
-    BEGIN TRY
-        BEGIN TRANSACTION;
-        IF NOT EXISTS (SELECT 1 FROM dbo.BenhNhan WHERE MaBenhNhan=@MaBenhNhan)
-            THROW 50001,N'Không tìm thấy bệnh nhân.',1;
-        DELETE FROM dbo.HoaDonChiTiet WHERE MaHoaDon IN (SELECT MaHoaDon FROM dbo.HoaDon WHERE MaBenhNhan=@MaBenhNhan);
-        DELETE FROM dbo.HoaDon WHERE MaBenhNhan=@MaBenhNhan;
-        DELETE FROM dbo.KhoGiaoDich WHERE MaChiTietDonThuoc IN
-            (SELECT c.MaChiTiet FROM dbo.ChiTietDonThuoc c INNER JOIN dbo.DonThuoc d ON d.MaDonThuoc=c.MaDonThuoc INNER JOIN dbo.LanKham l ON l.MaLanKham=d.MaLanKham WHERE l.MaBenhNhan=@MaBenhNhan);
-        DELETE FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc IN (SELECT d.MaDonThuoc FROM dbo.DonThuoc d INNER JOIN dbo.LanKham l ON l.MaLanKham=d.MaLanKham WHERE l.MaBenhNhan=@MaBenhNhan);
-        DELETE FROM dbo.DonThuoc WHERE MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaBenhNhan=@MaBenhNhan);
-        DELETE FROM dbo.CanLamSang WHERE MaBenhNhan=@MaBenhNhan;
-        DELETE FROM dbo.LanKham WHERE MaBenhNhan=@MaBenhNhan;
-        DELETE FROM dbo.LichHenNhac WHERE MaLichHen IN (SELECT MaLichHen FROM dbo.LichHen WHERE MaBenhNhan=@MaBenhNhan);
-        DELETE FROM dbo.LichHenTuChoi WHERE MaLichHen IN (SELECT MaLichHen FROM dbo.LichHen WHERE MaBenhNhan=@MaBenhNhan);
-        DELETE FROM dbo.LichHen WHERE MaBenhNhan=@MaBenhNhan;
-        DELETE FROM dbo.BenhNhanLichSu WHERE MaBenhNhan=@MaBenhNhan;
-        DELETE FROM dbo.BenhNhan WHERE MaBenhNhan=@MaBenhNhan;
-        COMMIT;
-    END TRY
-    BEGIN CATCH
-        IF XACT_STATE()<>0 ROLLBACK;
-        THROW;
-    END CATCH;
+    BEGIN TRANSACTION;
+    DECLARE @Ten NVARCHAR(250) = (SELECT HoTen FROM dbo.BenhNhan WITH (UPDLOCK) WHERE MaBenhNhan = @MaBenhNhan AND DaXoa = 0);
+    IF @Ten IS NULL THROW 50001, N'Không tìm thấy dữ liệu cần xóa.', 1;
+    INSERT dbo.ThungRac(Loai, MaBanGhi, TenHienThi) VALUES (N'Bệnh nhân', @MaBenhNhan, @Ten);
+    DECLARE @Ma INT = SCOPE_IDENTITY();
+    INSERT dbo.ThungRacChiTiet(MaThungRac, Bang, Khoa)
+    SELECT @Ma, N'BenhNhan', CONVERT(NVARCHAR(40), MaBenhNhan) FROM dbo.BenhNhan WHERE DaXoa = 0 AND MaBenhNhan = @MaBenhNhan
+    UNION ALL SELECT @Ma, N'LichHen', CONVERT(NVARCHAR(40), MaLichHen) FROM dbo.LichHen WHERE DaXoa = 0 AND MaBenhNhan = @MaBenhNhan
+    UNION ALL SELECT @Ma, N'LanKham', CONVERT(NVARCHAR(40), MaLanKham) FROM dbo.LanKham WHERE DaXoa = 0 AND MaBenhNhan = @MaBenhNhan
+    UNION ALL SELECT @Ma, N'DonThuoc', CONVERT(NVARCHAR(40), MaDonThuoc) FROM dbo.DonThuoc WHERE DaXoa = 0 AND MaBenhNhan = @MaBenhNhan
+    UNION ALL SELECT @Ma, N'CanLamSang', CONVERT(NVARCHAR(40), MaCanLamSang) FROM dbo.CanLamSang WHERE DaXoa = 0 AND MaBenhNhan = @MaBenhNhan
+    UNION ALL SELECT @Ma, N'HoaDon', CONVERT(NVARCHAR(40), MaHoaDon) FROM dbo.HoaDon WHERE DaXoa = 0 AND MaBenhNhan = @MaBenhNhan;
+    UPDATE dbo.ThongBao SET TrangThai = N'Đã hủy', NoiDung = N'' WHERE TrangThai = N'Chờ gửi' AND MaLichHen IN (SELECT MaLichHen FROM dbo.LichHen WHERE MaBenhNhan = @MaBenhNhan);
+    UPDATE dbo.LichHenNhac SET TrangThai = N'HUY' WHERE TrangThai IN (N'CHO_GUI', N'DA_DAY_HANG_DOI') AND MaLichHen IN (SELECT MaLichHen FROM dbo.LichHen WHERE MaBenhNhan = @MaBenhNhan);
+    EXEC dbo.usp_ThungRac_DanhDau @Ma, 1;
+    COMMIT;
 END;
 GO
 
@@ -2049,23 +2054,17 @@ CREATE OR ALTER PROCEDURE dbo.usp_Thuoc_Sua
     @MaThuoc NVARCHAR(30), @TenThuoc NVARCHAR(200), @HoatChat NVARCHAR(200)=NULL, @HamLuong NVARCHAR(100)=NULL, @DonViTinh NVARCHAR(40), @SoLuongTon INT, @HanSuDung DATE=NULL, @DonGia DECIMAL(18,2), @DangHoatDong BIT
 AS BEGIN SET NOCOUNT ON; UPDATE dbo.Thuoc SET TenThuoc=@TenThuoc,HoatChat=@HoatChat,HamLuong=@HamLuong,DonViTinh=@DonViTinh,SoLuongTon=@SoLuongTon,HanSuDung=@HanSuDung,DonGia=@DonGia,DangHoatDong=@DangHoatDong WHERE MaThuoc=@MaThuoc; IF @@ROWCOUNT=0 THROW 50001,N'Không tìm thấy thuốc.',1; END;
 GO
-CREATE OR ALTER PROCEDURE dbo.usp_Thuoc_Xoa @MaThuoc NVARCHAR(30) AS
+CREATE OR ALTER PROCEDURE dbo.usp_Thuoc_Xoa @MaThuoc NVARCHAR(30)
+AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
-    BEGIN TRY
-        BEGIN TRANSACTION;
-        IF NOT EXISTS (SELECT 1 FROM dbo.Thuoc WHERE MaThuoc=@MaThuoc)
-            THROW 50001,N'Không tìm thấy thuốc.',1;
-        DELETE FROM dbo.KhoGiaoDich WHERE MaThuoc=@MaThuoc;
-        DELETE FROM dbo.ChiTietDonThuoc WHERE MaThuoc=@MaThuoc;
-        DELETE FROM dbo.HoaDonChiTiet WHERE MaThuoc=@MaThuoc;
-        DELETE FROM dbo.Thuoc WHERE MaThuoc=@MaThuoc;
-        COMMIT;
-    END TRY
-    BEGIN CATCH
-        IF XACT_STATE()<>0 ROLLBACK;
-        THROW;
-    END CATCH;
+    BEGIN TRANSACTION;
+    DECLARE @Ten NVARCHAR(250), @Cu BIT;
+    SELECT @Ten = TenThuoc, @Cu = DangHoatDong FROM dbo.Thuoc WHERE MaThuoc = @MaThuoc AND DaXoa = 0;
+    IF @Ten IS NULL THROW 50001, N'Không tìm thấy dữ liệu cần xóa.', 1;
+    INSERT dbo.ThungRac(Loai, MaBanGhi, TenHienThi, TrangThaiCu) VALUES (N'Thuốc', @MaThuoc, @Ten, @Cu);
+    UPDATE dbo.Thuoc SET DaXoa = 1, DangHoatDong = 0 WHERE MaThuoc = @MaThuoc;
+    COMMIT;
 END;
 GO
 
@@ -2133,7 +2132,7 @@ BEGIN
         WHERE h.DaXoa=0
           AND (h.BacSi=t.HoTen OR h.BacSi=CONCAT(N'BS. ',t.HoTen))
           AND h.ThoiGianHen>=@NgayBatDau AND h.ThoiGianHen<@NgayKetThuc
-          AND h.TrangThai NOT IN (N'Đã hủy',N'Đã huỷ',N'Đã hủy bỏ')
+          AND h.TrangThai NOT IN (N'Đã hủy',N'Không tới',N'Đã huỷ',N'Đã hủy bỏ')
           AND (@MaLichHen IS NULL OR h.MaLichHen<>@MaLichHen)
     ) workload
     WHERE t.DangHoatDong=1 AND COALESCE(nv.DangLamViec,1)=1
@@ -2148,7 +2147,7 @@ BEGIN
           SELECT 1 FROM dbo.LichHen h
           WHERE h.DaXoa=0
             AND (h.BacSi=t.HoTen OR h.BacSi=CONCAT(N'BS. ',t.HoTen))
-            AND h.TrangThai NOT IN (N'Đã hủy',N'Đã huỷ',N'Đã hủy bỏ')
+            AND h.TrangThai NOT IN (N'Đã hủy',N'Không tới',N'Đã huỷ',N'Đã hủy bỏ')
             AND (@MaLichHen IS NULL OR h.MaLichHen<>@MaLichHen)
             AND @ThoiGianHen<DATEADD(MINUTE,30,h.ThoiGianHen)
             AND DATEADD(MINUTE,30,@ThoiGianHen)>h.ThoiGianHen
@@ -2182,11 +2181,12 @@ BEGIN
         SET @NgayKetThucUtc=DATEADD(DAY,1,@NgayBatDauUtc);
         EXEC @LockResult=sys.sp_getapplock @Resource=@LockKey,@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=10000;
         IF @LockResult<0 THROW 50130,N'Không thể khóa lịch hẹn. Vui lòng thử lại.',1;
-        IF @ThoiGianHen<=SYSUTCDATETIME() THROW 50131,N'Thời gian khám phải ở tương lai.',1;
+        /* Lễ tân đặt cho người đang đứng tại quầy được lấy giờ hiện tại (lệch tối đa 15 phút). */
+        IF @ThoiGianHen<DATEADD(MINUTE,-15,SYSUTCDATETIME()) THROW 50131,N'Thời gian khám phải ở tương lai.',1;
         IF EXISTS(SELECT 1 FROM dbo.LichHen WITH(UPDLOCK,HOLDLOCK)
                   WHERE MaBenhNhan=@MaBenhNhan AND DaXoa=0
                     AND ThoiGianHen>=@NgayBatDauUtc AND ThoiGianHen<@NgayKetThucUtc
-                    AND TrangThai NOT IN(N'Đã hủy',N'Đã huỷ',N'Đã từ chối'))
+                    AND TrangThai NOT IN(N'Đã hủy',N'Không tới',N'Đã huỷ',N'Đã từ chối'))
             THROW 50132,N'Bạn đã đăng ký lịch khám trong ngày này. Vui lòng chỉnh sửa lịch hiện có.',1;
         IF ISJSON(COALESCE(@DanhSachDichVuJson,N'[]'))<>1
             THROW 50133,N'Danh sách dịch vụ không hợp lệ.',1;
@@ -2194,11 +2194,15 @@ BEGIN
                   LEFT JOIN dbo.DichVu d ON d.MaDichVu=TRY_CONVERT(NVARCHAR(30),j.value)
                   WHERE d.MaDichVu IS NULL OR d.DangHoatDong=0)
             THROW 50134,N'Có dịch vụ không tồn tại hoặc đã ngừng hoạt động.',1;
+        IF EXISTS(SELECT 1 FROM OPENJSON(COALESCE(@DanhSachDichVuJson,N'[]')) j
+                  JOIN dbo.DichVu d ON d.MaDichVu=TRY_CONVERT(NVARCHAR(30),j.value)
+                  WHERE d.ChuyenKhoa IS NOT NULL AND d.ChuyenKhoa<>ISNULL(@ChuyenKhoa,N''))
+            THROW 50137,N'Có dịch vụ không thuộc chuyên khoa đã chọn.',1;
 
         DECLARE @DaTao TABLE (MaLichHen NVARCHAR(30));
         INSERT dbo.LichHen(MaBenhNhan,BacSi,ChuyenKhoa,ThoiGianHen,LyDoKham,TrangThai)
         OUTPUT inserted.MaLichHen INTO @DaTao
-        VALUES(@MaBenhNhan,N'Chưa phân công',@ChuyenKhoa,@ThoiGianHen,@LyDoKham,N'Chờ xác nhận');
+        VALUES(@MaBenhNhan,N'Chưa phân công',@ChuyenKhoa,@ThoiGianHen,@LyDoKham,N'Đã đặt lịch');
 
         INSERT dbo.LichHenDichVu(MaLichHen,MaDichVu,SoLuong,DonGia)
         SELECT d.MaLichHen,dv.MaDichVu,1,dv.DonGia
@@ -2212,13 +2216,8 @@ BEGIN
         FROM @DaTao d JOIN dbo.BenhNhan b ON b.MaBenhNhan=@MaBenhNhan
         CROSS APPLY (SELECT N'EMAIL' Kenh,NULLIF(LTRIM(RTRIM(b.Email)),N'') DiaChiNhan
                      UNION ALL SELECT N'SMS',NULLIF(LTRIM(RTRIM(b.SoDienThoai)),N'')) x
-<<<<<<< HEAD
         CROSS APPLY (VALUES(@Now,CONCAT(N'Bạn đã đặt lịch khám ',COALESCE(NULLIF(@ChuyenKhoa,N''),N'tại phòng khám'),N' vào ',CONVERT(NVARCHAR(16),DATEADD(HOUR,7,@ThoiGianHen),120),N'.')),
                             (DATEADD(HOUR,-24,@ThoiGianHen),CONCAT(N'Nhắc bạn có lịch khám ',COALESCE(NULLIF(@ChuyenKhoa,N''),N'tại phòng khám'),N' vào ',CONVERT(NVARCHAR(16),DATEADD(HOUR,7,@ThoiGianHen),120),N'.'))) m(ThoiGianDuKien,NoiDung)
-=======
-        CROSS APPLY (VALUES(@Now,CONCAT(N'Bạn đã đặt lịch khám ',COALESCE(NULLIF(@ChuyenKhoa,N''),N'tại phòng khám'),N' vào ',CONVERT(NVARCHAR(20),@ThoiGianHen,120),N'.')),
-                            (DATEADD(HOUR,-24,@ThoiGianHen),CONCAT(N'Nhắc bạn có lịch khám ',COALESCE(NULLIF(@ChuyenKhoa,N''),N'tại phòng khám'),N' vào ',CONVERT(NVARCHAR(20),@ThoiGianHen,120),N'.'))) m(ThoiGianDuKien,NoiDung)
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
         WHERE x.DiaChiNhan IS NOT NULL AND m.ThoiGianDuKien>=@Now;
         COMMIT;
         SELECT d.MaLichHen,h.BacSi,h.TrangThai FROM @DaTao d JOIN dbo.LichHen h ON h.MaLichHen=d.MaLichHen;
@@ -2238,7 +2237,7 @@ BEGIN
     SET XACT_ABORT ON;
     BEGIN TRY
         BEGIN TRANSACTION;
-        DECLARE @TrangThaiMoi NVARCHAR(40)=COALESCE(NULLIF(@TrangThai,N''),N'Chờ xác nhận');
+        DECLARE @TrangThaiMoi NVARCHAR(40)=COALESCE(NULLIF(@TrangThai,N''),N'Đã đặt lịch');
         DECLARE @MaBenhNhan NVARCHAR(30);
         DECLARE @Now DATETIME2=SYSUTCDATETIME();
         IF NOT EXISTS(SELECT 1 FROM dbo.LichHen WITH (UPDLOCK,HOLDLOCK) WHERE MaLichHen=@MaLichHen AND DaXoa=0)
@@ -2253,8 +2252,11 @@ BEGIN
         SET BacSi=N'Chưa phân công',ChuyenKhoa=@ChuyenKhoa,ThoiGianHen=@ThoiGianHen,
             LyDoKham=@LyDoKham,TrangThai=@TrangThaiMoi
         WHERE MaLichHen=@MaLichHen AND DaXoa=0;
+        /* Đổi chuyên khoa thì bỏ dịch vụ của khoa cũ (dịch vụ dùng chung được giữ). */
+        DELETE l FROM dbo.LichHenDichVu l JOIN dbo.DichVu d ON d.MaDichVu=l.MaDichVu
+        WHERE l.MaLichHen=@MaLichHen AND d.ChuyenKhoa IS NOT NULL AND d.ChuyenKhoa<>ISNULL(@ChuyenKhoa,N'');
 
-        IF @TrangThaiMoi NOT IN (N'Đã hủy',N'Đã huỷ',N'Đã hủy bỏ',N'Đã từ chối')
+        IF @TrangThaiMoi NOT IN (N'Đã hủy',N'Không tới',N'Đã huỷ',N'Đã hủy bỏ',N'Đã từ chối')
         BEGIN
             INSERT dbo.LichHenNhac (MaLichHen, Kenh, ThoiGianDuKien, DiaChiNhan, TrangThai, NoiDung)
             SELECT @MaLichHen, x.Kenh, m.ThoiGianDuKien, x.DiaChiNhan, N'CHO_GUI', m.NoiDung
@@ -2268,13 +2270,8 @@ BEGIN
             CROSS APPLY
             (
                 VALUES
-<<<<<<< HEAD
                     (@Now, CONCAT(N'Lịch khám của bạn đã được cập nhật: ', COALESCE(NULLIF(@ChuyenKhoa,N''),N'tại phòng khám'), N', lúc ', CONVERT(NVARCHAR(16),DATEADD(HOUR,7,@ThoiGianHen),120), N'.')),
                     (DATEADD(HOUR, -24, @ThoiGianHen), CONCAT(N'Nhắc bạn có lịch khám ', COALESCE(NULLIF(@ChuyenKhoa,N''),N'tại phòng khám'), N' vào ', CONVERT(NVARCHAR(16),DATEADD(HOUR,7,@ThoiGianHen),120), N'.'))
-=======
-                    (@Now, CONCAT(N'Lịch khám của bạn đã được cập nhật: ', COALESCE(NULLIF(@ChuyenKhoa,N''),N'tại phòng khám'), N', lúc ', CONVERT(NVARCHAR(20), @ThoiGianHen, 120), N'.')),
-                    (DATEADD(HOUR, -24, @ThoiGianHen), CONCAT(N'Nhắc bạn có lịch khám ', COALESCE(NULLIF(@ChuyenKhoa,N''),N'tại phòng khám'), N' vào ', CONVERT(NVARCHAR(20), @ThoiGianHen, 120), N'.'))
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
             ) m(ThoiGianDuKien, NoiDung)
             WHERE b.MaBenhNhan=@MaBenhNhan AND x.DiaChiNhan IS NOT NULL
               AND m.ThoiGianDuKien >= @Now;
@@ -2336,10 +2333,10 @@ BEGIN
         FROM dbo.LichHen WITH (UPDLOCK,HOLDLOCK)
         WHERE MaLichHen=@MaLichHen AND DaXoa=0;
         IF @Status IS NULL THROW 50001,N'Lịch hẹn không tồn tại.',1;
-        IF @Status NOT IN (N'Chờ xác nhận',N'Chờ phân công')
-            THROW 50016,N'Lịch hẹn không còn chờ lễ tân xác nhận.',1;
+        IF @Status NOT IN (N'Đã đặt lịch')
+            THROW 50016,N'Lịch này đã được check-in hoặc đã đóng.',1;
 
-        UPDATE dbo.LichHen SET TrangThai=N'Đã check-in'
+        UPDATE dbo.LichHen SET TrangThai=N'Đã check-in',ThoiDiemTiepNhan=SYSUTCDATETIME()
         WHERE MaLichHen=@MaLichHen AND DaXoa=0;
         IF NOT EXISTS
         (
@@ -2355,6 +2352,52 @@ BEGIN
         IF XACT_STATE()<>0 ROLLBACK;
         THROW;
     END CATCH;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_LichHen_KhongToi
+    @MaLichHen NVARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    UPDATE dbo.LichHen SET TrangThai=N'Không tới',ThoiDiemTiepNhan=SYSUTCDATETIME()
+    WHERE MaLichHen=@MaLichHen AND DaXoa=0 AND TrangThai=N'Đã đặt lịch';
+    IF @@ROWCOUNT=0 THROW 50161,N'Chỉ đánh dấu không tới cho lịch đang ở trạng thái Đã đặt lịch.',1;
+    UPDATE dbo.ThongBao SET TrangThai=N'Đã hủy',NoiDung=N'' WHERE MaLichHen=@MaLichHen AND TrangThai=N'Chờ gửi';
+    UPDATE dbo.LichHenNhac SET TrangThai=N'HUY' WHERE MaLichHen=@MaLichHen AND TrangThai IN (N'CHO_GUI',N'DA_DAY_HANG_DOI');
+    COMMIT;
+END;
+GO
+
+/* Bấm nhầm thì được hoàn tác trong 60 phút. */
+CREATE OR ALTER PROCEDURE dbo.sp_LichHen_HoanTac
+    @MaLichHen NVARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @TrangThai NVARCHAR(40),@Luc DATETIME2,@MaBenhNhan NVARCHAR(30),@ThoiGianHen DATETIME2;
+    SELECT @TrangThai=TrangThai,@Luc=ThoiDiemTiepNhan,@MaBenhNhan=MaBenhNhan,@ThoiGianHen=ThoiGianHen
+    FROM dbo.LichHen WITH (UPDLOCK,HOLDLOCK) WHERE MaLichHen=@MaLichHen AND DaXoa=0;
+    IF @TrangThai IS NULL THROW 50001,N'Không tìm thấy lịch hẹn.',1;
+    IF @TrangThai NOT IN (N'Không tới',N'Đã check-in') THROW 50161,N'Lịch này không có gì để hoàn tác.',1;
+    IF @Luc IS NULL OR DATEDIFF(MINUTE,@Luc,SYSUTCDATETIME())>60
+        THROW 50162,N'Đã quá 1 giờ, không hoàn tác được. Bệnh nhân cần đặt lịch mới.',1;
+    IF @TrangThai=N'Đã check-in'
+    BEGIN
+        IF EXISTS(SELECT 1 FROM dbo.LanKham WHERE MaLichHen=@MaLichHen AND DaXoa=0 AND TrangThai<>N'Chờ bác sĩ')
+            THROW 50163,N'Bác sĩ đã nhận khám, không hoàn tác được.',1;
+        UPDATE dbo.LanKham SET DaXoa=1 WHERE MaLichHen=@MaLichHen AND DaXoa=0;
+    END
+    ELSE IF EXISTS(SELECT 1 FROM dbo.LichHen WHERE MaBenhNhan=@MaBenhNhan AND MaLichHen<>@MaLichHen AND DaXoa=0
+                   AND CONVERT(date,DATEADD(HOUR,7,ThoiGianHen))=CONVERT(date,DATEADD(HOUR,7,@ThoiGianHen))
+                   AND TrangThai NOT IN (N'Đã hủy',N'Không tới',N'Đã huỷ',N'Đã từ chối'))
+        THROW 50132,N'Bệnh nhân đã đặt lịch khác trong ngày này.',1;
+    UPDATE dbo.LichHen SET TrangThai=N'Đã đặt lịch',ThoiDiemTiepNhan=NULL WHERE MaLichHen=@MaLichHen;
+    UPDATE dbo.LichHenNhac SET TrangThai=N'CHO_GUI'
+    WHERE MaLichHen=@MaLichHen AND TrangThai=N'HUY' AND ThoiGianDuKien>SYSUTCDATETIME() AND @TrangThai=N'Không tới';
+    COMMIT;
 END;
 GO
 
@@ -2382,7 +2425,7 @@ BEGIN
         IF @AssignedDoctor IS NULL THROW 50001,N'Lịch hẹn không tồn tại.',1;
         IF @AssignedDoctor<>@BacSiChuan AND @AssignedDoctor<>N'BS. '+@BacSiChuan
             THROW 50017,N'Lịch hẹn đã được chuyển cho bác sĩ khác.',1;
-        IF @Status<>N'Chờ xác nhận' THROW 50016,N'Lịch hẹn không còn chờ xác nhận.',1;
+        IF @Status<>N'Đã đặt lịch' THROW 50016,N'Lịch hẹn không còn chờ xác nhận.',1;
 
         INSERT dbo.LichHenTuChoi(MaLichHen,BacSi,LyDo)
         SELECT @MaLichHen,@BacSiChuan,NULLIF(LTRIM(RTRIM(@LyDo)),N'')
@@ -2391,7 +2434,7 @@ BEGIN
         EXEC dbo.usp_LichHen_ChonBacSi @MaLichHen,@BacSiChuan,@Specialty,@StartAt,@NewDoctor OUTPUT;
         UPDATE dbo.LichHen
         SET BacSi=COALESCE(@NewDoctor,N'Chưa phân công'),
-            TrangThai=CASE WHEN @NewDoctor IS NULL THEN N'Chờ phân công' ELSE N'Chờ xác nhận' END
+            TrangThai=CASE WHEN @NewDoctor IS NULL THEN N'Đã đặt lịch' ELSE N'Đã đặt lịch' END
         WHERE MaLichHen=@MaLichHen AND DaXoa=0;
         COMMIT;
         SELECT MaLichHen AS Id,BacSi AS Doctor,TrangThai AS Status
@@ -2407,35 +2450,23 @@ GO
 CREATE OR ALTER PROCEDURE dbo.usp_LichHen_Xoa @MaLichHen NVARCHAR(30)
 AS
 BEGIN
-    SET NOCOUNT ON;
-    SET XACT_ABORT ON;
-    BEGIN TRY
-        BEGIN TRANSACTION;
-        DECLARE @LockResult INT;
-        EXEC @LockResult=sys.sp_getapplock @Resource=N'LichHen:PhanCong:GLOBAL',
-             @LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=10000;
-        IF @LockResult<0 THROW 50015,N'Không thể khóa lịch để hủy.',1;
-        UPDATE dbo.ThongBao SET TrangThai=N'Đã hủy',NoiDung=N''
-        WHERE MaLichHen=@MaLichHen AND TrangThai=N'Chờ gửi';
-        UPDATE dbo.LichHenNhac SET TrangThai=N'HUY'
-        WHERE MaLichHen=@MaLichHen AND TrangThai IN (N'CHO_GUI',N'DA_DAY_HANG_DOI');
-        DELETE FROM dbo.HoaDonChiTiet WHERE MaHoaDon IN (SELECT MaHoaDon FROM dbo.HoaDon WHERE MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen=@MaLichHen));
-        DELETE FROM dbo.HoaDon WHERE MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen=@MaLichHen);
-        DELETE FROM dbo.KhoGiaoDich WHERE MaChiTietDonThuoc IN (SELECT c.MaChiTiet FROM dbo.ChiTietDonThuoc c INNER JOIN dbo.DonThuoc d ON d.MaDonThuoc=c.MaDonThuoc INNER JOIN dbo.LanKham l ON l.MaLanKham=d.MaLanKham WHERE l.MaLichHen=@MaLichHen);
-        DELETE FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc IN (SELECT d.MaDonThuoc FROM dbo.DonThuoc d INNER JOIN dbo.LanKham l ON l.MaLanKham=d.MaLanKham WHERE l.MaLichHen=@MaLichHen);
-        DELETE FROM dbo.DonThuoc WHERE MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen=@MaLichHen);
-        DELETE FROM dbo.CanLamSang WHERE MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen=@MaLichHen);
-        DELETE FROM dbo.LanKham WHERE MaLichHen=@MaLichHen;
-        DELETE FROM dbo.LichHenNhac WHERE MaLichHen=@MaLichHen;
-        DELETE FROM dbo.LichHenTuChoi WHERE MaLichHen=@MaLichHen;
-        DELETE FROM dbo.LichHen WHERE MaLichHen=@MaLichHen AND DaXoa=0;
-        IF @@ROWCOUNT=0 THROW 50001,N'Không tìm thấy lịch hẹn.',1;
-        COMMIT;
-    END TRY
-    BEGIN CATCH
-        IF XACT_STATE()<>0 ROLLBACK;
-        THROW;
-    END CATCH;
+    /* Xóa mềm: ẩn dữ liệu và đưa vào thùng rác, chưa xóa khỏi CSDL. */
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @Ten NVARCHAR(250) = (SELECT CONCAT(b.HoTen, N' - ', h.ChuyenKhoa) FROM dbo.LichHen h WITH (UPDLOCK) JOIN dbo.BenhNhan b ON b.MaBenhNhan = h.MaBenhNhan WHERE h.MaLichHen = @MaLichHen AND h.DaXoa = 0);
+    IF @Ten IS NULL THROW 50001, N'Không tìm thấy dữ liệu cần xóa.', 1;
+    INSERT dbo.ThungRac(Loai, MaBanGhi, TenHienThi) VALUES (N'Lịch hẹn', @MaLichHen, @Ten);
+    DECLARE @Ma INT = SCOPE_IDENTITY();
+    INSERT dbo.ThungRacChiTiet(MaThungRac, Bang, Khoa)
+    SELECT @Ma, N'LichHen', CONVERT(NVARCHAR(40), MaLichHen) FROM dbo.LichHen WHERE DaXoa = 0 AND MaLichHen = @MaLichHen
+    UNION ALL SELECT @Ma, N'LanKham', CONVERT(NVARCHAR(40), MaLanKham) FROM dbo.LanKham WHERE DaXoa = 0 AND MaLichHen = @MaLichHen
+    UNION ALL SELECT @Ma, N'DonThuoc', CONVERT(NVARCHAR(40), MaDonThuoc) FROM dbo.DonThuoc WHERE DaXoa = 0 AND MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen = @MaLichHen AND DaXoa = 0)
+    UNION ALL SELECT @Ma, N'CanLamSang', CONVERT(NVARCHAR(40), MaCanLamSang) FROM dbo.CanLamSang WHERE DaXoa = 0 AND MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen = @MaLichHen AND DaXoa = 0)
+    UNION ALL SELECT @Ma, N'HoaDon', CONVERT(NVARCHAR(40), MaHoaDon) FROM dbo.HoaDon WHERE DaXoa = 0 AND MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen = @MaLichHen AND DaXoa = 0);
+    UPDATE dbo.ThongBao SET TrangThai = N'Đã hủy', NoiDung = N'' WHERE TrangThai = N'Chờ gửi' AND MaLichHen = @MaLichHen;
+    UPDATE dbo.LichHenNhac SET TrangThai = N'HUY' WHERE TrangThai IN (N'CHO_GUI', N'DA_DAY_HANG_DOI') AND MaLichHen = @MaLichHen;
+    EXEC dbo.usp_ThungRac_DanhDau @Ma, 1;
+    COMMIT;
 END;
 GO
 
@@ -2530,35 +2561,26 @@ BEGIN
     END CATCH;
 END;
 GO
-CREATE OR ALTER PROCEDURE dbo.usp_LanKham_Xoa @MaLanKham NVARCHAR(30) AS
+CREATE OR ALTER PROCEDURE dbo.usp_LanKham_Xoa @MaLanKham NVARCHAR(30)
+AS
 BEGIN
+    /* Xóa mềm: ẩn dữ liệu và đưa vào thùng rác, chưa xóa khỏi CSDL. */
     SET NOCOUNT ON; SET XACT_ABORT ON;
-    BEGIN TRY
-        BEGIN TRANSACTION;
-        DECLARE @MaLichHen NVARCHAR(30), @MaBenhNhan NVARCHAR(30);
-        SELECT @MaLichHen=MaLichHen,@MaBenhNhan=MaBenhNhan FROM dbo.LanKham WHERE MaLanKham=@MaLanKham;
-        IF @MaBenhNhan IS NULL THROW 50001,N'Không tìm thấy lần khám.',1;
-        DELETE FROM dbo.HoaDonChiTiet WHERE MaHoaDon IN (SELECT MaHoaDon FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham);
-        DELETE FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham;
-        DELETE FROM dbo.KhoGiaoDich WHERE MaChiTietDonThuoc IN (SELECT c.MaChiTiet FROM dbo.ChiTietDonThuoc c INNER JOIN dbo.DonThuoc d ON d.MaDonThuoc=c.MaDonThuoc WHERE d.MaLanKham=@MaLanKham);
-        DELETE FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc IN (SELECT MaDonThuoc FROM dbo.DonThuoc WHERE MaLanKham=@MaLanKham);
-        DELETE FROM dbo.DonThuoc WHERE MaLanKham=@MaLanKham;
-        DELETE FROM dbo.CanLamSang WHERE MaLanKham=@MaLanKham;
-        DELETE FROM dbo.LanKham WHERE MaLanKham=@MaLanKham;
-        IF @MaLichHen IS NOT NULL
-        BEGIN
-            UPDATE dbo.ThongBao SET TrangThai=N'Đã hủy',NoiDung=N''
-            WHERE MaLichHen=@MaLichHen AND TrangThai=N'Chờ gửi';
-            DELETE FROM dbo.LichHenNhac WHERE MaLichHen=@MaLichHen;
-            DELETE FROM dbo.LichHenTuChoi WHERE MaLichHen=@MaLichHen;
-            DELETE FROM dbo.LichHen WHERE MaLichHen=@MaLichHen;
-        END;
-        COMMIT;
-    END TRY
-    BEGIN CATCH
-        IF XACT_STATE()<>0 ROLLBACK;
-        THROW;
-    END CATCH;
+    BEGIN TRANSACTION;
+    DECLARE @Ten NVARCHAR(250) = (SELECT b.HoTen FROM dbo.LanKham k WITH (UPDLOCK) JOIN dbo.BenhNhan b ON b.MaBenhNhan = k.MaBenhNhan WHERE k.MaLanKham = @MaLanKham AND k.DaXoa = 0);
+    IF @Ten IS NULL THROW 50001, N'Không tìm thấy dữ liệu cần xóa.', 1;
+    INSERT dbo.ThungRac(Loai, MaBanGhi, TenHienThi) VALUES (N'Lượt khám', @MaLanKham, @Ten);
+    DECLARE @Ma INT = SCOPE_IDENTITY();
+    INSERT dbo.ThungRacChiTiet(MaThungRac, Bang, Khoa)
+    SELECT @Ma, N'LanKham', CONVERT(NVARCHAR(40), MaLanKham) FROM dbo.LanKham WHERE DaXoa = 0 AND MaLanKham = @MaLanKham
+    UNION ALL SELECT @Ma, N'LichHen', CONVERT(NVARCHAR(40), MaLichHen) FROM dbo.LichHen WHERE DaXoa = 0 AND MaLichHen IN (SELECT MaLichHen FROM dbo.LanKham WHERE MaLanKham = @MaLanKham)
+    UNION ALL SELECT @Ma, N'DonThuoc', CONVERT(NVARCHAR(40), MaDonThuoc) FROM dbo.DonThuoc WHERE DaXoa = 0 AND MaLanKham IN (@MaLanKham)
+    UNION ALL SELECT @Ma, N'CanLamSang', CONVERT(NVARCHAR(40), MaCanLamSang) FROM dbo.CanLamSang WHERE DaXoa = 0 AND MaLanKham IN (@MaLanKham)
+    UNION ALL SELECT @Ma, N'HoaDon', CONVERT(NVARCHAR(40), MaHoaDon) FROM dbo.HoaDon WHERE DaXoa = 0 AND MaLanKham IN (@MaLanKham);
+    UPDATE dbo.ThongBao SET TrangThai = N'Đã hủy', NoiDung = N'' WHERE TrangThai = N'Chờ gửi' AND MaLichHen IN (SELECT MaLichHen FROM dbo.LanKham WHERE MaLanKham = @MaLanKham);
+    UPDATE dbo.LichHenNhac SET TrangThai = N'HUY' WHERE TrangThai IN (N'CHO_GUI', N'DA_DAY_HANG_DOI') AND MaLichHen IN (SELECT MaLichHen FROM dbo.LanKham WHERE MaLanKham = @MaLanKham);
+    EXEC dbo.usp_ThungRac_DanhDau @Ma, 1;
+    COMMIT;
 END;
 GO
 
@@ -2878,8 +2900,8 @@ BEGIN
     BEGIN
         SELECT CONVERT(NVARCHAR(10), CONVERT(DATE, h.ThoiGianHen), 23) AS [Label],
                COUNT_BIG(*) AS [Count],
-               SUM(CASE WHEN h.TrangThai = N'Không đến' THEN 1 ELSE 0 END) AS [Amount],
-               CAST(100.0 * SUM(CASE WHEN h.TrangThai = N'Không đến' THEN 1 ELSE 0 END) /
+               SUM(CASE WHEN h.TrangThai = N'Không tới' THEN 1 ELSE 0 END) AS [Amount],
+               CAST(100.0 * SUM(CASE WHEN h.TrangThai = N'Không tới' THEN 1 ELSE 0 END) /
                    NULLIF(COUNT_BIG(*), 0) AS DECIMAL(9,2)) AS [Rate],
                CAST(0 AS DECIMAL(18,2)) AS ExaminationFee,
                CAST(0 AS DECIMAL(18,2)) AS MedicineFee,
@@ -2888,7 +2910,7 @@ BEGIN
         FROM dbo.LichHen h
         WHERE h.DaXoa = 0 AND h.ThoiGianHen < SYSUTCDATETIME()
           AND h.ThoiGianHen >= @TuNgay AND h.ThoiGianHen < DATEADD(DAY, 1, @DenNgay)
-          AND h.TrangThai IN (N'Đã đến', N'Đang khám', N'Hoàn thành', N'Không đến')
+          AND h.TrangThai IN (N'Đã check-in', N'Đang khám', N'Hoàn thành', N'Không tới')
         GROUP BY CONVERT(DATE, h.ThoiGianHen)
         ORDER BY CONVERT(DATE, h.ThoiGianHen);
         RETURN;
@@ -2908,6 +2930,82 @@ BEGIN
         WHERE d.NgayKe >= @TuNgay AND d.NgayKe < DATEADD(DAY, 1, @DenNgay)
         GROUP BY LTRIM(RTRIM(t.TenThuoc))
         ORDER BY [Count] DESC, [Label];
+        RETURN;
+    END;
+
+    THROW 50141, N'Loại báo cáo không được hỗ trợ.', 1;
+END;
+GO
+CREATE OR ALTER PROCEDURE dbo.sp_BaoCao_PhanTichTheoNgay
+    @LoaiBaoCao NVARCHAR(40)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @LoaiBaoCao = N'revenue-by-service'
+    BEGIN
+        SELECT CONVERT(DATE, COALESCE(h.NgayThanhToan, h.NgayLap)) AS [Day], c.LoaiXetNghiem AS [Label],
+               COUNT(DISTINCT h.MaHoaDon) AS [Count],
+               CAST(0 AS DECIMAL(9,2)) AS [Amount], CAST(0 AS DECIMAL(9,2)) AS [Rate],
+               CAST(0 AS DECIMAL(18,2)) AS ExaminationFee,
+               CAST(0 AS DECIMAL(18,2)) AS MedicineFee,
+               CAST(0 AS DECIMAL(18,2)) AS ServiceFee,
+               SUM(c.Gia) AS Total
+        FROM dbo.CanLamSang c
+        JOIN dbo.HoaDon h ON h.MaLanKham = c.MaLanKham
+        WHERE c.DaXoa = 0 AND h.DaXoa = 0 AND h.TrangThai = N'Đã thanh toán'
+        GROUP BY CONVERT(DATE, COALESCE(h.NgayThanhToan, h.NgayLap)), c.LoaiXetNghiem
+        ORDER BY [Day];
+        RETURN;
+    END;
+
+    IF @LoaiBaoCao = N'revenue-by-doctor'
+    BEGIN
+        SELECT CONVERT(DATE, COALESCE(h.NgayThanhToan, h.NgayLap)) AS [Day], ISNULL(k.BacSi, N'Chưa xác định') AS [Label],
+               COUNT_BIG(h.MaHoaDon) AS [Count],
+               CAST(0 AS DECIMAL(18,2)) AS [Amount], CAST(0 AS DECIMAL(9,2)) AS [Rate],
+               SUM(h.TienKham) AS ExaminationFee, SUM(h.TienThuoc) AS MedicineFee,
+               SUM(h.TienDichVu) AS ServiceFee, SUM(h.TongTien) AS Total
+        FROM dbo.HoaDon h
+        LEFT JOIN dbo.LanKham k ON k.MaLanKham = h.MaLanKham AND k.DaXoa = 0
+        WHERE h.DaXoa = 0 AND h.TrangThai = N'Đã thanh toán'
+        GROUP BY CONVERT(DATE, COALESCE(h.NgayThanhToan, h.NgayLap)), ISNULL(k.BacSi, N'Chưa xác định')
+        ORDER BY [Day];
+        RETURN;
+    END;
+
+    IF @LoaiBaoCao = N'no-show-rate'
+    BEGIN
+        SELECT CONVERT(DATE, h.ThoiGianHen) AS [Day], CONVERT(NVARCHAR(10), CONVERT(DATE, h.ThoiGianHen), 23) AS [Label],
+               COUNT_BIG(*) AS [Count],
+               SUM(CASE WHEN h.TrangThai = N'Không tới' THEN 1 ELSE 0 END) AS [Amount],
+               CAST(100.0 * SUM(CASE WHEN h.TrangThai = N'Không tới' THEN 1 ELSE 0 END) /
+                   NULLIF(COUNT_BIG(*), 0) AS DECIMAL(9,2)) AS [Rate],
+               CAST(0 AS DECIMAL(18,2)) AS ExaminationFee,
+               CAST(0 AS DECIMAL(18,2)) AS MedicineFee,
+               CAST(0 AS DECIMAL(18,2)) AS ServiceFee,
+               CAST(0 AS DECIMAL(18,2)) AS Total
+        FROM dbo.LichHen h
+        WHERE h.DaXoa = 0 AND h.ThoiGianHen < SYSUTCDATETIME()
+          AND h.TrangThai IN (N'Đã check-in', N'Đang khám', N'Hoàn thành', N'Không tới')
+        GROUP BY CONVERT(DATE, h.ThoiGianHen)
+        ORDER BY [Day];
+        RETURN;
+    END;
+
+    IF @LoaiBaoCao = N'top-drugs'
+    BEGIN
+        SELECT CONVERT(DATE, d.NgayKe) AS [Day], LTRIM(RTRIM(t.TenThuoc)) AS [Label], SUM(ct.SoLuong) AS [Count],
+               COUNT(DISTINCT d.MaDonThuoc) AS [Amount], CAST(0 AS DECIMAL(9,2)) AS [Rate],
+               CAST(0 AS DECIMAL(18,2)) AS ExaminationFee,
+               CAST(0 AS DECIMAL(18,2)) AS MedicineFee,
+               CAST(0 AS DECIMAL(18,2)) AS ServiceFee,
+               CAST(0 AS DECIMAL(18,2)) AS Total
+        FROM dbo.ChiTietDonThuoc ct
+        JOIN dbo.DonThuoc d ON d.MaDonThuoc = ct.MaDonThuoc AND d.DaXoa = 0
+        JOIN dbo.Thuoc t ON t.MaThuoc = ct.MaThuoc
+        GROUP BY CONVERT(DATE, d.NgayKe), LTRIM(RTRIM(t.TenThuoc))
+        ORDER BY [Day];
         RETURN;
     END;
 
@@ -2966,15 +3064,15 @@ BEGIN
         FROM dbo.LichHen WITH(UPDLOCK,HOLDLOCK)
         WHERE MaLichHen=@MaLichHen AND MaBenhNhan=@MaBenhNhan AND DaXoa=0;
         IF @NgayDat IS NULL THROW 50001,N'Không tìm thấy lịch hẹn thuộc tài khoản của bạn.',1;
-        IF DATEDIFF(MINUTE,@NgayDat,SYSUTCDATETIME())>120
-            THROW 50135,N'Đã quá 2 giờ kể từ lúc đăng ký, không thể sửa lịch.',1;
-        IF @TrangThai NOT IN(N'Chờ xác nhận',N'Chờ phân công')
+        IF DATEDIFF(SECOND,@NgayDat,SYSUTCDATETIME())>1800
+            THROW 50135,N'Đã quá 30 phút kể từ lúc đăng ký, không thể sửa lịch.',1;
+        IF @TrangThai NOT IN(N'Đã đặt lịch')
             THROW 50136,N'Lịch đã được lễ tân tiếp nhận, không thể sửa.',1;
         IF @ThoiGianHen<=SYSUTCDATETIME() THROW 50131,N'Thời gian khám phải ở tương lai.',1;
         IF EXISTS(SELECT 1 FROM dbo.LichHen WITH(UPDLOCK,HOLDLOCK)
                   WHERE MaBenhNhan=@MaBenhNhan AND MaLichHen<>@MaLichHen AND DaXoa=0
                     AND ThoiGianHen>=@NgayBatDauUtc AND ThoiGianHen<@NgayKetThucUtc
-                    AND TrangThai NOT IN(N'Đã hủy',N'Đã huỷ',N'Đã từ chối'))
+                    AND TrangThai NOT IN(N'Đã hủy',N'Không tới',N'Đã huỷ',N'Đã từ chối'))
             THROW 50132,N'Bạn đã đăng ký lịch khám trong ngày này.',1;
         IF ISJSON(COALESCE(@DanhSachDichVuJson,N'[]'))<>1
             THROW 50133,N'Danh sách dịch vụ không hợp lệ.',1;
@@ -2982,6 +3080,10 @@ BEGIN
                   LEFT JOIN dbo.DichVu d ON d.MaDichVu=TRY_CONVERT(NVARCHAR(30),j.value)
                   WHERE d.MaDichVu IS NULL OR d.DangHoatDong=0)
             THROW 50134,N'Có dịch vụ không tồn tại hoặc đã ngừng hoạt động.',1;
+        IF EXISTS(SELECT 1 FROM OPENJSON(COALESCE(@DanhSachDichVuJson,N'[]')) j
+                  JOIN dbo.DichVu d ON d.MaDichVu=TRY_CONVERT(NVARCHAR(30),j.value)
+                  WHERE d.ChuyenKhoa IS NOT NULL AND d.ChuyenKhoa<>ISNULL(@ChuyenKhoa,N''))
+            THROW 50137,N'Có dịch vụ không thuộc chuyên khoa đã chọn.',1;
         UPDATE dbo.LichHen SET ChuyenKhoa=@ChuyenKhoa,ThoiGianHen=@ThoiGianHen,LyDoKham=@LyDoKham,
             BacSi=N'Chưa phân công'
         WHERE MaLichHen=@MaLichHen AND MaBenhNhan=@MaBenhNhan AND DaXoa=0;
@@ -3001,13 +3103,8 @@ BEGIN
         FROM dbo.BenhNhan b
         CROSS APPLY(SELECT N'EMAIL' Kenh,NULLIF(LTRIM(RTRIM(b.Email)),N'') DiaChiNhan
                     UNION ALL SELECT N'SMS',NULLIF(LTRIM(RTRIM(b.SoDienThoai)),N'')) x
-<<<<<<< HEAD
         CROSS APPLY(VALUES(@Now,CONCAT(N'Lịch khám của bạn đã được cập nhật: ',@ChuyenKhoa,N' lúc ',CONVERT(NVARCHAR(16),DATEADD(HOUR,7,@ThoiGianHen),120))),
                           (DATEADD(HOUR,-24,@ThoiGianHen),CONCAT(N'Nhắc bạn có lịch khám ',@ChuyenKhoa,N' lúc ',CONVERT(NVARCHAR(16),DATEADD(HOUR,7,@ThoiGianHen),120)))) m(ThoiGianDuKien,NoiDung)
-=======
-        CROSS APPLY(VALUES(@Now,CONCAT(N'Lịch khám của bạn đã được cập nhật: ',@ChuyenKhoa,N' lúc ',CONVERT(NVARCHAR(20),@ThoiGianHen,120))),
-                          (DATEADD(HOUR,-24,@ThoiGianHen),CONCAT(N'Nhắc bạn có lịch khám ',@ChuyenKhoa,N' lúc ',CONVERT(NVARCHAR(20),@ThoiGianHen,120)))) m(ThoiGianDuKien,NoiDung)
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
         WHERE b.MaBenhNhan=@MaBenhNhan AND x.DiaChiNhan IS NOT NULL AND m.ThoiGianDuKien>=@Now;
         COMMIT;
     END TRY
@@ -3024,11 +3121,7 @@ BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     UPDATE dbo.DonThuoc WITH(UPDLOCK,ROWLOCK)
     SET TrangThai=N'Chưa cấp'
-<<<<<<< HEAD
     WHERE MaDonThuoc=@MaDonThuoc AND DaXoa=0 AND TrangThai IN (N'Chờ cấp phát', N'Chờ thuốc', N'Cần đổi thuốc');
-=======
-    WHERE MaDonThuoc=@MaDonThuoc AND DaXoa=0 AND TrangThai=N'Chờ cấp phát';
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
     IF @@ROWCOUNT=0 THROW 50102,N'Đơn thuốc không còn ở trạng thái chờ cấp phát.',1;
     INSERT dbo.AuditLog(NguoiThucHien,HanhDong,DoiTuong,MaBanGhi,ThoiGian)
     VALUES(@NguoiThucHien,N'Ghi nhận chưa cấp',N'Đơn thuốc',@MaDonThuoc,SYSUTCDATETIME());
@@ -3039,7 +3132,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT MaDichVu AS Id,TenDichVu AS Name,ISNULL(NhomDichVu,N'') AS [Group],
-           DonGia AS Price,DangHoatDong AS IsActive
+           DonGia AS Price,DangHoatDong AS IsActive,ISNULL(ChuyenKhoa,N'') AS Specialty
     FROM dbo.DichVu WHERE DangHoatDong=1 ORDER BY NhomDichVu,TenDichVu;
 END;
 GO
@@ -3048,53 +3141,72 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SELECT MaDichVu AS Id,TenDichVu AS Name,ISNULL(NhomDichVu,N'') AS [Group],
-           DonGia AS Price,DangHoatDong AS IsActive
-    FROM dbo.DichVu WHERE MaDichVu=@MaDichVu;
+           DonGia AS Price,DangHoatDong AS IsActive,ISNULL(ChuyenKhoa,N'') AS Specialty
+    FROM dbo.DichVu WHERE MaDichVu=@MaDichVu AND DaXoa=0;
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.sp_DichVu_Them
-    @TenDichVu NVARCHAR(200),@NhomDichVu NVARCHAR(100)=NULL,@DonGia DECIMAL(18,2)
+    @TenDichVu NVARCHAR(200),@NhomDichVu NVARCHAR(100)=NULL,@DonGia DECIMAL(18,2),@ChuyenKhoa NVARCHAR(150)=NULL
 AS
 BEGIN
     SET NOCOUNT ON;
     IF NULLIF(LTRIM(RTRIM(@TenDichVu)),N'') IS NULL OR @DonGia<0
         THROW 50140,N'Tên dịch vụ hoặc giá không hợp lệ.',1;
-    INSERT dbo.DichVu(TenDichVu,NhomDichVu,DonGia,DangHoatDong)
-    VALUES(LTRIM(RTRIM(@TenDichVu)),NULLIF(LTRIM(RTRIM(@NhomDichVu)),N''),@DonGia,1);
+    IF NULLIF(@ChuyenKhoa,N'') IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.vw_ChuyenKhoa WHERE Name=@ChuyenKhoa)
+        THROW 50140,N'Chuyên khoa không hợp lệ.',1;
+    INSERT dbo.DichVu(TenDichVu,NhomDichVu,DonGia,DangHoatDong,ChuyenKhoa)
+    VALUES(LTRIM(RTRIM(@TenDichVu)),NULLIF(LTRIM(RTRIM(@NhomDichVu)),N''),@DonGia,1,NULLIF(@ChuyenKhoa,N''));
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.sp_DichVu_Sua
     @MaDichVu NVARCHAR(30),@TenDichVu NVARCHAR(200),@NhomDichVu NVARCHAR(100)=NULL,
-    @DonGia DECIMAL(18,2),@DangHoatDong BIT
+    @DonGia DECIMAL(18,2),@DangHoatDong BIT,@ChuyenKhoa NVARCHAR(150)=NULL
 AS
 BEGIN
     SET NOCOUNT ON;
     IF @DonGia<0 OR NULLIF(LTRIM(RTRIM(@TenDichVu)),N'') IS NULL
         THROW 50140,N'Tên dịch vụ hoặc giá không hợp lệ.',1;
+    IF NULLIF(@ChuyenKhoa,N'') IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.vw_ChuyenKhoa WHERE Name=@ChuyenKhoa)
+        THROW 50140,N'Chuyên khoa không hợp lệ.',1;
+    /* NULL = giữ nguyên chuyên khoa; chuỗi rỗng = dùng chung mọi khoa. */
     UPDATE dbo.DichVu SET TenDichVu=@TenDichVu,NhomDichVu=@NhomDichVu,
-        DonGia=@DonGia,DangHoatDong=@DangHoatDong WHERE MaDichVu=@MaDichVu;
+        DonGia=@DonGia,DangHoatDong=@DangHoatDong,
+        ChuyenKhoa=CASE WHEN @ChuyenKhoa IS NULL THEN ChuyenKhoa ELSE NULLIF(@ChuyenKhoa,N'') END
+    WHERE MaDichVu=@MaDichVu;
     IF @@ROWCOUNT=0 THROW 50001,N'Không tìm thấy dịch vụ.',1;
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.sp_DichVu_Xoa @MaDichVu NVARCHAR(30)
 AS
 BEGIN
-    SET NOCOUNT ON;
-    UPDATE dbo.DichVu SET DangHoatDong=0 WHERE MaDichVu=@MaDichVu;
-    IF @@ROWCOUNT=0 THROW 50001,N'Không tìm thấy dịch vụ.',1;
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @Ten NVARCHAR(250), @Cu BIT;
+    SELECT @Ten = TenDichVu, @Cu = DangHoatDong FROM dbo.DichVu WHERE MaDichVu = @MaDichVu AND DaXoa = 0;
+    IF @Ten IS NULL THROW 50001, N'Không tìm thấy dữ liệu cần xóa.', 1;
+    INSERT dbo.ThungRac(Loai, MaBanGhi, TenHienThi, TrangThaiCu) VALUES (N'Dịch vụ', @MaDichVu, @Ten, @Cu);
+    UPDATE dbo.DichVu SET DaXoa = 1, DangHoatDong = 0 WHERE MaDichVu = @MaDichVu;
+    COMMIT;
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.sp_ChuyenKhoa_DanhSach
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT DISTINCT LTRIM(RTRIM(BoPhan)) AS Name
-    FROM dbo.NhanVien
-    WHERE DangLamViec=1 AND NULLIF(LTRIM(RTRIM(BoPhan)),N'') IS NOT NULL
-    ORDER BY Name;
+    /* Chuyên khoa khám kèm tên các bác sĩ đang làm việc ở khoa đó. */
+    SELECT k.Name, ISNULL(bs.Doctors,N'') AS Doctors
+    FROM dbo.vw_ChuyenKhoa k
+    OUTER APPLY
+    (
+        SELECT STRING_AGG(CONVERT(NVARCHAR(MAX),t.HoTen),N', ') AS Doctors
+        FROM dbo.NhanVien nv
+        JOIN dbo.TaiKhoan t ON t.MaTaiKhoan=nv.MaTaiKhoan
+        JOIN dbo.VaiTro v ON v.MaVaiTro=t.MaVaiTro AND v.TenVaiTro=N'Bác sĩ'
+        WHERE nv.BoPhan=k.Name AND t.DangHoatDong=1 AND nv.DangLamViec=1 AND nv.DaXoa=0
+    ) bs
+    ORDER BY k.ThuTu;
 END;
 GO
-
 /* Quyền tối thiểu phục vụ luồng: lễ tân xem/thu phí đơn; dược sĩ xem/xác nhận cấp phát. */
 DECLARE @RoleReception NVARCHAR(20)=(SELECT TOP(1) MaVaiTro FROM dbo.VaiTro WHERE TenVaiTro=N'Lễ tân');
 DECLARE @RolePharmacy NVARCHAR(20)=(SELECT TOP(1) MaVaiTro FROM dbo.VaiTro WHERE TenVaiTro=N'Dược sĩ');
@@ -3111,7 +3223,6 @@ IF @RolePharmacy IS NOT NULL
     UPDATE dbo.VaiTroQuyen SET DuocXem=1,DuocThem=0,DuocSua=1,DuocXoa=0,NgayCapNhat=SYSUTCDATETIME()
     WHERE MaVaiTro=@RolePharmacy AND MaChucNang=N'Đơn thuốc';
 GO
-<<<<<<< HEAD
 
 /* Lễ tân tra hồ sơ bệnh nhân theo CCCD khi đặt lịch hộ. */
 CREATE OR ALTER PROCEDURE dbo.sp_BenhNhan_TraCuuCCCD @CCCD VARCHAR(12)
@@ -3148,7 +3259,7 @@ BEGIN
     JOIN dbo.BenhNhan b ON b.MaBenhNhan = h.MaBenhNhan
     WHERE h.MaLichHen = @MaLichHen AND h.MaBenhNhan = @MaBenhNhan AND h.DaXoa = 0 AND b.DaXoa = 0;
     IF @ThoiGianHen IS NULL THROW 50001, N'Không tìm thấy lịch hẹn thuộc tài khoản của bạn.', 1;
-    IF @ThoiGianHen <= @Now OR @TrangThai IN (N'Đã hủy', N'Đã huỷ', N'Đã hủy bỏ', N'Đã từ chối', N'Hoàn thành', N'Đã hoàn thành')
+    IF @ThoiGianHen <= @Now OR @TrangThai IN (N'Đã hủy', N'Không tới',N'Đã huỷ', N'Đã hủy bỏ', N'Đã từ chối', N'Hoàn thành', N'Đã hoàn thành')
         THROW 50142, N'Lịch này đã qua hoặc đã đóng nên không thể đặt nhắc.', 1;
     IF @DiaChi IS NULL THROW 50143, N'Hồ sơ chưa có số điện thoại hoặc email cho kênh nhắc đã chọn.', 1;
 
@@ -3284,5 +3395,236 @@ BEGIN
     COMMIT;
 END;
 GO
-=======
->>>>>>> 23a78016c0e8fc4daa8787036214dbb434b4fffd
+
+/* Bỏ bước lễ tân xác nhận: lịch đặt xong là thành công. */
+UPDATE dbo.LichHen SET TrangThai=N'Đã đặt lịch' WHERE TrangThai IN (N'Chờ xác nhận',N'Chờ phân công',N'Đã xác nhận');
+UPDATE dbo.LichHen SET TrangThai=N'Không tới' WHERE TrangThai=N'Không đến';
+GO
+
+GO
+/* ===== Thùng rác: khôi phục và dọn sau 30 ngày ===== */
+CREATE OR ALTER PROCEDURE dbo.usp_ThungRac_DanhDau @MaThungRac INT, @DaXoa BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE x SET DaXoa = @DaXoa FROM dbo.BenhNhan x JOIN dbo.ThungRacChiTiet c
+        ON c.Bang = N'BenhNhan' AND c.Khoa = CONVERT(NVARCHAR(40), x.MaBenhNhan) WHERE c.MaThungRac = @MaThungRac;
+    UPDATE x SET DaXoa = @DaXoa FROM dbo.LichHen x JOIN dbo.ThungRacChiTiet c
+        ON c.Bang = N'LichHen' AND c.Khoa = CONVERT(NVARCHAR(40), x.MaLichHen) WHERE c.MaThungRac = @MaThungRac;
+    UPDATE x SET DaXoa = @DaXoa FROM dbo.LanKham x JOIN dbo.ThungRacChiTiet c
+        ON c.Bang = N'LanKham' AND c.Khoa = CONVERT(NVARCHAR(40), x.MaLanKham) WHERE c.MaThungRac = @MaThungRac;
+    UPDATE x SET DaXoa = @DaXoa FROM dbo.DonThuoc x JOIN dbo.ThungRacChiTiet c
+        ON c.Bang = N'DonThuoc' AND c.Khoa = CONVERT(NVARCHAR(40), x.MaDonThuoc) WHERE c.MaThungRac = @MaThungRac;
+    UPDATE x SET DaXoa = @DaXoa FROM dbo.CanLamSang x JOIN dbo.ThungRacChiTiet c
+        ON c.Bang = N'CanLamSang' AND c.Khoa = CONVERT(NVARCHAR(40), x.MaCanLamSang) WHERE c.MaThungRac = @MaThungRac;
+    UPDATE x SET DaXoa = @DaXoa FROM dbo.HoaDon x JOIN dbo.ThungRacChiTiet c
+        ON c.Bang = N'HoaDon' AND c.Khoa = CONVERT(NVARCHAR(40), x.MaHoaDon) WHERE c.MaThungRac = @MaThungRac;
+END;
+GO
+CREATE OR ALTER PROCEDURE dbo.sp_ThungRac_DanhSach
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT MaThungRac AS Id, Loai AS Type, MaBanGhi AS Code, TenHienThi AS Name, NgayXoa AS DeletedAt,
+           CASE WHEN DATEDIFF(DAY, NgayXoa, SYSUTCDATETIME()) >= 30 THEN 0
+                ELSE 30 - DATEDIFF(DAY, NgayXoa, SYSUTCDATETIME()) END AS DaysLeft
+    FROM dbo.ThungRac
+    ORDER BY NgayXoa DESC, MaThungRac DESC;
+END;
+GO
+CREATE OR ALTER PROCEDURE dbo.sp_ThungRac_KhoiPhuc @MaThungRac INT
+AS
+BEGIN
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @Loai NVARCHAR(20), @Khoa NVARCHAR(40), @Cu BIT;
+    SELECT @Loai = Loai, @Khoa = MaBanGhi, @Cu = TrangThaiCu
+    FROM dbo.ThungRac WITH (UPDLOCK) WHERE MaThungRac = @MaThungRac;
+    IF @Loai IS NULL THROW 50001, N'Không tìm thấy mục trong thùng rác.', 1;
+
+    /* Dữ liệu cha còn trong thùng rác thì phải khôi phục cha trước. */
+    IF EXISTS (SELECT 1 FROM dbo.ThungRacChiTiet c
+               JOIN dbo.LichHen h ON c.Bang = N'LichHen' AND c.Khoa = h.MaLichHen
+               JOIN dbo.BenhNhan b ON b.MaBenhNhan = h.MaBenhNhan
+               WHERE c.MaThungRac = @MaThungRac AND b.DaXoa = 1 AND @Loai <> N'Bệnh nhân')
+       OR EXISTS (SELECT 1 FROM dbo.ThungRacChiTiet c
+               JOIN dbo.LanKham k ON c.Bang = N'LanKham' AND c.Khoa = k.MaLanKham
+               JOIN dbo.BenhNhan b ON b.MaBenhNhan = k.MaBenhNhan
+               WHERE c.MaThungRac = @MaThungRac AND b.DaXoa = 1 AND @Loai <> N'Bệnh nhân')
+       OR (@Loai = N'Đơn thuốc' AND EXISTS (SELECT 1 FROM dbo.DonThuoc d JOIN dbo.LanKham k ON k.MaLanKham = d.MaLanKham
+               WHERE d.MaDonThuoc = @Khoa AND k.DaXoa = 1))
+        THROW 50151, N'Hãy khôi phục bệnh nhân hoặc lượt khám liên quan trước.', 1;
+
+    EXEC dbo.usp_ThungRac_DanhDau @MaThungRac, 0;
+    IF @Loai = N'Thuốc' UPDATE dbo.Thuoc SET DaXoa = 0, DangHoatDong = ISNULL(@Cu, 1) WHERE MaThuoc = @Khoa;
+    IF @Loai = N'Dịch vụ' UPDATE dbo.DichVu SET DaXoa = 0, DangHoatDong = ISNULL(@Cu, 1) WHERE MaDichVu = @Khoa;
+    IF @Loai = N'Nhân sự'
+    BEGIN
+        UPDATE dbo.NhanVien SET DaXoa = 0 WHERE MaTaiKhoan = @Khoa;
+        UPDATE dbo.TaiKhoan SET DangHoatDong = ISNULL(@Cu, 1) WHERE MaTaiKhoan = @Khoa;
+    END;
+    DELETE FROM dbo.ThungRac WHERE MaThungRac = @MaThungRac;
+    COMMIT;
+END;
+GO
+CREATE OR ALTER PROCEDURE dbo.sp_ThungRac_DonDep
+AS
+BEGIN
+    /* Xóa cứng những mục đã nằm trong thùng rác quá 30 ngày. API gọi định kỳ. */
+    SET NOCOUNT ON;
+    DECLARE @Ma INT, @Loai NVARCHAR(20), @Khoa NVARCHAR(40);
+    DECLARE ds CURSOR LOCAL STATIC FOR
+        SELECT MaThungRac, Loai, MaBanGhi FROM dbo.ThungRac
+        WHERE NgayXoa < DATEADD(DAY, -30, SYSUTCDATETIME()) ORDER BY NgayXoa;
+    OPEN ds;
+    FETCH NEXT FROM ds INTO @Ma, @Loai, @Khoa;
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        BEGIN TRY
+            IF @Loai = N'Bệnh nhân' AND EXISTS (SELECT 1 FROM dbo.BenhNhan WHERE MaBenhNhan = @Khoa AND DaXoa = 1)
+                EXEC dbo.usp_BenhNhan_XoaCung @Khoa;
+            IF @Loai = N'Lịch hẹn' AND EXISTS (SELECT 1 FROM dbo.LichHen WHERE MaLichHen = @Khoa AND DaXoa = 1)
+                EXEC dbo.usp_LichHen_XoaCung @Khoa;
+            IF @Loai = N'Lượt khám' AND EXISTS (SELECT 1 FROM dbo.LanKham WHERE MaLanKham = @Khoa AND DaXoa = 1)
+                EXEC dbo.usp_LanKham_XoaCung @Khoa;
+            IF @Loai = N'Đơn thuốc' AND EXISTS (SELECT 1 FROM dbo.DonThuoc WHERE MaDonThuoc = @Khoa AND DaXoa = 1)
+                EXEC dbo.sp_DonThuoc_XoaCung @Khoa;
+            /* Thuốc, dịch vụ đã từng nằm trong đơn hoặc hóa đơn thì giữ ẩn vĩnh viễn để chứng từ cũ không mất dòng. */
+            IF @Loai = N'Thuốc'
+               AND NOT EXISTS (SELECT 1 FROM dbo.ChiTietDonThuoc WHERE MaThuoc = @Khoa)
+               AND NOT EXISTS (SELECT 1 FROM dbo.HoaDonChiTiet WHERE MaThuoc = @Khoa)
+            BEGIN
+                DELETE FROM dbo.KhoGiaoDich WHERE MaThuoc = @Khoa;
+                DELETE FROM dbo.Thuoc WHERE MaThuoc = @Khoa AND DaXoa = 1;
+            END;
+            IF @Loai = N'Dịch vụ' AND NOT EXISTS (SELECT 1 FROM dbo.LichHenDichVu WHERE MaDichVu = @Khoa)
+                DELETE FROM dbo.DichVu WHERE MaDichVu = @Khoa AND DaXoa = 1;
+            IF @Loai = N'Nhân sự' DELETE FROM dbo.NhanVien WHERE MaTaiKhoan = @Khoa AND DaXoa = 1;
+            DELETE FROM dbo.ThungRac WHERE MaThungRac = @Ma;
+        END TRY
+        BEGIN CATCH
+            IF XACT_STATE() <> 0 ROLLBACK; /* Giữ lại mục lỗi, lần dọn sau thử lại. */
+        END CATCH;
+        FETCH NEXT FROM ds INTO @Ma, @Loai, @Khoa;
+    END;
+    CLOSE ds; DEALLOCATE ds;
+END;
+GO
+CREATE OR ALTER PROCEDURE dbo.usp_BenhNhan_XoaCung @MaBenhNhan NVARCHAR(30) AS
+BEGIN
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        IF NOT EXISTS (SELECT 1 FROM dbo.BenhNhan WHERE MaBenhNhan=@MaBenhNhan)
+            THROW 50001,N'Không tìm thấy bệnh nhân.',1;
+        DELETE FROM dbo.HoaDonChiTiet WHERE MaHoaDon IN (SELECT MaHoaDon FROM dbo.HoaDon WHERE MaBenhNhan=@MaBenhNhan);
+        DELETE FROM dbo.HoaDon WHERE MaBenhNhan=@MaBenhNhan;
+        DELETE FROM dbo.KhoGiaoDich WHERE MaChiTietDonThuoc IN
+            (SELECT c.MaChiTiet FROM dbo.ChiTietDonThuoc c INNER JOIN dbo.DonThuoc d ON d.MaDonThuoc=c.MaDonThuoc INNER JOIN dbo.LanKham l ON l.MaLanKham=d.MaLanKham WHERE l.MaBenhNhan=@MaBenhNhan);
+        DELETE FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc IN (SELECT d.MaDonThuoc FROM dbo.DonThuoc d INNER JOIN dbo.LanKham l ON l.MaLanKham=d.MaLanKham WHERE l.MaBenhNhan=@MaBenhNhan);
+        DELETE FROM dbo.DonThuoc WHERE MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaBenhNhan=@MaBenhNhan);
+        DELETE FROM dbo.CanLamSang WHERE MaBenhNhan=@MaBenhNhan;
+        DELETE FROM dbo.LanKham WHERE MaBenhNhan=@MaBenhNhan;
+        DELETE FROM dbo.LichHenNhac WHERE MaLichHen IN (SELECT MaLichHen FROM dbo.LichHen WHERE MaBenhNhan=@MaBenhNhan);
+        DELETE FROM dbo.LichHenTuChoi WHERE MaLichHen IN (SELECT MaLichHen FROM dbo.LichHen WHERE MaBenhNhan=@MaBenhNhan);
+        DELETE FROM dbo.LichHen WHERE MaBenhNhan=@MaBenhNhan;
+        DELETE FROM dbo.BenhNhanLichSu WHERE MaBenhNhan=@MaBenhNhan;
+        DELETE FROM dbo.BenhNhan WHERE MaBenhNhan=@MaBenhNhan;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK;
+        THROW;
+    END CATCH;
+END;
+GO
+CREATE OR ALTER PROCEDURE dbo.usp_LichHen_XoaCung @MaLichHen NVARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        DECLARE @LockResult INT;
+        EXEC @LockResult=sys.sp_getapplock @Resource=N'LichHen:PhanCong:GLOBAL',
+             @LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=10000;
+        IF @LockResult<0 THROW 50015,N'Không thể khóa lịch để hủy.',1;
+        UPDATE dbo.ThongBao SET TrangThai=N'Đã hủy',NoiDung=N''
+        WHERE MaLichHen=@MaLichHen AND TrangThai=N'Chờ gửi';
+        UPDATE dbo.LichHenNhac SET TrangThai=N'HUY'
+        WHERE MaLichHen=@MaLichHen AND TrangThai IN (N'CHO_GUI',N'DA_DAY_HANG_DOI');
+        DELETE FROM dbo.HoaDonChiTiet WHERE MaHoaDon IN (SELECT MaHoaDon FROM dbo.HoaDon WHERE MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen=@MaLichHen));
+        DELETE FROM dbo.HoaDon WHERE MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen=@MaLichHen);
+        DELETE FROM dbo.KhoGiaoDich WHERE MaChiTietDonThuoc IN (SELECT c.MaChiTiet FROM dbo.ChiTietDonThuoc c INNER JOIN dbo.DonThuoc d ON d.MaDonThuoc=c.MaDonThuoc INNER JOIN dbo.LanKham l ON l.MaLanKham=d.MaLanKham WHERE l.MaLichHen=@MaLichHen);
+        DELETE FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc IN (SELECT d.MaDonThuoc FROM dbo.DonThuoc d INNER JOIN dbo.LanKham l ON l.MaLanKham=d.MaLanKham WHERE l.MaLichHen=@MaLichHen);
+        DELETE FROM dbo.DonThuoc WHERE MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen=@MaLichHen);
+        DELETE FROM dbo.CanLamSang WHERE MaLanKham IN (SELECT MaLanKham FROM dbo.LanKham WHERE MaLichHen=@MaLichHen);
+        DELETE FROM dbo.LanKham WHERE MaLichHen=@MaLichHen;
+        DELETE FROM dbo.LichHenNhac WHERE MaLichHen=@MaLichHen;
+        DELETE FROM dbo.LichHenTuChoi WHERE MaLichHen=@MaLichHen;
+        DELETE FROM dbo.LichHen WHERE MaLichHen=@MaLichHen;
+        IF @@ROWCOUNT=0 THROW 50001,N'Không tìm thấy lịch hẹn.',1;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK;
+        THROW;
+    END CATCH;
+END;
+GO
+CREATE OR ALTER PROCEDURE dbo.usp_LanKham_XoaCung @MaLanKham NVARCHAR(30) AS
+BEGIN
+    SET NOCOUNT ON; SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        DECLARE @MaLichHen NVARCHAR(30), @MaBenhNhan NVARCHAR(30);
+        SELECT @MaLichHen=MaLichHen,@MaBenhNhan=MaBenhNhan FROM dbo.LanKham WHERE MaLanKham=@MaLanKham;
+        IF @MaBenhNhan IS NULL THROW 50001,N'Không tìm thấy lần khám.',1;
+        DELETE FROM dbo.HoaDonChiTiet WHERE MaHoaDon IN (SELECT MaHoaDon FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham);
+        DELETE FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham;
+        DELETE FROM dbo.KhoGiaoDich WHERE MaChiTietDonThuoc IN (SELECT c.MaChiTiet FROM dbo.ChiTietDonThuoc c INNER JOIN dbo.DonThuoc d ON d.MaDonThuoc=c.MaDonThuoc WHERE d.MaLanKham=@MaLanKham);
+        DELETE FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc IN (SELECT MaDonThuoc FROM dbo.DonThuoc WHERE MaLanKham=@MaLanKham);
+        DELETE FROM dbo.DonThuoc WHERE MaLanKham=@MaLanKham;
+        DELETE FROM dbo.CanLamSang WHERE MaLanKham=@MaLanKham;
+        DELETE FROM dbo.LanKham WHERE MaLanKham=@MaLanKham;
+        IF @MaLichHen IS NOT NULL
+        BEGIN
+            UPDATE dbo.ThongBao SET TrangThai=N'Đã hủy',NoiDung=N''
+            WHERE MaLichHen=@MaLichHen AND TrangThai=N'Chờ gửi';
+            DELETE FROM dbo.LichHenNhac WHERE MaLichHen=@MaLichHen;
+            DELETE FROM dbo.LichHenTuChoi WHERE MaLichHen=@MaLichHen;
+            DELETE FROM dbo.LichHen WHERE MaLichHen=@MaLichHen;
+        END;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK;
+        THROW;
+    END CATCH;
+END;
+GO
+CREATE OR ALTER PROCEDURE dbo.sp_DonThuoc_XoaCung @MaDonThuoc NVARCHAR(30)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        DECLARE @MaLanKham NVARCHAR(30), @TrangThai NVARCHAR(40);
+        SELECT @MaLanKham=MaLanKham, @TrangThai=TrangThai
+        FROM dbo.DonThuoc WITH (UPDLOCK, HOLDLOCK)
+        WHERE MaDonThuoc=@MaDonThuoc;
+        IF @MaLanKham IS NULL THROW 50001, N'Không tìm thấy đơn thuốc.', 1;
+        DELETE FROM dbo.HoaDonChiTiet WHERE MaHoaDon IN (SELECT MaHoaDon FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham);
+        DELETE FROM dbo.HoaDon WHERE MaLanKham=@MaLanKham;
+        DELETE FROM dbo.KhoGiaoDich WHERE MaChiTietDonThuoc IN (SELECT MaChiTiet FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc=@MaDonThuoc);
+        DELETE FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc=@MaDonThuoc;
+        DELETE FROM dbo.DonThuoc WHERE MaDonThuoc=@MaDonThuoc;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE()<>0 ROLLBACK;
+        THROW;
+    END CATCH;
+END;
+GO

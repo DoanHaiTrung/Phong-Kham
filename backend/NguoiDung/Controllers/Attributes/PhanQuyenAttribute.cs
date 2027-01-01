@@ -11,7 +11,19 @@ public sealed class PermissionAuthorizeAttribute : TypeFilterAttribute
     public PermissionAuthorizeAttribute(string feature, PermissionAction action = PermissionAction.View)
         : base(typeof(PermissionAuthorizationFilter))
     {
-        Arguments = [feature, action];
+        Arguments = [feature, action, ""];
+        _feature = feature;
+        _action = action;
+    }
+
+    private readonly string _feature;
+    private readonly PermissionAction _action;
+
+    // Các vai trò mặc định được dùng chức năng; tài khoản được Admin cấp thêm quyền thì không bị chặn.
+    public string Roles
+    {
+        get => (string)Arguments![2];
+        set => Arguments = [_feature, _action, value];
     }
 }
 
@@ -26,7 +38,8 @@ public enum PermissionAction
 public sealed class PermissionAuthorizationFilter(
     IClinicBusiness clinic,
     string feature,
-    PermissionAction action) : IAsyncAuthorizationFilter
+    PermissionAction action,
+    string roles) : IAsyncAuthorizationFilter
 {
     public Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
@@ -45,7 +58,11 @@ public sealed class PermissionAuthorizationFilter(
 
         var role = context.HttpContext.User.FindFirst(ClaimTypes.Role)?.Value;
         var permissions = role == "Admin" ? [] : clinic.GetPermissions(accountIdValue!);
-        if (!PermissionPolicy.IsAllowed(role, permissions, feature, action))
+        var dungVaiTro = roles.Length == 0 || role == "Admin" || roles.Split(',').Contains(role);
+        // "A|B": có quyền ở một trong các chức năng là được.
+        var duocPhep = feature.Split('|').Any(ten => PermissionPolicy.IsGranted(role, permissions, ten, action)
+            || (dungVaiTro && PermissionPolicy.IsAllowed(role, permissions, ten, action)));
+        if (!duocPhep)
             context.Result = new ForbidResult();
 
         return Task.CompletedTask;
@@ -62,6 +79,23 @@ public static class PermissionPolicy
         ["Dược sĩ"] = new(StringComparer.Ordinal) { "Tổng quan", "Đơn thuốc", "Kho thuốc" }
     };
 
+    // Quyền Admin cấp thêm cho riêng một tài khoản, kể cả ngoài vai trò. Tắt đi là mất ngay.
+    // Không cấp được quyền xóa và quyền phân quyền (tránh tự nâng quyền).
+    public static bool IsGranted(string? role, IEnumerable<PhongKham.Model.ClinicPermissionModel> permissions,
+        string feature, PermissionAction action)
+    {
+        if (role is null || !RoleFeatures.ContainsKey(role)) return false;
+        if (action == PermissionAction.Delete || feature == "Tài khoản & phân quyền") return false;
+        var permission = permissions.FirstOrDefault(item => string.Equals(item.Feature, feature, StringComparison.Ordinal));
+        return permission is { IsCustom: true } && action switch
+        {
+            PermissionAction.View => permission.CanView,
+            PermissionAction.Create => permission.CanCreate,
+            PermissionAction.Edit => permission.CanEdit,
+            _ => false
+        };
+    }
+
     public static bool IsAllowed(string? role, IEnumerable<PhongKham.Model.ClinicPermissionModel> permissions,
         string feature, PermissionAction action)
     {
@@ -69,7 +103,8 @@ public static class PermissionPolicy
         if (role == "Admin") return true;
         // Quyền xóa chỉ dành cho Admin.
         if (action == PermissionAction.Delete) return false;
-        // Quyền theo tài khoản không được vượt quá vai trò.
+        if (IsGranted(role, permissions, feature, action)) return true;
+        // Ngoài phần được cấp thêm, quyền theo vai trò như bình thường.
         if (role is null || !RoleFeatures.TryGetValue(role, out var features) || !features.Contains(feature))
             return false;
         if (!IsActionAllowedForRole(role, feature, action)) return false;

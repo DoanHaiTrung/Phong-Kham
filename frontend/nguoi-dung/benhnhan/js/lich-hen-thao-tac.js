@@ -1,7 +1,7 @@
 /* Nút "Xem chi tiết" / "Đặt lịch nhắc" cho từng lịch hẹn và form bệnh nhân tự sửa hồ sơ. */
 (function () {
     "use strict";
-    const EDIT_WINDOW_MS = 2 * 60 * 60 * 1000;
+    const EDIT_WINDOW_MS = 30 * 60 * 1000;
     const pick = (item, key) => item?.[key] ?? item?.[key[0].toUpperCase() + key.slice(1)] ?? "";
     const dateText = (value) => {
         const date = new Date(value);
@@ -64,7 +64,7 @@
 
     const canEdit = (appointment) => {
         const booked = new Date(pick(appointment, "bookedAt")).getTime();
-        return ["Chờ xác nhận", "Chờ phân công"].includes(pick(appointment, "status"))
+        return pick(appointment, "status") === "Đã đặt lịch"
             && Number.isFinite(booked) && Date.now() <= booked + EDIT_WINDOW_MS;
     };
 
@@ -89,7 +89,7 @@
                 const deadline = new Date(new Date(pick(appointment, "bookedAt")).getTime() + EDIT_WINDOW_MS);
                 actions.append(el("small", "", `Bạn được sửa đến ${dateText(deadline)}.`),
                     button("Sửa", "patient-action pa-edit", () => void showEditForm(appointment, reload)));
-            } else actions.append(el("small", "", "Lịch này không còn sửa được (quá 2 giờ kể từ lúc đăng ký hoặc đã được tiếp nhận)."));
+            } else actions.append(el("small", "", "Lịch này không còn sửa được (quá 30 phút kể từ lúc đăng ký hoặc đã được tiếp nhận)."));
             body.append(actions);
             // Trang lịch hẹn có sẵn hàm hiển thị kết quả khám của lịch đã khám.
             if (typeof appendEncounterDetails === "function") {
@@ -106,6 +106,54 @@
         }
     }
 
+    // Danh sách dịch vụ theo khoa đang chọn, có "Chọn tất cả" và tạm tính.
+    function servicePicker(services, chosen) {
+        const node = el("div", "pa-field");
+        const all = input("checkbox");
+        const list = el("div", "service-picker");
+        const total = el("div", "service-total");
+        const option = (box, text, price, extra) => {
+            const label = el("label", `service-option${extra || ""}`);
+            label.append(box, el("span", "", text));
+            if (price !== undefined) label.append(el("b", "", price));
+            return label;
+        };
+        const money = (amount) => `${Number(amount || 0).toLocaleString("vi-VN")} đ`;
+        let shown = [];
+        const refresh = () => {
+            all.checked = shown.length > 0 && shown.every((item) => chosen.has(pick(item, "id")));
+            total.textContent = `Tạm tính dịch vụ: ${money(shown.filter((item) => chosen.has(pick(item, "id")))
+                .reduce((sum, item) => sum + Number(pick(item, "price") || 0), 0))}`;
+        };
+        const show = (specialty) => {
+            shown = [...services.filter((item) => pick(item, "specialty") === specialty),
+                ...services.filter((item) => !pick(item, "specialty"))];
+            const ids = new Set(shown.map((item) => pick(item, "id")));
+            [...chosen].forEach((id) => { if (!ids.has(id)) chosen.delete(id); });
+            list.replaceChildren(...shown.map((item) => {
+                const box = input("checkbox");
+                box.value = pick(item, "id");
+                box.checked = chosen.has(box.value);
+                box.addEventListener("change", () => {
+                    if (box.checked) chosen.add(box.value); else chosen.delete(box.value);
+                    refresh();
+                });
+                const common = pick(item, "specialty") ? "" : " (dùng chung)";
+                return option(box, pick(item, "name") + common, money(pick(item, "price")));
+            }));
+            refresh();
+        };
+        all.addEventListener("change", () => {
+            list.querySelectorAll("input").forEach((box) => {
+                box.checked = all.checked;
+                if (all.checked) chosen.add(box.value); else chosen.delete(box.value);
+            });
+            refresh();
+        });
+        node.append(el("span", "", "Dịch vụ"), option(all, "Chọn tất cả", undefined, " service-all"), list, total);
+        return { node, show };
+    }
+
     async function showEditForm(appointment, reload) {
         const { body, dialog } = openDialog(`Sửa lịch ${pick(appointment, "code")}`);
         const form = el("form", "pa-form");
@@ -119,19 +167,25 @@
         reason.name = "reason";
         reason.maxLength = 500;
         reason.value = pick(appointment, "reason");
-        const message = el("p", "pa-message");
+        const message = el("p", "pa-message", "Đang tải dịch vụ…");
         const save = el("button", "patient-action", "Lưu thay đổi");
         save.type = "submit";
-        form.append(field("Thời gian khám", time), field("Chuyên khoa", specialty), field("Lý do khám", reason), message, save);
+        save.disabled = true;
+        const chosen = new Set(String(pick(appointment, "serviceCodes")).split(",").filter(Boolean));
+        const holder = el("div");
+        form.append(field("Thời gian khám", time), field("Chuyên khoa", specialty), holder, field("Lý do khám", reason), message, save);
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
+            message.className = "pa-message error";
+            if (!chosen.size) { message.textContent = "Chọn ít nhất một dịch vụ."; return; }
             save.disabled = true;
             message.className = "pa-message";
             message.textContent = "Đang cập nhật…";
             try {
                 await patientApi(`/portal/appointments/${encodeURIComponent(pick(appointment, "id"))}`, {
                     method: "PUT",
-                    body: JSON.stringify({ specialty: specialty.value, startAt: new Date(time.value).toISOString(), reason: reason.value.trim() })
+                    body: JSON.stringify({ specialty: specialty.value, startAt: new Date(time.value).toISOString(),
+                        reason: reason.value.trim(), serviceIds: [...chosen] })
                 });
                 dialog.close();
                 await reload();
@@ -142,12 +196,22 @@
             }
         });
         body.append(form);
+        const rows = (data) => Array.isArray(data) ? data : data?.items ?? [];
         try {
-            const list = await patientApi("/specialties");
-            (Array.isArray(list) ? list : list?.items ?? []).map((item) => pick(item, "name"))
+            const [specialties, services] = await Promise.all([patientApi("/specialties"), patientApi("/services")]);
+            rows(specialties).map((item) => pick(item, "name"))
                 .filter((name) => name && name !== current)
                 .forEach((name) => specialty.append(new Option(name, name)));
-        } catch { /* Giữ chuyên khoa hiện tại nếu không tải được danh sách. */ }
+            const picker = servicePicker(rows(services).filter((item) => pick(item, "isActive") !== false), chosen);
+            specialty.addEventListener("change", () => picker.show(specialty.value));
+            holder.append(picker.node);
+            picker.show(specialty.value);
+            message.textContent = "";
+            save.disabled = false;
+        } catch (error) {
+            message.className = "pa-message error";
+            message.textContent = error.message || "Không tải được danh sách dịch vụ.";
+        }
     }
 
     function showReminder(id) {
@@ -199,61 +263,4 @@
         });
     };
 
-    function showProfileForm(profile, onSaved) {
-        const { body, dialog } = openDialog("Sửa thông tin hồ sơ");
-        const form = el("form", "pa-form");
-        const citizen = input("text", pick(profile, "citizenId"));
-        citizen.name = "citizenId";
-        citizen.readOnly = true;
-        citizen.disabled = true;
-        const name = input("text", pick(profile, "name"), true);
-        name.name = "name"; name.maxLength = 150; name.minLength = 2;
-        const birth = input("date", String(pick(profile, "dateOfBirth")).slice(0, 10));
-        birth.name = "dateOfBirth"; birth.min = "1900-01-01"; birth.max = toLocalInput(new Date()).slice(0, 10);
-        const phone = input("tel", pick(profile, "phone"), true);
-        phone.name = "phone"; phone.pattern = "0[0-9]{9}"; phone.maxLength = 10; phone.title = "10 chữ số, bắt đầu bằng 0";
-        const email = input("email", pick(profile, "email"));
-        email.name = "email"; email.maxLength = 150;
-        const message = el("p", "pa-message");
-        const save = el("button", "patient-action", "Lưu thông tin");
-        save.type = "submit";
-        form.append(field("CCCD / CMND (không được sửa)", citizen), field("Họ tên", name), field("Ngày sinh", birth),
-            field("Số điện thoại", phone), field("Email", email), message, save);
-        form.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            save.disabled = true;
-            message.className = "pa-message";
-            message.textContent = "Đang lưu…";
-            try {
-                await patientApi("/portal/profile", {
-                    method: "PUT",
-                    body: JSON.stringify({ name: name.value.trim(), dateOfBirth: birth.value || null, phone: phone.value.trim(), email: email.value.trim() })
-                });
-                dialog.close();
-                await onSaved();
-            } catch (error) {
-                message.className = "pa-message error";
-                message.textContent = error.message || "Không thể lưu hồ sơ.";
-                save.disabled = false;
-            }
-        });
-        body.append(form);
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-        const panel = document.querySelector(".profile-details .panel-head");
-        if (!panel) return;
-        const edit = button("Sửa thông tin", "patient-action pa-profile-edit", async () => {
-            edit.disabled = true;
-            try {
-                showProfileForm(await patientApi("/portal/profile"), async () => {
-                    if (typeof loadPatientProfile === "function") await loadPatientProfile();
-                });
-            } catch (error) {
-                const box = document.querySelector("#patientPortalError");
-                if (box) { box.hidden = false; box.textContent = error.message || "Không thể tải hồ sơ."; }
-            } finally { edit.disabled = false; }
-        });
-        panel.append(edit);
-    });
 })();

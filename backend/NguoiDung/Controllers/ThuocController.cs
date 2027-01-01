@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Linq;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PhongKham.API;
 using PhongKham.BLL;
@@ -14,12 +15,15 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
 {
     // Nhân viên y tế được xem danh mục thuốc.
     [HttpGet("thuoc/getall")]
-    [PermissionAuthorize("Kho thuốc")]
+    [ThongDiep("Tải danh sách thuốc thành công.")]
+    [PermissionAuthorize("Đơn thuốc|Kho thuốc")]
     public ActionResult<IReadOnlyList<ClinicDrugModel>> GetDrugs()
     {
         try
         {
-            return Ok(Clinic.GetDrugs());
+            // Người kê đơn chỉ thấy thuốc đang dùng; người giữ kho thấy tất cả.
+            var drugs = Clinic.GetDrugs();
+            return Ok(User.IsInRole("Bác sĩ") ? drugs.Where(drug => drug.IsActive).ToList() : drugs);
         }
         catch (Exception exception)
         {
@@ -28,6 +32,7 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
     }
 
     [HttpGet("thuoc/count")]
+    [ThongDiep("Đã đếm số thuốc.")]
     [PermissionAuthorize("Kho thuốc")]
     public ActionResult<long> GetDrugCount()
     {
@@ -42,9 +47,10 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
     }
 
     // Trả chi tiết thuốc theo mã.
-    [HttpGet("thuoc/{id}")]
+    [HttpGet("thuoc/{MaThuoc}")]
+    [ThongDiep("Tải thuốc thành công.")]
     [PermissionAuthorize("Kho thuốc")]
-    public ActionResult<ClinicDrugModel> GetDrug(string id)
+    public ActionResult<ClinicDrugModel> GetDrug([FromRoute(Name = "MaThuoc")] string id)
     {
         try
         {
@@ -58,9 +64,9 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
     }
 
     // Dược sĩ thêm thuốc vào danh mục.
-    [HttpPost("duocsi/thuoc")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Kho thuốc", PermissionAction.Create)]
+    [HttpPost("thuoc")]
+    [ThongDiep("Đã thêm thuốc.")]
+    [PermissionAuthorize("Kho thuốc", PermissionAction.Create, Roles = "Admin")]
     public ActionResult CreateDrug([FromBody] SaveClinicDrugRequest request)
     {
         try
@@ -74,10 +80,10 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
     }
 
     // Cập nhật thông tin và tồn kho thuốc.
-    [HttpPut("duocsi/thuoc/{id}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Kho thuốc", PermissionAction.Edit)]
-    public ActionResult UpdateDrug(string id, [FromBody] SaveClinicDrugRequest request)
+    [HttpPut("thuoc/{MaThuoc}")]
+    [ThongDiep("Đã cập nhật thuốc.")]
+    [PermissionAuthorize("Kho thuốc", PermissionAction.Edit, Roles = "Admin")]
+    public ActionResult UpdateDrug([FromRoute(Name = "MaThuoc")] string id, [FromBody] SaveClinicDrugRequest request)
     {
         try
         {
@@ -89,9 +95,9 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
         }
     }
 
-    [HttpPost("duocsi/kho/giaodich")]
-    [Authorize(Roles = "Dược sĩ,Admin")]
-    [PermissionAuthorize("Kho thuốc", PermissionAction.Edit)]
+    [HttpPost("kho/giaodich")]
+    [ThongDiep("Đã ghi nhận giao dịch kho.")]
+    [PermissionAuthorize("Kho thuốc", PermissionAction.Edit, Roles = "Dược sĩ,Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -112,10 +118,10 @@ public sealed class ThuocController(IClinicBusiness clinic) : ControllerNenPhong
     }
 
     // Ngừng hoạt động thuốc khỏi danh mục.
-    [HttpDelete("duocsi/thuoc/{id}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Kho thuốc", PermissionAction.Delete)]
-    public ActionResult DeleteDrug(string id)
+    [HttpDelete("thuoc/{MaThuoc}")]
+    [ThongDiep("Đã xóa thuốc.")]
+    [PermissionAuthorize("Kho thuốc", PermissionAction.Delete, Roles = "Admin")]
+    public ActionResult DeleteDrug([FromRoute(Name = "MaThuoc")] string id)
     {
         try
         {

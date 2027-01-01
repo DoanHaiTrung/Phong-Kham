@@ -15,13 +15,17 @@
                     url: (window.MEDCARE_API_BASE || "") + path,
                     data: data,
                     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }
-                }).then(function (response) { return response.data; }, function (response) {
+                }).then(function (response) {
+                    if (method !== "GET" && response.data) window.baoThanhCong(window.doiTenTruong(response.data).message);
+                    return window.moGoi(response.data);
+                }, function (response) {
                     if (response.status === 401) {
                         localStorage.removeItem("token");
                         localStorage.removeItem("currentUser");
                         window.location.replace(loginPath);
                     }
-                    var message = response.data && (response.data.message || response.data.detail || response.data.title);
+                    var loi = window.moGoi(response.data);
+                    var message = loi && (loi.message || loi.detail || loi.title);
                     if (!message && typeof response.data === "string") message = response.data;
                     return $q.reject(new Error(message || "Không thể kết nối máy chủ (" + response.status + ")."));
                 });
@@ -32,7 +36,7 @@
                 delete: function (path) { return request("DELETE", path); } };
         }])
         .controller("BookingController", ["$scope", "ClinicApi", function ($scope, api) {
-            $scope.form = { specialty: "", startAt: "", reason: "" };
+            $scope.form = { specialty: null, startAt: "", reason: "" };
             var earliest = new Date(Date.now() + 60 * 60 * 1000);
             $scope.minStartAt = new Date(earliest.getTime() - earliest.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
             $scope.services = [];
@@ -60,12 +64,42 @@
                 else $scope.selectedServices.push(service);
                 updateTotal();
             };
+            $scope.specialtyOf = function (item) { return item.Specialty || item.specialty || ""; };
+            // Dịch vụ của khoa đang chọn đứng trước, sau đó là dịch vụ dùng chung.
+            function specialtyServices() {
+                var chosen = $scope.form.specialty;
+                if (!chosen) return [];
+                var own = $scope.services.filter(function (item) { return $scope.specialtyOf(item) === chosen; });
+                return own.concat($scope.services.filter(function (item) { return !$scope.specialtyOf(item); }));
+            }
             $scope.visibleServices = function () {
                 var term = ($scope.searchText || "").toLocaleLowerCase("vi");
-                return $scope.services.filter(function (item) {
+                return specialtyServices().filter(function (item) {
                     return !term || String($scope.nameOf(item)).toLocaleLowerCase("vi").indexOf(term) >= 0;
                 });
             };
+            $scope.allSelected = function () {
+                var list = $scope.visibleServices();
+                return list.length > 0 && list.every($scope.isSelected);
+            };
+            $scope.toggleAll = function () {
+                var list = $scope.visibleServices(), select = !$scope.allSelected();
+                list.forEach(function (service) {
+                    if ($scope.isSelected(service) !== select) $scope.toggleService(service);
+                });
+            };
+            $scope.doctorHint = function () {
+                var found = $scope.specialties.filter(function (item) { return $scope.nameOf(item) === $scope.form.specialty; })[0];
+                if (!found) return "";
+                var names = found.Doctors || found.doctors;
+                return names ? "Bác sĩ của khoa: " + names : "Khoa này hiện chưa có bác sĩ.";
+            };
+            // Đổi khoa thì bỏ các dịch vụ không thuộc khoa mới.
+            $scope.$watch("form.specialty", function () {
+                var allowed = specialtyServices().map($scope.idOf);
+                $scope.selectedServices = $scope.selectedServices.filter(function (item) { return allowed.indexOf($scope.idOf(item)) >= 0; });
+                updateTotal();
+            });
             $scope.open = function () {
                 $scope.message = "";
                 var panel = document.getElementById("bookingPanel");
@@ -105,7 +139,7 @@
                 }).then(function (result) {
                     $scope.message = result && result.message
                         || "Đặt lịch thành công. Lễ tân sẽ kiểm tra và xác nhận lịch của bạn.";
-                    $scope.form = { specialty: "", startAt: "", reason: "" };
+                    $scope.form = { specialty: null, startAt: "", reason: "" };
                     $scope.selectedServices = [];
                     updateTotal();
                     if (typeof window.loadPatientPageTable === "function") {
@@ -125,69 +159,5 @@
             api.get("/dichvu/getall").then(function (data) { $scope.services = data || []; })
                 .catch(function (error) { $scope.message = error.message; });
             api.get("/chuyenkhoa/getall").then(function (data) { $scope.specialties = data || []; });
-        }])
-        .controller("ServiceCatalogController", ["$scope", "ClinicApi", function ($scope, api) {
-            function field(item, key) { return item && (item[key] !== undefined ? item[key] : item[key[0].toLowerCase() + key.slice(1)]); }
-            $scope.items = [];
-            $scope.searchText = "";
-            $scope.form = { id: "", name: "", group: "", price: 0, isActive: true };
-            $scope.message = "";
-            $scope.dialogTitle = "Thêm dịch vụ";
-            $scope.loading = false;
-            $scope.money = function (value) { return Number(value || 0).toLocaleString("vi-VN") + " đ"; };
-            $scope.visibleItems = function () {
-                var term = String($scope.searchText || "").toLocaleLowerCase("vi");
-                return $scope.items.filter(function (item) {
-                    return String(field(item, "Name") || "").toLocaleLowerCase("vi").indexOf(term) >= 0;
-                });
-            };
-            $scope.load = function () {
-                $scope.loading = true;
-                api.get("/dichvu/getall").then(function (data) { $scope.items = data || []; })
-                    .catch(function (error) { $scope.message = error.message; })
-                    .finally(function () { $scope.loading = false; });
-            };
-            $scope.open = function (item) {
-                $scope.dialogTitle = item ? "Cập nhật dịch vụ" : "Thêm dịch vụ";
-                $scope.form = item ? {
-                    id: field(item, "Id"), name: field(item, "Name"), group: field(item, "Group"),
-                    price: Number(field(item, "Price") || 0), isActive: field(item, "IsActive") !== false
-                } : { id: "", name: "", group: "", price: 0, isActive: true };
-                $scope.message = "";
-                document.getElementById("serviceDialog").showModal();
-            };
-            $scope.close = function () { document.getElementById("serviceDialog").close(); };
-            $scope.detail = function (item) {
-                api.get("/dichvu/" + encodeURIComponent(field(item, "Id"))).then(function (result) {
-                    var row = Array.isArray(result) ? result[0] : result;
-                    row = row || item;
-                    window.alert("Mã: " + field(row, "Id") + "\nTên: " + field(row, "Name")
-                        + "\nNhóm: " + field(row, "Group") + "\nGiá: " + $scope.money(field(row, "Price")));
-                }).catch(function (error) { $scope.message = error.message; });
-            };
-            $scope.save = function () {
-                if ($scope.loading) return;
-                if (!$scope.form.name || Number($scope.form.price) < 0) {
-                    $scope.message = "Vui lòng nhập tên dịch vụ và giá hợp lệ."; return;
-                }
-                $scope.loading = true;
-                var body = { name: $scope.form.name.trim(), group: $scope.form.group,
-                    price: Number($scope.form.price), isActive: !!$scope.form.isActive };
-                var operation = $scope.form.id
-                    ? api.put("/quantri/dichvu/" + encodeURIComponent($scope.form.id), body)
-                    : api.post("/quantri/dichvu", body);
-                operation.then(function () { $scope.close(); return $scope.load(); })
-                    .catch(function (error) { $scope.message = error.message; })
-                    .finally(function () { $scope.loading = false; });
-            };
-            $scope.remove = function (item) {
-                if (!window.confirm("Ngừng hoạt động dịch vụ \"" + field(item, "Name") + "\"?")) return;
-                $scope.loading = true;
-                api.delete("/quantri/dichvu/" + encodeURIComponent(field(item, "Id")))
-                    .then(function () { return $scope.load(); })
-                    .catch(function (error) { $scope.message = error.message; })
-                    .finally(function () { $scope.loading = false; });
-            };
-            $scope.load();
         }]);
 })();

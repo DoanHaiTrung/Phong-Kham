@@ -11,9 +11,9 @@
                     url: gatewayUrl + "/" + String(path || "").replace(/^\/+/, ""),
                     data: data
                 }).then(function (response) {
-                    return response.data;
+                    return window.moGoi(response.data);
                 }, function (response) {
-                    var body = response.data;
+                    var body = window.moGoi(response.data);
                     var message = body && (body.message || body.title || body.detail);
                     if (!message && typeof body === "string") message = body;
                     var error = new Error(message || "Không thể kết nối Gateway (" + response.status + ").");

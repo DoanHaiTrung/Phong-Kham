@@ -36,7 +36,9 @@ public static class MauEmail
             if (tin.StartAt is { } gio) // CSDL lưu giờ UTC, hiển thị giờ Việt Nam.
                 Dong(html, "Thời gian khám", gio.AddHours(7).ToString("HH:mm 'ngày' dd/MM/yyyy", CultureInfo.InvariantCulture));
             Dong(html, "Chuyên khoa", tin.Specialty);
-            Dong(html, "Bác sĩ", tin.Doctor);
+            // Lịch chưa có bác sĩ thì bỏ hẳn dòng này, không ghi "Chưa phân công".
+            if (!string.Equals(tin.Doctor?.Trim(), "Chưa phân công", StringComparison.OrdinalIgnoreCase))
+                Dong(html, "Bác sĩ", tin.Doctor);
             Dong(html, "Dịch vụ", tin.ServiceSummary);
             html.Append("</table>")
                 .Append($"<p style=\"margin:16px 0 0;line-height:1.5\">{H(LoiDan)}</p>");

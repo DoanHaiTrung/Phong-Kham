@@ -44,12 +44,11 @@ public sealed class ApiKeyMiddleware(RequestDelegate next)
                 statusCode);
 
             context.Response.StatusCode = statusCode;
-            await context.Response.WriteAsJsonAsync(new ProblemDetails
+            await context.Response.WriteAsJsonAsync(new
             {
-                Status = statusCode,
-                Title = statusCode == StatusCodes.Status401Unauthorized
-                    ? "A bearer token or API key is required."
-                    : "The API key is invalid."
+                message = statusCode == StatusCodes.Status401Unauthorized
+                    ? "Bạn cần đăng nhập để dùng chức năng này."
+                    : "Mã API key không hợp lệ."
             });
             return;
         }

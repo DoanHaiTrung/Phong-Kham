@@ -32,7 +32,7 @@ function showPrescriptionTableMessage(message) {
 
 async function loadPrescriptionPage() {
     const currentRole = getCurrentRole();
-    const canManage = ["Bác sĩ", "Admin"].includes(currentRole);
+    const canManage = coQuyen("Đơn thuốc", ["Bác sĩ", "Admin"]);
     const table = document.querySelector("#prescriptionsTable");
     const statusFilter = document.querySelector("#prescriptionStatusFilter");
     const searchInput = document.querySelector("#prescriptionSearch");
@@ -119,11 +119,11 @@ async function loadPrescriptionPage() {
 
     async function deletePrescriptionFromList(item, button) {
         const id = prescriptionValue(item, "id");
-        if (!window.confirm(`Bạn có chắc muốn xóa đơn thuốc ${businessCode("DT", id, prescriptionValue(item, "code"), 6)}?`)) return;
+        if (!await confirmBox(`Chuyển đơn thuốc ${businessCode("DT", id, prescriptionValue(item, "code"), 6)} vào thùng rác? Có thể khôi phục trong 30 ngày.`)) return;
         button.disabled = true;
         try {
             await requestApi(`/prescriptions/${encodeURIComponent(id)}`, { method: "DELETE" });
-            showToast("Đã xóa đơn thuốc.");
+            showToast("Đã chuyển đơn thuốc vào thùng rác.");
             await loadPage(true);
         } catch (error) {
             button.disabled = false;
@@ -270,7 +270,7 @@ async function openPrescriptionForm(selectedEncounterId = "", existingPrescripti
         showToast("Chỉ bác sĩ mới được kê hoặc sửa đơn thuốc.");
         return;
     }
-    const drugCatalogPath = getCurrentRole() === "Bác sĩ" ? "/bac-si/thuoc" : "/drugs";
+    const drugCatalogPath = "/drugs";
     const [encounters, drugs] = await Promise.all([
         requestApi("/encounters"),
         requestApi(drugCatalogPath)
@@ -531,11 +531,11 @@ async function openPrescriptionDetail(id) {
     modal.querySelector("[data-close]").addEventListener("click", () => modal.remove());
     modal.querySelector("#printPrescription").addEventListener("click", () => printPrescription(prescription));
     const currentRole = getCurrentRole();
-    const canManage = ["Bác sĩ", "Admin"].includes(currentRole);
+    const canManage = coQuyen("Đơn thuốc", ["Bác sĩ", "Admin"]);
     const canEdit = ["Chờ cấp phát", "Cần đổi thuốc"].includes(prescription.status) && prescription.paymentStatus !== "Đã thanh toán";
     // Cấp phát được cả khi hóa đơn đã lập nhưng chưa thu (giống sp_DonThuoc_CapPhat); đã thu tiền thì không.
     const canDispense = ["Chờ cấp phát", "Chờ thuốc"].includes(prescription.status) && prescription.paymentStatus !== "Đã thanh toán";
-    if (["Dược sĩ", "Admin"].includes(currentRole) && canDispense) {
+    if (coQuyen("Kho thuốc", ["Dược sĩ", "Admin"]) && canDispense) {
         const dispenseButton = document.createElement("button");
         dispenseButton.type = "button";
         dispenseButton.className = "btn btn-success btn-sm";
@@ -579,11 +579,11 @@ async function openPrescriptionDetail(id) {
             const deleteButton = document.createElement("button");
             deleteButton.type = "button"; deleteButton.className = "btn btn-danger btn-sm"; deleteButton.textContent = "Xóa đơn";
             deleteButton.addEventListener("click", async () => {
-                if (!window.confirm("Xác nhận xóa đơn thuốc này?")) return;
+                if (!await confirmBox("Chuyển đơn thuốc này vào thùng rác? Có thể khôi phục trong 30 ngày.")) return;
                 try {
                     await requestApi(`/prescriptions/${encodeURIComponent(prescription.id)}`, { method: "DELETE" });
                     modal.remove();
-                    showToast("Đã xóa đơn thuốc.");
+                    showToast("Đã chuyển đơn thuốc vào thùng rác.");
                     await loadPrescriptionPage();
                 } catch (error) { showToast(error.message); }
             });
@@ -626,7 +626,7 @@ function showShortagePanel(modal, prescription, shortages, withActions) {
             button.className = "btn btn-outline btn-sm";
             button.textContent = label;
             button.addEventListener("click", async () => {
-                if (action === "muangoai" && !window.confirm("Đóng đơn để bệnh nhân mua ngoài cả đơn? Không hoàn tác được.")) return;
+                if (action === "muangoai" && !await confirmBox("Đóng đơn để bệnh nhân mua ngoài cả đơn? Không hoàn tác được.")) return;
                 actions.querySelectorAll("button").forEach((node) => { node.disabled = true; });
                 try {
                     const result = await requestApi(`/prescriptions/${encodeURIComponent(prescription.id)}/xulythieu`,

@@ -6,7 +6,7 @@ const authMessage = document.querySelector("#authMessage");
 async function readApiResponse(response) {
     const body = await response.text();
     if (!body) return {};
-    try { return JSON.parse(body); } catch { return { message: body }; }
+    try { return window.moGoi(JSON.parse(body)); } catch { return { message: body }; }
 }
 
 function apiErrorMessage(payload, fallback) {
@@ -109,6 +109,73 @@ const resetCodeForm = document.querySelector("#resetCodeForm");
 const newPasswordForm = document.querySelector("#newPasswordForm");
 const resetCodeBackWrap = document.querySelector("#resetCodeBackWrap");
 
+// Mã khôi phục: hết 5 phút hoặc nhập sai 3 lần thì tự quay về hộp đăng nhập.
+const RESET_CODE_MS = 5 * 60 * 1000;
+const RESET_CODE_TRIES = 3;
+let resetDeadline = 0;
+let resetTimer = null;
+let resetWrong = 0;
+
+function startResetCode() {
+    stopResetCode();
+    resetWrong = 0;
+    resetDeadline = Date.now() + RESET_CODE_MS;
+    showResetCountdown();
+    resetTimer = setInterval(showResetCountdown, 1000);
+}
+
+function stopResetCode() {
+    clearInterval(resetTimer);
+    resetTimer = null;
+}
+
+function showResetCountdown() {
+    const seconds = Math.ceil((resetDeadline - Date.now()) / 1000);
+    if (seconds <= 0) {
+        backToLogin("Mã xác minh đã hết hạn. Vui lòng bấm \"Quên mật khẩu?\" để nhận mã mới.");
+        return;
+    }
+    const left = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    document.querySelector("#resetCodeTimer").textContent = `Mã còn hiệu lực trong ${left}`;
+    document.querySelector("#newPasswordTimer").textContent = `Mã còn hiệu lực trong ${left}`;
+}
+
+// Xóa toàn bộ bước khôi phục đang làm dở.
+function clearRecovery() {
+    stopResetCode();
+    resetCodeForm.reset();
+    newPasswordForm.reset();
+    forgotForm.reset();
+    [resetCodeForm, newPasswordForm].forEach((form) => form.querySelectorAll("input[type=hidden]").forEach((input) => { input.value = ""; }));
+    resetCodeForm.classList.add("hidden");
+    newPasswordForm.classList.add("hidden");
+    resetCodeBackWrap.classList.add("hidden");
+    forgotForm.classList.remove("hidden");
+    forgotMethod.dispatchEvent(new Event("change"));
+}
+
+function backToLogin(message) {
+    clearRecovery();
+    switchAuthPanel("login");
+    showMessage(message, true);
+}
+
+// Đếm số lần sai; đủ 3 lần thì máy chủ đã hủy mã, giao diện quay về đăng nhập.
+function countWrongCode() {
+    resetWrong += 1;
+    if (resetWrong >= RESET_CODE_TRIES) {
+        backToLogin("Bạn đã nhập sai 3 lần nên mã này bị hủy. Vui lòng bấm \"Quên mật khẩu?\" để nhận mã mới.");
+        return;
+    }
+    showMessage(`Mã xác minh không đúng. Bạn còn ${RESET_CODE_TRIES - resetWrong} lần thử.`, true);
+    resetCodeForm.elements.code.select();
+}
+
+authTabs.forEach((tab) => {
+    // Rời khỏi phần khôi phục thì dừng đếm giờ và xóa mã đã nhập.
+    tab.addEventListener("click", () => { if (tab.dataset.authTab !== "forgot" && resetTimer) clearRecovery(); });
+});
+
 forgotMethod.addEventListener("change", () => {
     const usePhone = forgotMethod.value === "phone";
     const emailInput = forgotForm.elements.email;
@@ -150,6 +217,7 @@ forgotForm.addEventListener("submit", async (event) => {
             resetCodeBackWrap.classList.remove("hidden");
             document.querySelector("#resetCodeHint").textContent = result.message || `Nhập mã 6 số vừa được gửi đến ${usePhone ? "điện thoại" : "email"}. Mã có hiệu lực trong 5 phút.`;
             resetCodeForm.elements.code.focus();
+            startResetCode();
             return;
         }
 
@@ -161,12 +229,7 @@ forgotForm.addEventListener("submit", async (event) => {
 });
 
 document.querySelector("#resetCodeBack").addEventListener("click", () => {
-    resetCodeForm.reset();
-    newPasswordForm.reset();
-    resetCodeForm.classList.add("hidden");
-    newPasswordForm.classList.add("hidden");
-    resetCodeBackWrap.classList.add("hidden");
-    forgotForm.classList.remove("hidden");
+    clearRecovery();
     clearMessage();
 });
 
@@ -191,8 +254,10 @@ resetCodeForm.addEventListener("submit", async (event) => {
             body: JSON.stringify(contact)
         });
         const result = await readApiResponse(response);
+        if (!resetTimer) return; // mã đã hết hạn trong lúc chờ máy chủ
+        if (result.valid === false) { countWrongCode(); return; }
         if (!response.ok) {
-            showMessage(apiErrorMessage(result, "Mã xác minh không đúng hoặc đã hết hạn."), true);
+            showMessage(apiErrorMessage(result, "Không thể kiểm tra mã. Vui lòng thử lại."), true);
             return;
         }
 
@@ -240,14 +305,7 @@ newPasswordForm.addEventListener("submit", async (event) => {
             return;
         }
 
-        resetCodeForm.reset();
-        newPasswordForm.reset();
-        resetCodeForm.classList.add("hidden");
-        newPasswordForm.classList.add("hidden");
-        resetCodeBackWrap.classList.add("hidden");
-        forgotForm.classList.remove("hidden");
-        forgotForm.reset();
-        forgotMethod.dispatchEvent(new Event("change"));
+        clearRecovery();
         switchAuthPanel("login");
         showMessage("Đổi mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.");
     } catch {

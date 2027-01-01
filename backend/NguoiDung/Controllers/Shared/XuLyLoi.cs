@@ -17,7 +17,8 @@ public static class XuLyLoi
             logger.LogWarning(exception, "{Message} ({Path}, {StatusCode})", message, controller.Request.Path, status);
 
         // Lỗi nghiệp vụ đã biết thì trả lý do cụ thể, lỗi khác thì trả thông điệp của chức năng.
-        var text = status == StatusCodes.Status500InternalServerError ? message : $"{message} {detail}";
+        var text = ClinicExceptionHandler.LyDoSql(exception)
+            ?? (status == StatusCodes.Status500InternalServerError ? message : $"{message} {detail}");
         var problem = new ProblemDetails { Status = status, Title = title, Detail = text };
         problem.Extensions["message"] = text;
         problem.Extensions["traceId"] = controller.HttpContext.TraceIdentifier;

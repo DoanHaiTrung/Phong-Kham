@@ -14,6 +14,7 @@ public sealed class HoaDonController(IClinicBusiness clinic) : ControllerNenPhon
 {
     // Nhân viên thu phí được xem danh sách hóa đơn.
     [HttpGet("hoadon/getall")]
+    [ThongDiep("Tải danh sách hóa đơn thành công.")]
     [PermissionAuthorize("Hóa đơn")]
     public ActionResult<IReadOnlyList<ClinicInvoiceModel>> GetInvoices()
     {
@@ -28,20 +29,19 @@ public sealed class HoaDonController(IClinicBusiness clinic) : ControllerNenPhon
     }
 
     [HttpGet("hoadon/choketien")]
-    [Authorize(Roles = "Lễ tân,Admin")]
-    [PermissionAuthorize("Hóa đơn")]
+    [ThongDiep("Tải danh sách chờ thu phí thành công.")]
+    [PermissionAuthorize("Hóa đơn", Roles = "Lễ tân,Admin")]
     public ActionResult GetCompletedEncountersAwaitingInvoice()
     {
         try
         {
-            var encounters = Clinic.GetEncounters()
-                .Where(x => x.Status is "Hoàn thành" or "Đã hoàn thành")
+            // Gom mã lượt khám đã có hóa đơn/đơn thuốc một lần, rồi tra nhanh cho từng lượt khám.
+            var daXuLy = Clinic.GetInvoices(null, null, null, null, null).Select(x => x.EncounterId)
+                .Concat(Clinic.GetPrescriptions().Select(x => x.EncounterId))
+                .ToHashSet();
+            var ready = Clinic.GetEncounters()
+                .Where(x => x.Status is "Hoàn thành" or "Đã hoàn thành" && !daXuLy.Contains(x.Id))
                 .ToList();
-            var invoices = Clinic.GetInvoices(null, null, null, null, null);
-            var prescriptions = Clinic.GetPrescriptions();
-            var ready = encounters.Where(encounter =>
-                !invoices.Any(invoice => invoice.EncounterId == encounter.Id)
-                && !prescriptions.Any(prescription => prescription.EncounterId == encounter.Id));
             return Ok(ready);
         }
         catch (Exception exception)
@@ -51,9 +51,10 @@ public sealed class HoaDonController(IClinicBusiness clinic) : ControllerNenPhon
     }
 
     // Trả chi tiết hóa đơn theo mã.
-    [HttpGet("hoadon/{id}")]
+    [HttpGet("hoadon/{MaHoaDon}")]
+    [ThongDiep("Tải hóa đơn thành công.")]
     [PermissionAuthorize("Hóa đơn")]
-    public ActionResult<ClinicInvoiceModel> GetInvoice(string id)
+    public ActionResult<ClinicInvoiceModel> GetInvoice([FromRoute(Name = "MaHoaDon")] string id)
     {
         try
         {
@@ -67,8 +68,8 @@ public sealed class HoaDonController(IClinicBusiness clinic) : ControllerNenPhon
     }
 
     [HttpPost("hoadon")]
-    [Authorize(Roles = "Lễ tân,Admin")]
-    [PermissionAuthorize("Hóa đơn", PermissionAction.Create)]
+    [ThongDiep("Đã thêm hóa đơn.")]
+    [PermissionAuthorize("Hóa đơn", PermissionAction.Create, Roles = "Lễ tân,Admin")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -77,21 +78,21 @@ public sealed class HoaDonController(IClinicBusiness clinic) : ControllerNenPhon
         try
         {
             if (string.IsNullOrWhiteSpace(request.PatientId) || request.ExaminationFee < 0)
-                return BadRequest("Mã bệnh nhân và phí khám hợp lệ là bắt buộc để lập hóa đơn.");
+                return BadRequest(new { message = "Mã bệnh nhân và phí khám hợp lệ là bắt buộc để lập hóa đơn." });
             if (User.IsInRole("Lễ tân") && string.IsNullOrWhiteSpace(request.EncounterId))
-                return BadRequest("Lễ tân chỉ lập hóa đơn cho lượt khám đã hoàn thành.");
+                return BadRequest(new { message = "Lễ tân chỉ lập hóa đơn cho lượt khám đã hoàn thành." });
             if (!string.IsNullOrWhiteSpace(request.EncounterId))
             {
                 var encounter = Clinic.GetEncounter(request.EncounterId);
                 if (encounter is null || !string.Equals(encounter.PatientCode, request.PatientId, StringComparison.Ordinal))
-                    return BadRequest("Lượt khám không tồn tại hoặc không thuộc bệnh nhân đã chọn.");
+                    return BadRequest(new { message = "Lượt khám không tồn tại hoặc không thuộc bệnh nhân đã chọn." });
                 if (encounter.Status is not ("Hoàn thành" or "Đã hoàn thành"))
-                    return Conflict("Chỉ lập hóa đơn sau khi bác sĩ hoàn tất hồ sơ khám.");
+                    return Conflict(new { message = "Chỉ lập hóa đơn sau khi bác sĩ hoàn tất hồ sơ khám." });
                 if (Clinic.GetPrescriptions(request.PatientId).Any(item => item.EncounterId == request.EncounterId))
-                    return Conflict("Lượt khám có đơn thuốc; chờ dược sĩ xác nhận cấp phát hoặc ghi nhận chưa cấp, sau đó thu phí đơn thuốc.");
+                    return Conflict(new { message = "Lượt khám có đơn thuốc; chờ dược sĩ xác nhận cấp phát hoặc ghi nhận chưa cấp, sau đó thu phí đơn thuốc." });
             }
             var id = Clinic.CreateInvoice(request);
-            return CreatedAtAction(nameof(GetInvoice), new { id }, new { id });
+            return CreatedAtAction(nameof(GetInvoice), new { MaHoaDon = id }, new { id });
         }
         catch (Exception exception)
         {
@@ -99,18 +100,18 @@ public sealed class HoaDonController(IClinicBusiness clinic) : ControllerNenPhon
         }
     }
 
-    [HttpPut("hoadon/{id}/thanhtoan")]
-    [Authorize(Roles = "Lễ tân,Admin")]
-    [PermissionAuthorize("Hóa đơn", PermissionAction.Edit)]
+    [HttpPut("hoadon/{MaHoaDon}/thanhtoan")]
+    [ThongDiep("Thanh toán thành công.")]
+    [PermissionAuthorize("Hóa đơn", PermissionAction.Edit, Roles = "Lễ tân,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public ActionResult PayInvoice(string id, [FromBody] PayClinicInvoiceRequest request)
+    public ActionResult PayInvoice([FromRoute(Name = "MaHoaDon")] string id, [FromBody] PayClinicInvoiceRequest request)
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(request.PaymentMethod)) return BadRequest("Phương thức thanh toán là bắt buộc.");
+            if (string.IsNullOrWhiteSpace(request.PaymentMethod)) return BadRequest(new { message = "Phương thức thanh toán là bắt buộc." });
             if (!Clinic.PayInvoice(id, request.PaymentMethod.Trim())) return NotFound();
             var invoice = Clinic.GetInvoice(id);
             return invoice is null ? NotFound() : Ok(invoice);

@@ -134,17 +134,9 @@ public sealed class NotificationWorker(IServiceScopeFactory scopeFactory, IHttpC
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(notification.Recipient)
-                || !MailAddress.TryCreate(notification.Recipient, out _))
-            {
-                logger.LogWarning("Email notification {NotificationId} has an invalid recipient", notification.Id);
-                return false;
-            }
-
             using var client = new SmtpClient(configuration["Notifications:SmtpHost"] ?? "localhost",
                 configuration.GetValue("Notifications:SmtpPort", 1025))
             {
-                Timeout = configuration.GetValue("Notifications:SmtpTimeoutMilliseconds", 30000),
                 EnableSsl = configuration.GetValue("Notifications:EnableSsl", false),
                 Credentials = string.IsNullOrWhiteSpace(configuration["Notifications:SmtpUsername"])
                     ? CredentialCache.DefaultNetworkCredentials
@@ -161,10 +153,7 @@ public sealed class NotificationWorker(IServiceScopeFactory scopeFactory, IHttpC
             logger.LogInformation("Email notification sent to {Recipient}", notification.Recipient);
             return true;
         }
-        catch (Exception exception) when (exception is SmtpException
-            or InvalidOperationException
-            or FormatException
-            or TimeoutException)
+        catch (Exception exception) when (exception is SmtpException or InvalidOperationException or FormatException)
         {
             logger.LogWarning(exception, "Unable to send notification to {Recipient}", notification.Recipient);
             return false;

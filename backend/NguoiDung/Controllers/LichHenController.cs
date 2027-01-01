@@ -16,6 +16,7 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
 {
     // Giới hạn lịch theo bệnh nhân hoặc bác sĩ đang đăng nhập khi vai trò yêu cầu.
     [HttpGet("lichhen/getall")]
+    [ThongDiep("Tải danh sách lịch hẹn thành công.")]
     [PermissionAuthorize("Lịch hẹn")]
     public ActionResult<IReadOnlyList<ClinicAppointmentModel>> GetAppointments()
     {
@@ -36,6 +37,8 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
                     .Where(item => item.Status is "Đã check-in" or "Đang khám")
                     .Where(item => !string.IsNullOrWhiteSpace(department)
                         && string.Equals(item.Specialty?.Trim(), department, StringComparison.OrdinalIgnoreCase))
+                    // Hồ sơ đã có bác sĩ khác nhận thì không còn hiện.
+                    .Where(item => IsUnassignedDoctor(item.Doctor) || IsCurrentDoctor(item.Doctor))
                     .ToList();
             }
             return Ok(appointments);
@@ -47,9 +50,10 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
     }
 
     // Trả chi tiết lịch hẹn theo mã.
-    [HttpGet("lichhen/{id}")]
+    [HttpGet("lichhen/{MaLichHen}")]
+    [ThongDiep("Tải lịch hẹn thành công.")]
     [PermissionAuthorize("Lịch hẹn")]
-    public ActionResult<ClinicAppointmentModel> GetAppointment(string id)
+    public ActionResult<ClinicAppointmentModel> GetAppointment([FromRoute(Name = "MaLichHen")] string id)
     {
         try
         {
@@ -81,9 +85,9 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
     }
 
     // Chỉ Admin được tạo lịch thủ công; bệnh nhân dùng /api/benhnhan/lichhen.
-    [HttpPost("letan/lichhen")]
-    [Authorize(Roles = "Admin,Lễ tân")]
-    [PermissionAuthorize("Lịch hẹn", PermissionAction.Create)]
+    [HttpPost("lichhen")]
+    [ThongDiep("Đã thêm lịch hẹn.")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Create, Roles = "Admin,Lễ tân")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -93,8 +97,9 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
         {
             if (string.IsNullOrWhiteSpace(request.PatientId) || string.IsNullOrWhiteSpace(request.Specialty))
                 return BadRequest(new { message = "Mã bệnh nhân và chuyên khoa là bắt buộc." });
-            if (request.StartAt <= DateTime.UtcNow)
-                return BadRequest(new { message = "Thời gian hẹn phải nằm trong tương lai." });
+            // Khách tới quầy được đặt ngay giờ hiện tại, cho lệch tối đa 15 phút.
+            if (request.StartAt < DateTime.UtcNow.AddMinutes(-15))
+                return BadRequest(new { message = "Thời gian hẹn không được ở quá khứ." });
             if (Clinic.GetPatient(request.PatientId.Trim()) is null)
                 return NotFound(new { message = "Không tìm thấy hồ sơ bệnh nhân." });
 
@@ -102,7 +107,7 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
             request.Specialty = request.Specialty.Trim();
             request.Reason = request.Reason?.Trim() ?? "";
             // Lễ tân xác nhận trước; sau đó lịch mới xuất hiện trong danh sách bác sĩ.
-            request.Status = "Chờ xác nhận";
+            request.Status = "Đã đặt lịch";
             if (request.ServiceIds is null || request.ServiceIds.Count == 0)
                 return CreatedResponse(() => Clinic.CreateAppointment(request));
 
@@ -118,57 +123,42 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
         }
     }
 
-    [HttpPost("letan/lichhen/{id}/xacnhan")]
-    [Authorize(Roles = "Admin,Lễ tân")]
-    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public ActionResult ReceptionConfirmAppointment(string id)
+    // Bệnh nhân đã tới: chuyển hồ sơ sang hàng đợi bác sĩ.
+    [HttpPost("lichhen/{MaLichHen}/checkin")]
+    [ThongDiep("Đã check-in bệnh nhân.")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit, Roles = "Admin,Lễ tân")]
+    public ActionResult CheckIn([FromRoute(Name = "MaLichHen")] string id) => TiepNhan(id, Clinic.ReceptionConfirmAppointment, "Đã check-in");
+
+    [HttpPost("lichhen/{MaLichHen}/khongtoi")]
+    [ThongDiep("Đã đánh dấu bệnh nhân không tới.")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit, Roles = "Admin,Lễ tân")]
+    public ActionResult Absent([FromRoute(Name = "MaLichHen")] string id) => TiepNhan(id, Clinic.MarkAppointmentAbsent, "Không tới");
+
+    // Bấm nhầm được hoàn tác trong 1 giờ.
+    [HttpPost("lichhen/{MaLichHen}/hoantac")]
+    [ThongDiep("Đã hoàn tác.")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit, Roles = "Admin,Lễ tân")]
+    public ActionResult Undo([FromRoute(Name = "MaLichHen")] string id) => TiepNhan(id, Clinic.UndoReception, "Đã đặt lịch");
+
+    private ActionResult TiepNhan(string id, Func<string, bool> action, string status)
     {
         try
         {
-            var appointment = Clinic.GetAppointment(id);
-            if (appointment is null) return NotFound();
-            if (appointment.Status is not ("Chờ xác nhận" or "Chờ phân công"))
-                return Conflict(new { message = "Đơn không còn ở trạng thái chờ lễ tân xác nhận." });
-
-            Clinic.ReceptionConfirmAppointment(id);
-            return NoContent();
+            if (Clinic.GetAppointment(id) is null) return NotFound(new { message = "Không tìm thấy lịch hẹn." });
+            action(id);
+            return Ok(new { status });
         }
         catch (Exception exception)
         {
-            return this.Loi(exception, "Không thể xác nhận lịch hẹn.");
-        }
-    }
-
-    // Lễ tân từ chối lịch đang chờ xác nhận (hủy lịch).
-    [HttpPost("letan/lichhen/{id}/tuchoi")]
-    [Authorize(Roles = "Admin,Lễ tân")]
-    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
-    public ActionResult ReceptionRejectAppointment(string id)
-    {
-        try
-        {
-            var appointment = Clinic.GetAppointment(id);
-            if (appointment is null) return NotFound(new { message = "Không tìm thấy lịch hẹn." });
-            if (appointment.Status is not ("Chờ xác nhận" or "Chờ phân công"))
-                return Conflict(new { message = "Chỉ được từ chối lịch đang chờ xác nhận." });
-
-            Clinic.DeleteAppointment(id);
-            return NoContent();
-        }
-        catch (Exception exception)
-        {
-            return this.Loi(exception, "Không thể từ chối lịch hẹn.");
+            return this.Loi(exception, "Không thể cập nhật lịch hẹn.");
         }
     }
 
     // Chỉ Admin được sửa trực tiếp lịch hẹn. Lễ tân chỉ check-in tại quầy.
-    [HttpPut("letan/lichhen/{id}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit)]
-    public ActionResult UpdateAppointment(string id, [FromBody] SaveClinicAppointmentRequest request)
+    [HttpPut("lichhen/{MaLichHen}")]
+    [ThongDiep("Đã cập nhật lịch hẹn.")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Edit, Roles = "Admin")]
+    public ActionResult UpdateAppointment([FromRoute(Name = "MaLichHen")] string id, [FromBody] SaveClinicAppointmentRequest request)
     {
         try
         {
@@ -181,10 +171,10 @@ public sealed class LichHenController(IClinicBusiness clinic) : ControllerNenPho
     }
 
     // Hủy lịch bằng xóa mềm.
-    [HttpDelete("quantri/lichhen/{id}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Lịch hẹn", PermissionAction.Delete)]
-    public ActionResult DeleteAppointment(string id)
+    [HttpDelete("lichhen/{MaLichHen}")]
+    [ThongDiep("Đã xóa lịch hẹn.")]
+    [PermissionAuthorize("Lịch hẹn", PermissionAction.Delete, Roles = "Admin")]
+    public ActionResult DeleteAppointment([FromRoute(Name = "MaLichHen")] string id)
     {
         try
         {

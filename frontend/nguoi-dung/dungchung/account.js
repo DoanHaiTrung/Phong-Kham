@@ -42,23 +42,79 @@ document.addEventListener("DOMContentLoaded", async () => {
         wrapper.append(toggle);
     });
 
+    const profileForm = document.querySelector("#accountProfileForm");
+    const saveProfile = profileForm.querySelector("button[type=submit]");
+    let isPatient = false;
+    saveProfile.disabled = true;
     try {
-        const profile = await requestApi("/account/profile");
-        document.querySelectorAll("[data-profile]").forEach((field) => {
-            const value = profile[field.dataset.profile];
-            field.textContent = value || "Chưa cập nhật";
-        });
-    } catch (error) {
-        let cachedProfile = null;
-        try { cachedProfile = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch { cachedProfile = null; }
-        if (cachedProfile) {
-            document.querySelectorAll("[data-profile]").forEach((field) => {
-                const value = cachedProfile[field.dataset.profile];
-                field.textContent = value || "Chưa cập nhật";
-            });
+        const account = await requestApi("/account/profile");
+        isPatient = account.role === "Bệnh nhân";
+        const patient = isPatient ? await requestApi("/benhnhan/hoso") : null;
+        const values = {
+            name: patient?.name ?? account.displayName, phone: patient?.phone ?? account.phone,
+            email: patient?.email ?? account.email, citizenId: patient?.citizenId ?? account.citizenId,
+            dateOfBirth: String(patient?.dateOfBirth ?? "").slice(0, 10),
+            role: account.role, username: account.username, accountId: account.accountId,
+            department: account.department
+        };
+        Object.entries(values).forEach(([key, value]) => { profileForm.elements[key].value = value || ""; });
+        if (!values.citizenId) profileForm.elements.citizenId.placeholder = "Chưa có, nhờ quản trị viên bổ sung";
+        // Lịch khám gắn theo tên bác sĩ nên bác sĩ không tự đổi tên.
+        profileForm.elements.name.readOnly = account.role === "Bác sĩ";
+        profileForm.querySelector("[data-patient-only]").hidden = !isPatient;
+        profileForm.querySelector("[data-doctor-only]").hidden = account.role !== "Bác sĩ";
+        if (patient) {
+            const extra = document.querySelector("#patientExtra");
+            extra.hidden = false;
+            [["Giới tính", patient.gender], ["Địa chỉ", patient.address], ["Người liên hệ khẩn cấp", patient.emergencyContactName],
+                ["Điện thoại khẩn cấp", patient.emergencyContactPhone], ["Tiền sử", patient.history], ["Dị ứng", patient.allergy]]
+                .forEach(([label, value]) => {
+                    const item = document.createElement("div");
+                    item.append(Object.assign(document.createElement("dt"), { textContent: label }),
+                        Object.assign(document.createElement("dd"), { textContent: value || "Chưa cập nhật" }));
+                    extra.append(item);
+                });
         }
+        if (!patient) {
+            const extra = document.querySelector("#patientExtra");
+            extra.hidden = false;
+            const born = account.dateOfBirth ? new Date(account.dateOfBirth).toLocaleDateString("vi-VN") : "";
+            [["Học vị", account.degree], [account.role === "Bác sĩ" ? "Chuyên khoa" : "Bộ phận", account.department],
+                ["Chức danh", account.position], ["Chứng chỉ hành nghề", account.licenseNumber],
+                ["Số năm kinh nghiệm", account.experienceYears], ["Ngày sinh", born], ["Giới tính", account.gender],
+                ["Địa chỉ", account.address], ["Giới thiệu", account.biography]]
+                .forEach(([label, value]) => {
+                    const item = document.createElement("div");
+                    item.append(Object.assign(document.createElement("dt"), { textContent: label }),
+                        Object.assign(document.createElement("dd"), { textContent: value ?? "" }));
+                    if (!item.lastChild.textContent) item.lastChild.textContent = "Chưa cập nhật";
+                    extra.append(item);
+                });
+            extra.append(Object.assign(document.createElement("small"), { textContent: "Thông tin nghề nghiệp do quản trị viên cập nhật." }));
+        }
+        saveProfile.disabled = false;
+    } catch (error) {
         setMessage(profileMessage, error.message || "Không thể tải hồ sơ tài khoản.", true);
     }
+
+    profileForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const field = (key) => profileForm.elements[key].value.trim();
+        const payload = { name: field("name"), phone: field("phone"), email: field("email") };
+        if (isPatient) payload.dateOfBirth = field("dateOfBirth") || null;
+        saveProfile.disabled = true;
+        setMessage(profileMessage, "Đang lưu…");
+        try {
+            const result = await requestApi(isPatient ? "/benhnhan/hoso" : "/taikhoan/hoso",
+                { method: "PUT", body: JSON.stringify(payload) });
+            setMessage(profileMessage, result?.message || "Đã cập nhật hồ sơ.");
+            const user = JSON.parse(localStorage.getItem("currentUser") || "null");
+            if (user) localStorage.setItem("currentUser", JSON.stringify({ ...user, displayName: payload.name }));
+            initializeUserShell();
+        } catch (error) {
+            setMessage(profileMessage, error.message || "Không thể lưu hồ sơ.", true);
+        } finally { saveProfile.disabled = false; }
+    });
 
     passwordForm.addEventListener("submit", async (event) => {
         event.preventDefault();

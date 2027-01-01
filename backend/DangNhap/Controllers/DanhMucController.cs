@@ -24,7 +24,8 @@ public sealed class DanhMucController(IClinicBusiness clinic) : ControllerBase
         new("reports", "Báo cáo", "Báo cáo", 9),
         new("staff", "Quản lý nhân sự", "Quản lý nhân sự", 10),
         new("users", "Tài khoản & quyền", "Tài khoản & phân quyền", 11),
-        new("audit", "Audit log", "Nhật ký hệ thống", 12)
+        new("audit", "Audit log", "Nhật ký hệ thống", 12),
+        new("trash", "Thùng rác", "Thùng rác", 13)
     ];
 
     // Cổng bệnh nhân: dữ liệu đã được khóa theo patient_id trong token.
@@ -41,6 +42,7 @@ public sealed class DanhMucController(IClinicBusiness clinic) : ControllerBase
 
     /// Trả danh mục chức năng mà tài khoản đang đăng nhập được xem.
     [HttpGet("get-danhmuc")]
+    [ThongDiep("Tải danh mục chức năng thành công.")]
     public ActionResult<IEnumerable<MenuItem>> GetMenu()
     {
         try

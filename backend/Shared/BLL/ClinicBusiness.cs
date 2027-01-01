@@ -41,7 +41,6 @@ public sealed class ClinicBusiness : IClinicBusiness
     public ClinicAppointmentModel? GetAppointment(string id) => _repository.GetAppointment(id);
     public ClinicPagedResponse<ClinicPatientModel> GetPatients(int page, int pageSize) => _repository.GetPatients(page, pageSize);
     public ClinicPatientModel? GetPatient(string id) => _repository.GetPatient(id);
-    public List<ClinicPatientHistoryModel> GetPatientHistory(string patientId) => _repository.GetPatientHistory(patientId);
     public List<ClinicClinicalTestModel> GetClinicalTests(string patientId, string? encounterId = null) => _repository.GetClinicalTests(patientId, encounterId);
     public bool CreateClinicalTest(CreateClinicClinicalTestRequest request, string doctor) => _repository.CreateClinicalTest(request, doctor);
     public List<ClinicDrugModel> GetDrugs()
@@ -304,6 +303,7 @@ public sealed class ClinicBusiness : IClinicBusiness
         return _repository.ResetPassword(tokenHash, HashPassword(request.NewPassword));
     }
 
+    public bool UpdateStaffProfile(string accountId, UpdateStaffProfileRequest request) => _repository.UpdateStaffProfile(accountId, request);
     public ClinicUserProfileModel? GetUserProfile(string accountId)
         => string.IsNullOrWhiteSpace(accountId) ? null : _repository.GetUserProfile(accountId);
 
@@ -366,13 +366,16 @@ public sealed class ClinicBusiness : IClinicBusiness
     public List<ClinicPermissionModel> GetPermissions(string accountId) => _repository.GetPermissions(accountId);
     public List<ClinicAuditLogModel> GetAuditLogs(string? keyword = null, string? action = null, DateTime? from = null, DateTime? to = null)
         => _repository.GetAuditLogs(keyword, action, from, to);
-    public List<ClinicDoctorRevenueModel> GetDoctorRevenue(DateTime from, DateTime to)
-        => GetCachedReport($"doctor:{from:yyyyMMdd}:{to:yyyyMMdd}", () => _repository.GetDoctorRevenue(from, to));
     public List<ClinicDailyReportModel> GetDailyReport(DateTime? from, DateTime? to)
         => GetCachedReport($"daily:{from?.ToString("yyyyMMdd") ?? "all"}:{to?.ToString("yyyyMMdd") ?? "all"}",
             () => _repository.GetDailyReport(from, to));
-    public List<ClinicAnalysisReportModel> GetAnalysisReport(string type, DateTime from, DateTime to)
-        => GetCachedReport($"{type}:{from:yyyyMMdd}:{to:yyyyMMdd}", () => _repository.GetAnalysisReport(type, from, to));
+    public ClinicReportAllModel GetAllReports() => GetCachedReport("all", () => new ClinicReportAllModel
+    {
+        Days = _repository.GetDailyReport(null, null),
+        Invoices = _repository.GetPaidInvoicesByPaymentDate(new DateTime(2000, 1, 1), new DateTime(2100, 1, 1)),
+        Analysis = new[] { "revenue-by-doctor", "revenue-by-service", "no-show-rate", "top-drugs" }
+            .ToDictionary(type => type, type => _repository.GetAnalysisByDay(type))
+    });
     public List<ClinicInvoiceModel> GetPaidInvoicesByPaymentDate(DateTime from, DateTime to)
         => _repository.GetPaidInvoicesByPaymentDate(from, to);
     public bool WriteAuditLog(string actor, string action, string objectName, string? recordCode) => _repository.WriteAuditLog(actor, action, objectName, recordCode);
@@ -438,7 +441,17 @@ public sealed class ClinicBusiness : IClinicBusiness
     }
     public bool ImportPatients(IReadOnlyList<SaveClinicPatientRequest> patients) => _repository.ImportPatients(patients);
     public bool UpdatePatient(string id, SaveClinicPatientRequest request) => _repository.UpdatePatient(id, request);
-    public bool DeletePatient(string id) => _repository.DeletePatient(id);
+    public bool DeletePatient(string id) { var deleted = _repository.DeletePatient(id); InvalidateAllCaches(); return deleted; }
+    public List<ClinicTrashModel> GetTrash() => _repository.GetTrash();
+    public bool RestoreTrash(int id) { var restored = _repository.RestoreTrash(id); InvalidateAllCaches(); return restored; }
+    public bool PurgeTrash() { var purged = _repository.PurgeTrash(); InvalidateAllCaches(); return purged; }
+    private void InvalidateAllCaches()
+    {
+        InvalidateDrugCache();
+        InvalidateEncounterCache();
+        InvalidatePrescriptionCache();
+        InvalidateReportCache();
+    }
     public bool CreateDrug(SaveClinicDrugRequest request) { var saved = _repository.CreateDrug(request); InvalidateDrugCache(); return saved; }
     public bool UpdateDrug(string id, SaveClinicDrugRequest request) { var saved = _repository.UpdateDrug(id, request); InvalidateDrugCache(); return saved; }
     public bool DeleteDrug(string id) { var saved = _repository.DeleteDrug(id); InvalidateDrugCache(); return saved; }
@@ -476,7 +489,7 @@ public sealed class ClinicBusiness : IClinicBusiness
     public bool DeleteAppointment(string id)
     {
         var deleted = _repository.DeleteAppointment(id);
-        if (deleted) InvalidateReportCache();
+        if (deleted) InvalidateAllCaches();
         return deleted;
     }
     public bool ConfirmAppointment(string id, string doctor)
@@ -495,6 +508,19 @@ public sealed class ClinicBusiness : IClinicBusiness
         }
         return confirmed;
     }
+    public bool MarkAppointmentAbsent(string id)
+    {
+        var changed = _repository.MarkAppointmentAbsent(id);
+        InvalidateReportCache();
+        return changed;
+    }
+    public bool UndoReception(string id)
+    {
+        var changed = _repository.UndoReception(id);
+        InvalidateReportCache();
+        InvalidateEncounterCache();
+        return changed;
+    }
     public ClinicAppointmentModel? RejectAppointment(string id, string doctor, string? reason)
     {
         _repository.RejectAppointment(id, doctor, reason);
@@ -504,7 +530,7 @@ public sealed class ClinicBusiness : IClinicBusiness
     public string? CreatePatientAppointment(string patientId, SaveClinicAppointmentRequest request)
     {
         request.PatientId = patientId;
-        request.Status = "Chờ xác nhận";
+        request.Status = "Đã đặt lịch";
         var appointmentId = _repository.CreatePatientAppointment(request);
         if (!string.IsNullOrWhiteSpace(appointmentId)) InvalidateReportCache();
         return appointmentId;
@@ -524,7 +550,7 @@ public sealed class ClinicBusiness : IClinicBusiness
     public bool DeleteEncounter(string id)
     {
         var deleted = _repository.DeleteEncounter(id);
-        InvalidateEncounterCache();
+        if (deleted) InvalidateAllCaches();
         return deleted;
     }
 

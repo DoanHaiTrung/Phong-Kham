@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const message = (text) => {
         const cell = document.createElement("td");
-        cell.colSpan = 4;
+        cell.colSpan = 5;
         cell.textContent = text;
         const row = document.createElement("tr");
         row.append(cell);
@@ -21,12 +21,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const render = () => {
         const keyword = search.value.trim().toLocaleLowerCase("vi");
         const items = services.filter((item) =>
-            `${value(item, "name")} ${value(item, "group") ?? ""}`.toLocaleLowerCase("vi").includes(keyword));
+            `${value(item, "name")} ${value(item, "group") ?? ""} ${value(item, "specialty") ?? ""}`.toLocaleLowerCase("vi").includes(keyword));
         count.textContent = `${items.length} dịch vụ`;
         if (!items.length) return message("Không có dịch vụ phù hợp.");
         rows.replaceChildren(...items.map((item) => {
             const row = document.createElement("tr");
-            [value(item, "id"), value(item, "name"), value(item, "group") || "—",
+            [value(item, "id"), value(item, "name"), value(item, "specialty") || "Dùng chung", value(item, "group") || "—",
                 `${Number(value(item, "price")).toLocaleString("vi-VN")} đ`].forEach((text) => {
                 const cell = document.createElement("td");
                 cell.textContent = text;

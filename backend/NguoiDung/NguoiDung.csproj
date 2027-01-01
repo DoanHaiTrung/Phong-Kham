@@ -25,4 +25,8 @@
 	</ItemGroup>
 
 
+  <!-- Bỏ qua file đã xóa nhưng còn sót lại khi chép đè bản mới lên thư mục cũ. -->
+  <ItemGroup>
+    <Compile Remove="Controllers\BacSiController.cs" />
+  </ItemGroup>
 </Project>

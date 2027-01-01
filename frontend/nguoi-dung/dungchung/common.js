@@ -116,7 +116,8 @@ const navigation = [
     ["reports", "▥", "Báo cáo", "bao-cao.html"],
     ["staff", "♙", "Quản lý nhân sự", "nhan-su.html"],
     ["users", "⚙", "Tài khoản & quyền", "tai-khoan.html"],
-    ["audit", "◉", "Audit log", "nhat-ky.html"]
+    ["audit", "◉", "Audit log", "nhat-ky.html"],
+    ["trash", "♻", "Thùng rác", "thung-rac.html"]
 ];
 
 const roleFeatures = {
@@ -154,7 +155,8 @@ const roleRoutes = {
         reports: adminPagePath("bao-cao.html"),
         staff: adminPagePath("nhan-su.html"),
         users: adminPagePath("tai-khoan.html"),
-        audit: adminPagePath("nhat-ky.html")
+        audit: adminPagePath("nhat-ky.html"),
+        trash: adminPagePath("thung-rac.html")
     },
     "Lễ tân": {
         dashboard: adminPagePath("tong-quan.html"),
@@ -259,11 +261,24 @@ function initializeUserShell() {
     const patientPortal = document.body.classList.contains("patient-portal");
     const accountPage = document.body.classList.contains("account-page");
     const allowed = new Set(hasRole ? roleFeatureList(user.role) : navigation.map(([page]) => page));
-    const routes = hasRole ? roleRouteMap(user.role) : {};
+    // Nhân sự được cấp thêm chức năng ngoài vai trò vẫn mở đúng trang của chức năng đó.
+    const staff = hasRole && !["Bệnh nhân", "Admin"].includes(user.role);
+    const routes = !hasRole ? {} : { ...(staff ? roleRoutes.Admin : {}), ...roleRouteMap(user.role) };
+    if (staff && (user.permissions || []).some((item) => item.isCustom && item.canEdit
+        && item.feature === featureByPage.services)) routes.services = roleRoutes.Admin.services;
     const permissions = new Map((user?.permissions || []).map((item) => [
         item.feature ?? item.Feature,
         item.canView ?? item.CanView
     ]));
+    // Mục Thùng rác được thêm tại đây để không phải sửa thanh bên của từng trang.
+    const thanhBen = document.querySelector(".side-nav");
+    if (thanhBen && !patientPortal && !thanhBen.querySelector('[data-page="trash"]')) {
+        const muc = document.createElement("a");
+        muc.dataset.page = "trash";
+        muc.href = adminPagePath("thung-rac.html");
+        muc.innerHTML = '<span class="nav-icon">♻</span>Thùng rác';
+        thanhBen.append(muc);
+    }
     document.querySelectorAll(".side-nav a[data-page]").forEach((link) => {
         const route = routes[link.dataset.page];
         // Patient portal pages already contain their own patient-only routes.
@@ -279,7 +294,7 @@ function initializeUserShell() {
         const useMenu = !patientPortal && Array.isArray(user?.menu);
         const visible = useMenu ? user.menu.includes(link.dataset.page) : roleAllows && permissionAllows;
         // Lễ tân chỉ xem bảng giá, không phải trang quản lý danh mục.
-        if (link.dataset.page === "services" && canonicalRole(user?.role) === "LeTan")
+        if (link.dataset.page === "services" && canonicalRole(user?.role) === "LeTan" && routes.services !== roleRoutes.Admin.services)
             link.lastChild.textContent = "Bảng giá dịch vụ";
         link.style.display = visible ? "" : "none";
     });
@@ -361,119 +376,12 @@ function setupAccountMenu() {
     });
 }
 
-function createAccountField(container, label, key) {
-    const item = document.createElement("div");
-    const title = document.createElement("dt");
-    title.textContent = label;
-    const value = document.createElement("dd");
-    value.dataset.accountProfile = key;
-    value.textContent = "Đang tải…";
-    item.append(title, value);
-    container.append(item);
-}
-
-function openAccountDialog() {
-    document.querySelector("#accountDialog")?.remove();
-    const dialog = document.createElement("dialog");
-    dialog.id = "accountDialog";
-    dialog.className = "account-dialog";
-    const card = document.createElement("div");
-    card.className = "account-dialog-card";
-
-    const heading = document.createElement("div");
-    heading.className = "account-dialog-heading";
-    const titleGroup = document.createElement("div");
-    const title = document.createElement("h2");
-    title.textContent = "Thông tin tài khoản";
-    const subtitle = document.createElement("p");
-    subtitle.textContent = "Xem hồ sơ hoặc đổi mật khẩu.";
-    titleGroup.append(title, subtitle);
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "btn btn-icon btn-secondary account-close";
-    close.setAttribute("aria-label", "Đóng hồ sơ tài khoản");
-    close.title = "Đóng hồ sơ tài khoản";
-    close.textContent = "×";
-    close.addEventListener("click", () => dialog.close());
-    heading.append(titleGroup, close);
-
-    const profileSection = document.createElement("section");
-    profileSection.className = "account-profile-section";
-    const profileGrid = document.createElement("dl");
-    profileGrid.className = "account-profile-grid";
-    [["Họ và tên", "displayName"], ["Tên đăng nhập", "username"], ["Mã tài khoản", "accountId"],
-        ["Vai trò", "role"], ["Email", "email"], ["Số điện thoại", "phone"]]
-        .forEach(([label, key]) => createAccountField(profileGrid, label, key));
-    profileSection.append(profileGrid);
-
-    const passwordSection = document.createElement("section");
-    passwordSection.className = "account-password-section";
-    const passwordTitle = document.createElement("h3");
-    passwordTitle.textContent = "Đổi mật khẩu";
-    const passwordForm = document.createElement("form");
-    passwordForm.className = "account-password-form";
-    passwordForm.innerHTML = `
-        <label class="field"><span>Mật khẩu hiện tại</span><input name="currentPassword" type="password" autocomplete="current-password" required></label>
-        <label class="field"><span>Mật khẩu mới (8–16 ký tự, hoa/thường, số và ký tự đặc biệt)</span><input name="newPassword" type="password" minlength="8" maxlength="16" autocomplete="new-password" required></label>
-        <label class="field"><span>Xác nhận mật khẩu mới</span><input name="confirmPassword" type="password" minlength="8" maxlength="16" autocomplete="new-password" required></label>`;
-    const passwordMessage = document.createElement("p");
-    passwordMessage.className = "account-message";
-    passwordMessage.setAttribute("role", "status");
-    const passwordActions = document.createElement("div");
-    passwordActions.className = "actions";
-    const changeButton = document.createElement("button");
-    changeButton.type = "submit";
-    changeButton.className = "btn btn-success";
-    changeButton.textContent = "Lưu mật khẩu mới";
-    passwordActions.append(changeButton);
-    passwordForm.append(passwordMessage, passwordActions);
-    passwordForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        passwordMessage.textContent = "";
-        const currentPassword = passwordForm.elements.currentPassword.value;
-        const newPassword = passwordForm.elements.newPassword.value;
-        if (!passwordMeetsPolicy(newPassword)) {
-            passwordMessage.textContent = "Mật khẩu cần 8–16 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.";
-            passwordMessage.classList.add("error");
-            return;
-        }
-        if (newPassword !== passwordForm.elements.confirmPassword.value) {
-            passwordMessage.textContent = "Mật khẩu xác nhận không khớp.";
-            passwordMessage.classList.add("error");
-            return;
-        }
-        changeButton.disabled = true;
-        try {
-            await requestApi("/account/password", {
-                method: "PUT",
-                body: JSON.stringify({ currentPassword, newPassword })
-            });
-            passwordForm.reset();
-            passwordMessage.textContent = "Đổi mật khẩu thành công.";
-            passwordMessage.classList.remove("error");
-        } catch (error) {
-            passwordMessage.textContent = error.message;
-            passwordMessage.classList.add("error");
-        } finally { changeButton.disabled = false; }
-    });
-    passwordSection.append(passwordTitle, passwordForm);
-
-    const status = document.createElement("p");
-    status.className = "account-message";
-    status.setAttribute("role", "status");
-    card.append(heading, profileSection, status, passwordSection);
-    dialog.append(card);
-    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
-    dialog.addEventListener("close", () => dialog.remove(), { once: true });
-    document.body.append(dialog);
-    dialog.showModal();
-
-    requestApi("/account/profile").then((profile) => {
-        Object.entries(profile).forEach(([key, value]) => {
-            const field = profileGrid.querySelector(`[data-account-profile="${key}"]`);
-            if (field) field.textContent = value || "Chưa cập nhật";
-        });
-    }).catch((error) => { status.textContent = error.message; status.classList.add("error"); });
+// Được dùng nút thao tác: đúng vai trò, hoặc Admin đã cấp thêm quyền cho tài khoản này.
+function coQuyen(feature, roles) {
+    let user = null;
+    try { user = JSON.parse(localStorage.getItem("currentUser") || "null"); } catch { /* chưa đăng nhập */ }
+    return roles.includes(user?.role)
+        || (user?.permissions || []).some((item) => item.feature === feature && item.isCustom && (item.canCreate || item.canEdit));
 }
 
 const inFlightApiGetRequests = new Map();
@@ -483,21 +391,17 @@ function translateApiPath(path, method = "GET") {
     const [pathname, query = ""] = value.split("?", 2);
     const httpMethod = String(method || "GET").toUpperCase();
     const aliases = [
-        [/^\/services$/, () => httpMethod === "GET" ? "/dichvu/getall" : "/quantri/dichvu"],
-        [/^\/services\/(.+)$/, (match) => httpMethod === "GET" ? `/dichvu/${match[1]}` : `/quantri/dichvu/${match[1]}`],
+        [/^\/services$/, () => httpMethod === "GET" ? "/dichvu/getall" : "/dichvu"],
+        [/^\/services\/(.+)$/, "/dichvu/$1"],
         [/^\/specialties$/, "/chuyenkhoa/getall"],
         [/^\/prescriptions\/(.+)\/dispense$/, "/donthuoc/$1/capphat"],
         [/^\/drugs$/, "/thuoc/getall"],
         [/^\/drugs\/count$/, "/thuoc/count"],
-        [/^\/drugs\/(.+)$/, (match) => httpMethod === "GET" ? `/thuoc/${match[1]}` : `/duocsi/thuoc/${match[1]}`],
+        [/^\/drugs\/(.+)$/, "/thuoc/$1"],
         [/^\/patients$/, "/benhnhan/getall"],
         [/^\/patients\/(.+)$/, (match) => `/benhnhan/${match[1]}`],
         [/^\/appointments$/, "/lichhen/getall"],
-        [/^\/appointments\/(.+)$/, (match) => httpMethod === "GET"
-            ? `/lichhen/${match[1]}`
-            : httpMethod === "DELETE"
-                ? `/quantri/lichhen/${match[1]}`
-                : `/letan/lichhen/${match[1]}`],
+        [/^\/appointments\/(.+)$/, "/lichhen/$1"],
         [/^\/encounters$/, () => httpMethod === "GET" ? "/lankham/getall" : "/lankham"],
         [/^\/encounters\/(.+)$/, "/lankham/$1"],
         [/^\/prescriptions$/, () => httpMethod === "GET" ? "/donthuoc/getall" : "/donthuoc"],
@@ -512,10 +416,7 @@ function translateApiPath(path, method = "GET") {
         [/^\/account\/me$/, "/taikhoan/toi"],
         [/^\/account\/profile$/, "/taikhoan/hoso"],
         [/^\/account\/password$/, "/taikhoan/matkhau"],
-        [/^\/reports\/daily-summary$/, "/baocao/tongquanngay"],
-        [/^\/reports\/paid-invoices$/, "/baocao/hoadondathanhtoan"],
-        [/^\/reports\/revenue-by-doctor$/, "/baocao/doanhthutheobacsi"],
-        [/^\/reports\/analysis\/(.+)$/, "/baocao/phantich/$1"],
+        [/^\/reports\/getall$/, "/baocao/getall"],
         [/^\/permissions\/accounts$/, "/quyen/taikhoan/getall"],
         [/^\/staff$/, () => httpMethod === "GET" ? "/nhansu/getall" : "/nhansu"],
         [/^\/staff\/(.+)$/, "/nhansu/$1"],
@@ -531,15 +432,7 @@ function translateApiPath(path, method = "GET") {
         [/^\/portal\/prescriptions$/, "/benhnhan/donthuoc/getall"],
         [/^\/portal\/prescriptions\/(.+)$/, "/benhnhan/donthuoc/$1"],
         [/^\/portal\/invoices$/, "/benhnhan/hoadon/getall"],
-        [/^\/portal\/invoices\/(.+)$/, "/benhnhan/hoadon/$1"],
-        [/^\/bac-si\/lich-hen$/, "/bacsi/lichhen/getall"],
-        [/^\/bac-si\/lan-kham$/, () => httpMethod === "GET" ? "/bacsi/lankham/getall" : "/bacsi/lankham"],
-        [/^\/bac-si\/thuoc$/, "/bacsi/thuoc/getall"],
-        [/^\/bac-si\/don-thuoc$/, () => httpMethod === "GET" ? "/bacsi/donthuoc/getall" : "/bacsi/donthuoc"],
-        [/^\/bac-si\/(.+)$/, (match) => "/bacsi/" + match[1].replaceAll("-", "")],
-        [/^\/le-tan\/(.+)$/, (match) => "/letan/" + match[1].replaceAll("-", "")],
-        [/^\/quan-tri\/(.+)$/, (match) => "/quantri/" + match[1].replaceAll("-", "")],
-        [/^\/duoc-si\/(.+)$/, (match) => "/duocsi/" + match[1].replaceAll("-", "")]
+        [/^\/portal\/invoices\/(.+)$/, "/benhnhan/hoadon/$1"]
     ];
     const rule = aliases.find(([pattern]) => pattern.test(pathname));
     const translated = !rule
@@ -620,15 +513,18 @@ async function performApiRequest(path, options = {}) {
         if (response.status === 403) throw new Error("Tài khoản của bạn không được cấp quyền xem chức năng này. Hãy đăng nhập bằng đúng vai trò hoặc nhờ quản trị viên cấp quyền.");
         let message = body;
         try {
-            const payload = JSON.parse(body);
+            const payload = window.moGoi(JSON.parse(body));
             const validationErrors = Object.values(payload.errors || {}).reduce((all, value) =>
                 all.concat(Array.isArray(value) ? value : [value]), []);
             message = [payload.message || payload.detail || payload.title, ...validationErrors]
                 .filter(Boolean).join("\n") || body;
         } catch { /* response is plain text */ }
-        throw new Error(`Không thể tải dữ liệu (${response.status}): ${message}`);
+        throw new Error(message || `Không thực hiện được (${response.status}).`);
     }
-    return response.status === 204 ? null : response.json();
+    if (response.status === 204) return null;
+    const payload = window.doiTenTruong(await response.json());
+    if (String(options.method ?? "GET").toUpperCase() !== "GET") window.baoThanhCong(payload?.message);
+    return window.moGoi(payload);
 }
 
 document.addEventListener("click", (event) => {
@@ -655,7 +551,7 @@ function statusBadge(status = "") {
     badge.className = "status";
     if (normalized.includes("chờ") || normalized.includes("chưa") || normalized.includes("sắp")) badge.classList.add("orange");
     if (normalized.includes("đang")) badge.classList.add("blue");
-    if (normalized.includes("hủy")) badge.classList.add("red");
+    if (normalized.includes("hủy") || normalized.includes("không tới")) badge.classList.add("red");
     badge.textContent = status;
     return badge;
 }
@@ -676,8 +572,30 @@ function createCell(value, options = {}) {
 }
 
 // Invoice rows are fetched page-by-page from the API; keep the generic client pager off this table.
-const interactiveTableIds = new Set(["patientsTable", "appointmentsTable", "encountersTable", "drugsTable", "auditTable", "dashboardAppointmentsTable"]);
+const interactiveTableIds = new Set(["patientsTable", "appointmentsTable", "encountersTable", "drugsTable", "auditTable", "dashboardAppointmentsTable", "pendingAppointmentsTable"]);
 const interactiveTables = new WeakMap();
+
+// Dữ liệu nhiều: chỉ dựng dòng HTML của trang đang xem, tìm/sắp xếp dùng chữ có sẵn.
+function lazyRow(texts, build) {
+    return { texts: texts.map((text) => String(text ?? "")), build, element: null };
+}
+function rowText(row, index) {
+    return row.texts ? row.texts[index] || "" : row.cells[index]?.textContent || "";
+}
+function rowElement(row) {
+    return row.build ? (row.element ||= row.build()) : row;
+}
+// Ô định danh (mã, CCCD, tên đăng nhập) chỉ xem, không cho sửa.
+function lockField(input, locked = true) {
+    if (!input) return;
+    input.readOnly = locked;
+    input.classList.toggle("locked", locked);
+    input.title = locked ? "Không được sửa" : "";
+}
+function debounce(action, wait = 200) {
+    let timer;
+    return () => { clearTimeout(timer); timer = setTimeout(action, wait); };
+}
 
 function fillTable(table, headers, rows) {
     const head = table.querySelector("thead");
@@ -701,7 +619,7 @@ function fillTable(table, headers, rows) {
         headerRow.append(cell);
     });
     head.append(headerRow);
-    if (!interactiveTableIds.has(table.id)) { rows.forEach((row) => body.append(row)); return; }
+    if (!interactiveTableIds.has(table.id)) { rows.forEach((row) => body.append(rowElement(row))); return; }
 
     const state = interactiveTables.get(table) || { query: "", page: 1, pageSize: 25, sortColumn: -1, direction: 1 };
     state.rows = rows; state.page = 1;
@@ -723,18 +641,21 @@ function fillTable(table, headers, rows) {
     renderInteractiveTable(table);
 }
 
+const viCollator = new Intl.Collator("vi", { numeric: true, sensitivity: "base" });
+
 function renderInteractiveTable(table) {
     const state = interactiveTables.get(table);
     if (!state) return;
-    let rows = state.rows.filter((row) => row.innerText.toLocaleLowerCase().includes(state.query));
+    let rows = !state.query ? state.rows : state.rows.filter((row) =>
+        (row.texts ? row.texts.join(" ") : row.textContent).toLocaleLowerCase().includes(state.query));
     if (state.sortColumn >= 0) rows = rows.slice().sort((a, b) =>
-        (a.cells[state.sortColumn]?.innerText || "").localeCompare(b.cells[state.sortColumn]?.innerText || "", "vi", { numeric: true, sensitivity: "base" }) * state.direction);
+        viCollator.compare(rowText(a, state.sortColumn), rowText(b, state.sortColumn)) * state.direction);
     const pageCount = Math.max(1, Math.ceil(rows.length / state.pageSize));
     state.page = Math.min(Math.max(1, state.page), pageCount);
     table.querySelectorAll("thead th").forEach((header, index) => {
         header.setAttribute("aria-sort", state.sortColumn === index ? (state.direction === 1 ? "ascending" : "descending") : "none");
     });
-    table.querySelector("tbody").replaceChildren(...rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize));
+    table.querySelector("tbody").replaceChildren(...rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize).map(rowElement));
     state.summary.textContent = rows.length ? `${(state.page - 1) * state.pageSize + 1}–${Math.min(state.page * state.pageSize, rows.length)} / ${rows.length}` : "0 kết quả";
     state.previous.disabled = state.page <= 1; state.next.disabled = state.page >= pageCount;
     state.footer.hidden = rows.length === 0;
@@ -782,10 +703,37 @@ function showApiError(error) {
 
 function showToast(message) {
     if (isNetworkUnavailable(message)) return;
-    const toast = document.querySelector("#toastTemplate").content.firstElementChild.cloneNode(true);
-    toast.querySelector(".toast-message").textContent = message;
-    document.body.append(toast);
-    window.setTimeout(() => toast.remove(), 2500);
+    window.hienThongBao(message);
+}
+
+// Hộp xác nhận thay cho window.confirm của trình duyệt.
+function confirmBox(message, okText = "Đồng ý") {
+    return new Promise((resolve) => {
+        const dialog = document.createElement("dialog");
+        dialog.className = "choice-dialog";
+        const heading = document.createElement("h2");
+        heading.textContent = "Xác nhận";
+        const text = document.createElement("p");
+        text.textContent = message;
+        const actions = document.createElement("div");
+        actions.className = "choice-dialog-actions";
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "btn btn-secondary";
+        cancel.textContent = "Hủy";
+        const ok = document.createElement("button");
+        ok.type = "button";
+        ok.className = /xóa|hủy|vô hiệu|ngừng|đóng/i.test(message) ? "btn btn-danger" : "btn btn-primary";
+        ok.textContent = okText;
+        cancel.addEventListener("click", () => dialog.close("cancel"));
+        ok.addEventListener("click", () => dialog.close("ok"));
+        dialog.addEventListener("close", () => { resolve(dialog.returnValue === "ok"); dialog.remove(); });
+        actions.append(cancel, ok);
+        dialog.append(heading, text, actions);
+        document.body.append(dialog);
+        dialog.showModal();
+        cancel.focus();
+    });
 }
 
 function choosePaymentMethod(defaultMethod = "Tiền mặt", onConfirm = null) {
@@ -903,8 +851,3 @@ function showDetailModal(title, fields) {
     document.body.append(backdrop);
 }
 
-function passwordMeetsPolicy(password) {
-    return typeof password === "string" && password.length >= 8 && password.length <= 16
-        && /[a-z]/.test(password) && /[A-Z]/.test(password) && /\d/.test(password)
-        && /[^A-Za-z0-9\s]/.test(password);
-}

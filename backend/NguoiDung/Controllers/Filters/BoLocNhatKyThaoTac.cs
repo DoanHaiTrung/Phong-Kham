@@ -54,7 +54,7 @@ public sealed class AuditLogActionFilter(IClinicBusiness clinic, ILogger<AuditLo
         var actor = $"{accountId}|{username}|{displayName}";
         if (actor.Length > 150) actor = actor[..150];
         var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        var recordCode = context.RouteData.Values.TryGetValue("id", out var id) ? id?.ToString() : null;
+        var recordCode = context.RouteData.Values.FirstOrDefault(x => x.Key.StartsWith("Ma", StringComparison.Ordinal)).Value?.ToString();
         try
         {
             clinic.WriteAuditLog(actor, writeAction ?? "Xem hồ sơ", segments.Length > 1 ? segments[1] : "api", recordCode);

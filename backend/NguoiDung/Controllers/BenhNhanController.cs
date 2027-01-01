@@ -20,13 +20,15 @@ public sealed class BenhNhanController(IClinicBusiness clinic) : ControllerNenPh
 {
     // Danh sách hồ sơ chỉ dành cho nhân viên được phân quyền.
     [HttpGet("benhnhan/getall")]
-    [Authorize(Roles = "Admin,Lễ tân,Bác sĩ")]
-    [PermissionAuthorize("Bệnh nhân")]
+    [ThongDiep("Tải danh sách bệnh nhân thành công.")]
+    [PermissionAuthorize("Bệnh nhân", Roles = "Admin,Lễ tân,Bác sĩ")]
     public ActionResult<IReadOnlyList<ClinicPatientModel>> GetPatients()
     {
         try
         {
-            var patients = Clinic.GetPatients(1, int.MaxValue).Items;
+            var patients = Clinic.GetPatients(1, int.MaxValue).Items.ToList();
+            var cuaToi = BenhNhanCuaBacSi();
+            if (cuaToi is not null) patients = patients.Where(item => cuaToi.Contains(item.Id)).ToList();
             HideCitizenIdsForStaff(patients);
             return Ok(patients);
         }
@@ -37,15 +39,16 @@ public sealed class BenhNhanController(IClinicBusiness clinic) : ControllerNenPh
     }
 
     // Trả hồ sơ theo mã bệnh nhân.
-    [HttpGet("benhnhan/{id}")]
-    [Authorize(Roles = "Admin,Lễ tân,Bác sĩ")]
-    [PermissionAuthorize("Bệnh nhân")]
-    public ActionResult<ClinicPatientModel> GetPatient(string id)
+    [HttpGet("benhnhan/{MaBenhNhan}")]
+    [ThongDiep("Tải bệnh nhân thành công.")]
+    [PermissionAuthorize("Bệnh nhân", Roles = "Admin,Lễ tân,Bác sĩ")]
+    public ActionResult<ClinicPatientModel> GetPatient([FromRoute(Name = "MaBenhNhan")] string id)
     {
         try
         {
             var patient = Clinic.GetPatient(id);
             if (patient is null) return NotFound();
+            if (BenhNhanCuaBacSi() is { } cuaToi && !cuaToi.Contains(patient.Id)) return Forbid();
             HideCitizenIdsForStaff(new[] { patient });
             return Ok(patient);
         }
@@ -62,9 +65,9 @@ public sealed class BenhNhanController(IClinicBusiness clinic) : ControllerNenPh
     }
 
     // Lễ tân tra hồ sơ theo CCCD khi đặt lịch hộ. Dùng POST để CCCD không nằm trên URL/nhật ký.
-    [HttpPost("letan/benhnhan/tracuu")]
-    [Authorize(Roles = "Admin,Lễ tân")]
-    [PermissionAuthorize("Bệnh nhân")]
+    [HttpPost("benhnhan/tracuu")]
+    [ThongDiep("Đã tra cứu bệnh nhân.")]
+    [PermissionAuthorize("Bệnh nhân", Roles = "Admin,Lễ tân")]
     public ActionResult LookupPatient([FromBody] LookupClinicPatientRequest request)
     {
         try
@@ -82,9 +85,9 @@ public sealed class BenhNhanController(IClinicBusiness clinic) : ControllerNenPh
     }
 
     // Lễ tân hoặc quản trị viên tạo hồ sơ.
-    [HttpPost("letan/benhnhan")]
-    [Authorize(Roles = "Admin,Lễ tân")]
-    [PermissionAuthorize("Bệnh nhân", PermissionAction.Create)]
+    [HttpPost("benhnhan")]
+    [ThongDiep("Đã thêm bệnh nhân.")]
+    [PermissionAuthorize("Bệnh nhân", PermissionAction.Create, Roles = "Admin,Lễ tân")]
     public ActionResult CreatePatient([FromBody] SaveClinicPatientRequest request)
     {
         try
@@ -108,11 +111,11 @@ public sealed class BenhNhanController(IClinicBusiness clinic) : ControllerNenPh
         }
     }
 
-    [HttpPost("letan/benhnhan/import")]
+    [HttpPost("benhnhan/import")]
+    [ThongDiep("Đã nhập danh sách bệnh nhân.")]
     [RequestSizeLimit(5_000_000)]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Bệnh nhân", PermissionAction.Create)]
-    public async Task<IActionResult> ImportPatients(IFormFile? file, CancellationToken cancellationToken)
+    [PermissionAuthorize("Bệnh nhân", PermissionAction.Create, Roles = "Admin")]
+    public async Task<IActionResult> ImportPatients([FromForm(Name = "TepTin")] IFormFile? file, CancellationToken cancellationToken)
     {
         try
         {
@@ -271,10 +274,10 @@ public sealed class BenhNhanController(IClinicBusiness clinic) : ControllerNenPh
     }
 
     // Cập nhật thông tin hồ sơ bệnh nhân.
-    [HttpPut("letan/benhnhan/{id}")]
-    [Authorize(Roles = "Lễ tân,Admin")]
-    [PermissionAuthorize("Bệnh nhân", PermissionAction.Edit)]
-    public ActionResult UpdatePatient(string id, [FromBody] SaveClinicPatientRequest request)
+    [HttpPut("benhnhan/{MaBenhNhan}")]
+    [ThongDiep("Đã cập nhật bệnh nhân.")]
+    [PermissionAuthorize("Bệnh nhân", PermissionAction.Edit, Roles = "Lễ tân,Admin")]
+    public ActionResult UpdatePatient([FromRoute(Name = "MaBenhNhan")] string id, [FromBody] SaveClinicPatientRequest request)
     {
         try
         {
@@ -287,42 +290,14 @@ public sealed class BenhNhanController(IClinicBusiness clinic) : ControllerNenPh
     }
 
     // Cung cấp route CRUD tương thích cho quản trị viên.
-    [HttpPost("quantri/benhnhan")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Bệnh nhân", PermissionAction.Create)]
-    public ActionResult AdminCreatePatient([FromBody] SaveClinicPatientRequest request)
-    {
-        try
-        {
-            return CreatePatient(request);
-        }
-        catch (Exception exception)
-        {
-            return this.Loi(exception, "Không thể thêm bệnh nhân.");
-        }
-    }
 
     // Cập nhật hồ sơ qua khu vực quản trị.
-    [HttpPut("quantri/benhnhan/{id}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Bệnh nhân", PermissionAction.Edit)]
-    public ActionResult AdminUpdatePatient(string id, [FromBody] SaveClinicPatientRequest request)
-    {
-        try
-        {
-            return UpdatePatient(id, request);
-        }
-        catch (Exception exception)
-        {
-            return this.Loi(exception, "Không thể cập nhật bệnh nhân.");
-        }
-    }
 
     // Xóa mềm hồ sơ qua khu vực quản trị.
-    [HttpDelete("quantri/benhnhan/{id}")]
-    [Authorize(Roles = "Admin")]
-    [PermissionAuthorize("Bệnh nhân", PermissionAction.Delete)]
-    public ActionResult AdminDeletePatient(string id)
+    [HttpDelete("benhnhan/{MaBenhNhan}")]
+    [ThongDiep("Đã xóa bệnh nhân.")]
+    [PermissionAuthorize("Bệnh nhân", PermissionAction.Delete, Roles = "Admin")]
+    public ActionResult AdminDeletePatient([FromRoute(Name = "MaBenhNhan")] string id)
     {
         try
         {

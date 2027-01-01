@@ -49,7 +49,7 @@ async function appendEncounterDetails(body, encounter) {
         ["Nhiệt độ", patientPageValue(encounter, "temperature", "Temperature")],
         ["Lời dặn", patientPageValue(encounter, "advice", "Advice")]
     ]));
-    const tests = patientPageItems(await patientApi(`/portal/clinical-tests?encounterId=${encodeURIComponent(patientPageValue(encounter, "id", "Id"))}`));
+    const tests = patientPageItems(await patientApi(`/portal/clinical-tests?MaLanKham=${encodeURIComponent(patientPageValue(encounter, "id", "Id"))}`));
     if (tests.length) body.append(patientDetailSection("Cận lâm sàng", tests.map((test) => [patientPageValue(test, "type", "Type"), `${patientPageValue(test, "order", "Order")} → ${patientPageValue(test, "result", "Result")} ${patientPageValue(test, "unit", "Unit")}`])));
 }
 function patientPageRenderTable(definition, items) {
@@ -59,7 +59,7 @@ function patientPageRenderTable(definition, items) {
     const head = document.createElement("thead"); const headRow = document.createElement("tr"); definition.headers.forEach((header) => { const cell = document.createElement("th"); cell.textContent = header; headRow.append(cell); }); head.append(headRow);
     const body = document.createElement("tbody");
     if (!items.length) { const row = document.createElement("tr"); const cell = document.createElement("td"); cell.colSpan = definition.headers.length; cell.className = "patient-empty"; cell.textContent = "Chưa có dữ liệu."; row.append(cell); body.append(row); }
-    else items.forEach((item) => { const row = document.createElement("tr"); if (["appointments", "encounters", "prescriptions"].includes(document.body.dataset.patientPage)) { row.className = "patient-table-clickable"; row.title = "Bấm để xem chi tiết"; row.addEventListener("click", () => void openPatientDetail(document.body.dataset.patientPage, item)); } definition.map(item).forEach((value) => { const cell = document.createElement("td"); cell.textContent = String(value); row.append(cell); }); body.append(row); });
+    else items.forEach((item) => { const row = document.createElement("tr"); if (["encounters", "prescriptions"].includes(document.body.dataset.patientPage)) { row.className = "patient-table-clickable"; row.title = "Bấm để xem chi tiết"; row.addEventListener("click", () => void openPatientDetail(document.body.dataset.patientPage, item)); } definition.map(item).forEach((value) => { const cell = document.createElement("td"); cell.textContent = String(value); row.append(cell); }); body.append(row); });
     table.append(head, body);
 }
 function patientPageShowError(error) { const box = document.querySelector("#patientPortalError"); if (box) { box.hidden = false; box.textContent = error.message || "Không thể tải dữ liệu."; } }
@@ -198,7 +198,7 @@ async function appendEncounterDetails(body, encounter) {
         ["Nhiệt độ", patientPageValue(encounter, "temperature", "Temperature")],
         ["Lời dặn", patientPageValue(encounter, "advice", "Advice")]
     ]));
-    const tests = patientPageItems(await patientApi(`/portal/clinical-tests?encounterId=${encodeURIComponent(patientPageValue(encounter, "id", "Id"))}`));
+    const tests = patientPageItems(await patientApi(`/portal/clinical-tests?MaLanKham=${encodeURIComponent(patientPageValue(encounter, "id", "Id"))}`));
     if (tests.length) body.append(patientDetailSection("Cận lâm sàng", tests.map((test) => [patientPageValue(test, "type", "Type"), `${patientPageValue(test, "order", "Order")} → ${patientPageValue(test, "result", "Result")} ${patientPageValue(test, "unit", "Unit")}`])));
 }
 

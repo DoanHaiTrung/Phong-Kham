@@ -71,13 +71,17 @@ function renderEncounters() {
             return searchable.includes(keyword) && (!status || value(item, "status", "Status") === status);
         })
         .map((item) => {
-            const row = document.createElement("tr");
             const examinedAt = new Date(value(item, "examinedAt", "ExaminedAt"));
+            const timeText = Number.isNaN(examinedAt.getTime()) ? "—" : examinedAt.toLocaleString("vi-VN");
+            return lazyRow([businessCode("LK", value(item, "id", "Id"), value(item, "code", "Code")),
+                value(item, "patientCode", "PatientCode"), value(item, "patientName", "PatientName"), timeText,
+                value(item, "doctor", "Doctor"), value(item, "diagnosis", "Diagnosis"), value(item, "status", "Status"), ""], () => {
+            const row = document.createElement("tr");
             row.append(
                 createCell(businessCode("LK", value(item, "id", "Id"), value(item, "code", "Code"))),
                 createCell(value(item, "patientCode", "PatientCode")),
                 createCell(value(item, "patientName", "PatientName"), { bold: true }),
-                createCell(Number.isNaN(examinedAt.getTime()) ? "—" : examinedAt.toLocaleString("vi-VN")),
+                createCell(timeText),
                 createCell(value(item, "doctor", "Doctor")),
                 createCell(value(item, "diagnosis", "Diagnosis")),
                 createCell("", { node: statusBadge(value(item, "status", "Status")) })
@@ -122,6 +126,7 @@ function renderEncounters() {
             cell.append(actions);
             row.append(cell);
             return row;
+            });
         });
 
     if (!rows.length) {
@@ -139,28 +144,32 @@ function renderEncounters() {
 }
 
 function renderConfirmedAppointments() {
+    const opened = new Set(encounters.filter((item) => !isUnassignedEncounter(item))
+        .map((item) => String(value(item, "appointmentId", "AppointmentId"))));
+    // Chỉ lịch đã check-in (đang chờ khám) mới cần mở hồ sơ.
     const rows = confirmedAppointments
-        .filter((appointment) => !encounters.some((item) =>
-            !isUnassignedEncounter(item)
-            && String(value(item, "appointmentId", "AppointmentId")) === String(value(appointment, "id", "Id"))))
+        .filter((appointment) => ["Đã check-in", "Đang khám"].includes(value(appointment, "status", "Status"))
+            && !opened.has(String(value(appointment, "id", "Id"))))
         .map((appointment) => {
-            const row = document.createElement("tr");
             const startAt = new Date(value(appointment, "startAt", "StartAt"));
-            row.append(
-                createCell(value(appointment, "code", "Code") || value(appointment, "id", "Id")),
-                createCell(value(appointment, "patientId", "PatientId")),
-                createCell(value(appointment, "doctor", "Doctor") || "Chưa phân công"),
-                createCell(Number.isNaN(startAt.getTime()) ? "—" : startAt.toLocaleString("vi-VN")),
-                createCell(value(appointment, "specialty", "Specialty") || "Khám tổng quát"),
-                createCell("")
-            );
-            const action = document.createElement("button");
-            action.type = "button";
-            action.className = "button button-primary button-small";
-            action.textContent = "Mở hồ sơ khám";
-            action.addEventListener("click", () => openConfirmedAppointment(appointment, action));
-            row.lastElementChild.append(action);
-            return row;
+            const texts = [
+                value(appointment, "code", "Code") || value(appointment, "id", "Id"),
+                value(appointment, "patientId", "PatientId"),
+                value(appointment, "doctor", "Doctor") || "Chưa phân công",
+                Number.isNaN(startAt.getTime()) ? "—" : startAt.toLocaleString("vi-VN"),
+                value(appointment, "specialty", "Specialty") || "Khám tổng quát"
+            ];
+            return lazyRow([...texts, ""], () => {
+                const row = document.createElement("tr");
+                row.append(...texts.map((text) => createCell(text)), createCell(""));
+                const action = document.createElement("button");
+                action.type = "button";
+                action.className = "button button-primary button-small";
+                action.textContent = "Mở hồ sơ khám";
+                action.addEventListener("click", () => openConfirmedAppointment(appointment, action));
+                row.lastElementChild.append(action);
+                return row;
+            });
         });
     fillTable(document.querySelector("#pendingAppointmentsTable"),
         ["Mã lịch", "Mã bệnh nhân", "Bác sĩ", "Thời gian", "Chuyên khoa", "Thao tác"],
@@ -251,11 +260,11 @@ async function saveAdminEncounter(event) {
     button.disabled = true;
     try {
         if (editingAdminEncounter) {
-            await requestApi(`/bac-si/lan-kham/${encodeURIComponent(value(editingAdminEncounter, "id", "Id"))}`, {
+            await requestApi(`/encounters/${encodeURIComponent(value(editingAdminEncounter, "id", "Id"))}`, {
                 method: "PUT", body: JSON.stringify(request)
             });
         } else {
-            await requestApi("/bac-si/lan-kham", { method: "POST", body: JSON.stringify(request) });
+            await requestApi("/encounters", { method: "POST", body: JSON.stringify(request) });
         }
         document.querySelector("#adminEncounterDialog").close();
         editingAdminEncounter = null;
@@ -271,11 +280,11 @@ async function saveAdminEncounter(event) {
 async function deleteEncounter(item, button) {
     if (getCurrentRole() !== "Admin") return;
     const id = value(item, "id", "Id");
-    if (!window.confirm(`Bạn có chắc muốn xóa lượt khám ${businessCode("LK", id, value(item, "code", "Code"))}?`)) return;
+    if (!await confirmBox(`Chuyển lượt khám ${businessCode("LK", id, value(item, "code", "Code"))} vào thùng rác? Có thể khôi phục trong 30 ngày.`)) return;
     button.disabled = true;
     try {
-        await requestApi(`/bac-si/lan-kham/${encodeURIComponent(id)}`, { method: "DELETE" });
-        showToast("Đã xóa lượt khám.");
+        await requestApi(`/encounters/${encodeURIComponent(id)}`, { method: "DELETE" });
+        showToast("Đã chuyển lượt khám vào thùng rác.");
         await loadEncounters();
     } catch (error) {
         showToast(error.message);
@@ -288,13 +297,15 @@ async function renderEncounterDetails(data) {
     const patientId = value(data, "patientCode", "PatientCode");
     let patient = {};
     let clinicalTests = [];
-    try { if (patientId) patient = await requestApi(`/patients/${encodeURIComponent(patientId)}`); }
-    catch { /* Keep the encounter history visible if the patient profile request fails. */ }
-    try {
-        if (patientId) {
-            clinicalTests = await requestApi(`/bac-si/benhnhan/${encodeURIComponent(patientId)}/canlamsang`) || [];
-        }
-    } catch { /* The patient and encounter details remain useful when tests are unavailable. */ }
+    if (patientId) {
+        const path = encodeURIComponent(patientId);
+        // Tải song song; lỗi phần nào thì vẫn hiện phần còn lại.
+        const [profile, tests] = await Promise.allSettled([
+            requestApi(`/patients/${path}`), requestApi(`/benhnhan/${path}/canlamsang`)
+        ]);
+        if (profile.status === "fulfilled") patient = profile.value || {};
+        if (tests.status === "fulfilled") clinicalTests = tests.value || [];
+    }
     const details = {
         "Họ tên": value(patient, "name", "Name") || value(data, "patientName", "PatientName"),
         "Mã bệnh nhân": value(patient, "code", "Code") || patientId,
@@ -386,7 +397,7 @@ async function confirmEncounter(item, button) {
     try {
         const data = await getEncounter(item);
         if (!canConfirmEncounter(data)) {
-            showToast("Lượt khám không còn ở trạng thái chờ xác nhận.");
+            showToast("Lịch chưa được check-in hoặc đã có bác sĩ khác nhận.");
             await loadEncounters();
             return;
         }
@@ -488,7 +499,7 @@ async function saveEncounterConfirmation(event) {
             })
         });
         if (clinicalTestType || clinicalTestOrder) {
-            await requestApi("/bac-si/can-lam-sang", {
+            await requestApi("/canlamsang", {
                 method: "POST",
                 body: JSON.stringify({
                     encounterId: value(confirmingEncounter, "id", "Id"),
@@ -527,7 +538,7 @@ async function saveEncounterConfirmation(event) {
 document.addEventListener("DOMContentLoaded", async () => {
     try { await loadCurrentSession(); } catch { /* Keep the cached session when the API is unavailable. */ }
     mountPage("Hồ sơ khám bệnh", "encounters");
-    document.querySelector("#encounterSearch").addEventListener("input", renderEncounters);
+    document.querySelector("#encounterSearch").addEventListener("input", debounce(renderEncounters));
     document.querySelector("#encounterStatus").addEventListener("change", renderEncounters);
     document.querySelector(".dialog-close").addEventListener("click", () => document.querySelector("#encounterDialog").close());
     const adminEncounterDialog = document.querySelector("#adminEncounterDialog");

@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const countRequests = [
         ...(!isDoctor ? [["patients", "/patients", "#patientCount"]] : []),
         ...(!isPharmacist ? [["prescriptions", "/prescriptions/count", "#prescriptionCount"]] : []),
-        ...(features.has("encounters") ? [["encounters", isDoctor ? "/bac-si/lan-kham" : "/encounters", "#encounterCount"]] : []),
+        ...(features.has("encounters") ? [["encounters", isDoctor ? "/encounters" : "/encounters", "#encounterCount"]] : []),
         ...(features.has("invoices") ? [["invoices", isReceptionist ? "/invoices/ready" : "/invoices", "#invoiceCount"]] : []),
         ["pharmacy", "/drugs/count", "#drugCount"]
     ];
@@ -64,11 +64,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.querySelector("#patientCountNote").textContent = "Bệnh nhân có lịch khám với bác sĩ";
     }
     if (isReceptionist) {
-        document.querySelector("#appointmentMetricLabel").textContent = "Lịch chờ xác nhận";
+        document.querySelector("#appointmentMetricLabel").textContent = "Lịch chờ check-in";
         document.querySelector("#appointmentCountNote").textContent = "Yêu cầu đang chờ lễ tân tiếp nhận";
         document.querySelector("#invoiceMetricLabel").textContent = "Hóa đơn chờ thu";
         document.querySelector("#invoiceCountNote").textContent = "Hồ sơ cần thu phí";
-        document.querySelector("#dashboardQueueTitle").textContent = "Lịch khám chờ xác nhận";
+        document.querySelector("#dashboardQueueTitle").textContent = "Lịch khám chờ check-in";
         document.querySelector("#dashboardQueueNote").textContent = "Danh sách cần được lễ tân tiếp nhận";
     } else if (isPharmacist) {
         document.querySelector("#prescriptionCount").closest(".card").querySelector(".label").textContent = "Đơn thuốc chờ xử lý";
@@ -88,13 +88,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const tasks = [];
     if (features.has("appointments")) {
         const appointmentsRequest = isDoctor
-            ? requestApi("/bac-si/lich-hen")
+            ? requestApi("/appointments")
             : requestApi("/appointments");
         tasks.push(appointmentsRequest.then((data) => {
             const appointments = dashboardItems(data);
             const now = new Date();
             const todayAppointments = appointments.filter((item) => localDateKey(dashboardValue(item, "startAt")) === todayKey);
-            const pendingAppointments = appointments.filter((item) => ["Chờ xác nhận", "Chờ phân công"].includes(dashboardValue(item, "status")));
+            const pendingAppointments = appointments.filter((item) => dashboardValue(item, "status") === "Đã đặt lịch");
             document.querySelector("#appointmentCount").textContent = (isReceptionist ? pendingAppointments.length : todayAppointments.length).toLocaleString("vi-VN");
 
             if (isDoctor) {
@@ -148,14 +148,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                     const confirmButton = document.createElement("button");
                     confirmButton.type = "button";
                     confirmButton.className = "btn btn-success btn-sm";
-                    confirmButton.textContent = "Xác nhận";
-                    confirmButton.addEventListener("click", () => updateReceptionAppointment(appointmentId, "xac-nhan", confirmButton));
+                    confirmButton.textContent = "Đã tới";
+                    confirmButton.addEventListener("click", () => updateReceptionAppointment(appointmentId, "checkin", confirmButton));
                     const rejectButton = document.createElement("button");
                     rejectButton.type = "button";
                     rejectButton.className = "btn btn-danger-outline btn-sm";
-                    rejectButton.textContent = "Từ chối";
-                    rejectButton.addEventListener("click", () => {
-                        if (window.confirm("Từ chối (hủy) lịch hẹn này?")) updateReceptionAppointment(appointmentId, "tu-choi", rejectButton);
+                    rejectButton.textContent = "Không tới";
+                    rejectButton.addEventListener("click", async () => {
+                        if (await confirmBox("Đánh dấu bệnh nhân không tới? Họ sẽ phải đặt lịch mới.")) updateReceptionAppointment(appointmentId, "khongtoi", rejectButton);
                     });
                     actions.append(viewButton, confirmButton, rejectButton);
                     row.append(createCell(null, { node: actions }));
@@ -167,7 +167,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const cell = document.createElement("td");
                 cell.colSpan = isReceptionist ? 5 : 4;
                 cell.className = "empty";
-                cell.textContent = isReceptionist ? "Không có lịch hẹn nào đang chờ xác nhận." : "Không có lịch hẹn sắp tới.";
+                cell.textContent = isReceptionist ? "Không có lịch hẹn nào đang chờ check-in." : "Không có lịch hẹn sắp tới.";
                 row.append(cell);
                 rows.push(row);
             }
@@ -225,8 +225,8 @@ async function updateReceptionAppointment(id, action, button) {
     if (!id || button.disabled) return;
     button.disabled = true;
     try {
-        await requestApi(`/le-tan/lich-hen/${encodeURIComponent(id)}/${action}`, { method: "POST" });
-        showToast(action === "xac-nhan" ? "Đã xác nhận lịch hẹn." : "Đã từ chối lịch hẹn.");
+        await requestApi(`/lichhen/${encodeURIComponent(id)}/${action}`, { method: "POST" });
+        showToast(action === "checkin" ? "Đã chuyển hồ sơ cho bác sĩ." : "Đã ghi nhận không tới.");
         window.location.reload();
     } catch (error) {
         button.disabled = false;

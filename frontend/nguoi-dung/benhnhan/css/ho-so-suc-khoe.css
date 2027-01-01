@@ -79,3 +79,11 @@
 .patient-booking-edit label{display:grid;gap:6px;font-size:13px;color:var(--muted,#60747b)}
 .patient-booking-edit input,.patient-booking-edit textarea{width:100%;padding:10px;border:1px solid var(--line,#dbe4e8);border-radius:9px;font:inherit;color:inherit}
 .patient-booking-edit textarea{min-height:72px}.patient-booking-edit button{justify-self:start}
+
+/* Ô tích nằm trước tên dịch vụ, thắng kiểu "label dạng lưới" của biểu mẫu. */
+.booking-form label.service-option,.pa-form label.service-option{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;text-align:left;margin:0}
+.service-option input[type="checkbox"]{flex:0 0 17px;width:17px;height:17px;min-height:0;margin:0;padding:0}
+.service-option span{flex:1;min-width:0}.service-option small{color:#8a746d}
+.booking-form label.service-all,.pa-form label.service-all{margin-top:10px;font-weight:700}
+.service-hint{margin:4px 0 8px;font-size:13px;color:#8a746d}
+.pa-form .service-picker{grid-template-columns:1fr}

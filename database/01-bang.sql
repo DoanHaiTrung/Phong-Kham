@@ -117,7 +117,7 @@ CREATE TABLE dbo.LichHen
     ChuyenKhoa NVARCHAR(150) NULL,
     ThoiGianHen DATETIME2 NOT NULL,
     LyDoKham NVARCHAR(500) NULL,
-    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Chờ xác nhận',
+    TrangThai NVARCHAR(40) NOT NULL DEFAULT N'Đã đặt lịch',
     DaXoa BIT NOT NULL DEFAULT 0
 );
 GO
@@ -249,6 +249,9 @@ CREATE TABLE dbo.DichVu
     DonGia DECIMAL(18, 2) NOT NULL DEFAULT 0,
     DangHoatDong BIT NOT NULL DEFAULT 1
 );
+GO
+IF COL_LENGTH(N'dbo.DichVu',N'ChuyenKhoa') IS NULL
+    ALTER TABLE dbo.DichVu ADD ChuyenKhoa NVARCHAR(150) NULL;
 GO
 IF OBJECT_ID(N'dbo.LichHenDichVu', N'U') IS NULL
 CREATE TABLE dbo.LichHenDichVu
@@ -449,6 +452,15 @@ CREATE TABLE dbo.NhanVien
     DangLamViec BIT NOT NULL DEFAULT 1
 );
 GO
+/* Hồ sơ chi tiết nhân sự: học vị, ngày sinh, chứng chỉ hành nghề... */
+IF COL_LENGTH(N'dbo.NhanVien', N'HocVi') IS NULL ALTER TABLE dbo.NhanVien ADD HocVi NVARCHAR(100) NULL;
+IF COL_LENGTH(N'dbo.NhanVien', N'NgaySinh') IS NULL ALTER TABLE dbo.NhanVien ADD NgaySinh DATE NULL;
+IF COL_LENGTH(N'dbo.NhanVien', N'GioiTinh') IS NULL ALTER TABLE dbo.NhanVien ADD GioiTinh NVARCHAR(10) NULL;
+IF COL_LENGTH(N'dbo.NhanVien', N'DiaChi') IS NULL ALTER TABLE dbo.NhanVien ADD DiaChi NVARCHAR(250) NULL;
+IF COL_LENGTH(N'dbo.NhanVien', N'ChungChiHanhNghe') IS NULL ALTER TABLE dbo.NhanVien ADD ChungChiHanhNghe NVARCHAR(50) NULL;
+IF COL_LENGTH(N'dbo.NhanVien', N'SoNamKinhNghiem') IS NULL ALTER TABLE dbo.NhanVien ADD SoNamKinhNghiem INT NULL;
+IF COL_LENGTH(N'dbo.NhanVien', N'GioiThieu') IS NULL ALTER TABLE dbo.NhanVien ADD GioiThieu NVARCHAR(1000) NULL;
+GO
 IF OBJECT_ID(N'dbo.TaiKhoanQuyen', N'U') IS NULL
 CREATE TABLE dbo.TaiKhoanQuyen
 (
@@ -544,4 +556,29 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name=N'IX_LichHenDichVu_MaDichVu'
     CREATE INDEX IX_LichHenDichVu_MaDichVu ON dbo.LichHenDichVu(MaDichVu,MaLichHen) INCLUDE(SoLuong,DonGia);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name=N'IX_DichVu_Active_Group_Name' AND object_id=OBJECT_ID(N'dbo.DichVu'))
     CREATE INDEX IX_DichVu_Active_Group_Name ON dbo.DichVu(DangHoatDong,NhomDichVu,TenDichVu) INCLUDE(MaDichVu,DonGia);
+GO
+GO
+/* ===== Xóa mềm và thùng rác: giữ 30 ngày rồi mới xóa cứng ===== */
+IF COL_LENGTH(N'dbo.Thuoc', N'DaXoa') IS NULL ALTER TABLE dbo.Thuoc ADD DaXoa BIT NOT NULL DEFAULT 0;
+IF COL_LENGTH(N'dbo.DichVu', N'DaXoa') IS NULL ALTER TABLE dbo.DichVu ADD DaXoa BIT NOT NULL DEFAULT 0;
+IF COL_LENGTH(N'dbo.NhanVien', N'DaXoa') IS NULL ALTER TABLE dbo.NhanVien ADD DaXoa BIT NOT NULL DEFAULT 0;
+IF OBJECT_ID(N'dbo.ThungRac', N'U') IS NULL
+CREATE TABLE dbo.ThungRac
+(
+    MaThungRac INT IDENTITY(1,1) PRIMARY KEY,
+    Loai NVARCHAR(20) NOT NULL,
+    MaBanGhi NVARCHAR(40) NOT NULL,
+    TenHienThi NVARCHAR(250) NOT NULL,
+    TrangThaiCu BIT NULL,
+    NgayXoa DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+);
+/* Ghi lại đúng những dòng bị ẩn theo mỗi lần xóa để khôi phục không nhầm dòng đã xóa từ trước. */
+IF OBJECT_ID(N'dbo.ThungRacChiTiet', N'U') IS NULL
+CREATE TABLE dbo.ThungRacChiTiet
+(
+    MaThungRac INT NOT NULL REFERENCES dbo.ThungRac(MaThungRac) ON DELETE CASCADE,
+    Bang NVARCHAR(30) NOT NULL,
+    Khoa NVARCHAR(40) NOT NULL,
+    PRIMARY KEY (MaThungRac, Bang, Khoa)
+);
 GO

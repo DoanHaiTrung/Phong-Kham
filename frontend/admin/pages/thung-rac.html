@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yuna | Thùng rác</title>
+    <link rel="stylesheet" href="../../nguoi-dung/dungchung/common.css?v=20270101">
+    <link rel="stylesheet" href="../../nguoi-dung/dungchung/glass-theme.css">
+</head>
+<body class="trash-page">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../nguoi-dung/dungchung/index.html"><span class="brand-mark">✚</span><span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span></a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="../../nguoi-dung/letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../nguoi-dung/letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../nguoi-dung/bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../nguoi-dung/bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../nguoi-dung/duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../nguoi-dung/letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="staff" href="../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
+                <a data-page="users" href="../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            <a data-page="services" href="../../admin/pages/dich-vu.html"><span class="nav-icon">▤</span>Danh mục dịch vụ & bảng giá</a></nav>
+            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../../nguoi-dung/dungchung/index.html">↪ Đăng xuất</a></div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div><p class="crumb" id="pageCrumb">YUNA · NGHIỆP VỤ</p><h1 id="pageTitle">Thùng rác</h1></div>
+                <div class="user-chip"><span>Xin chào, <b>Người dùng</b></span><span class="avatar">U</span></div>
+            </header>
+            <div id="apiError" class="panel api-error" hidden>
+                <h2>Không tải được dữ liệu</h2>
+                <p>Không thể tải dữ liệu từ hệ thống.</p>
+                <code></code>
+            </div>
+            <div id="pageContent" ng-app="AppThungRac" ng-controller="ThungRacCtrl">
+                <section class="panel">
+                    <p>Dữ liệu đã xóa nằm ở đây 30 ngày. Quá hạn, hệ thống tự xóa hẳn.</p>
+                    <div class="toolbar">
+                        <input class="search" type="search" ng-model="tuKhoa" placeholder="Tìm theo loại, mã, tên...">
+                    </div>
+                    <p class="form-error" role="alert" ng-if="loi">{{loi}}</p>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Loại</th><th>Mã</th><th>Tên</th><th>Ngày xóa</th><th>Còn lại</th><th>Thao tác</th></tr></thead>
+                        <tbody>
+                            <tr ng-repeat="x in ketQua = (ds | filter:tuKhoa)">
+                                <td>{{x.Loai}}</td><td><b>{{x.MaBanGhi}}</b></td><td>{{x.TenBanGhi}}</td>
+                                <td>{{x.NgayXoa | date:'dd/MM/yyyy HH:mm'}}</td><td>{{x.SoNgayConLai}} ngày</td>
+                                <td><button type="button" class="btn btn-outline btn-sm" ng-click="KhoiPhuc(x)">Khôi phục</button></td>
+                            </tr>
+                            <tr ng-if="!ketQua.length"><td colspan="6" class="empty">{{dangTai ? 'Đang tải…' : 'Thùng rác trống.'}}</td></tr>
+                        </tbody>
+                    </table></div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
+    <script src="../../nguoi-dung/dungchung/ten-truong.js?v=20270101"></script>
+    <script src="../../nguoi-dung/dungchung/api-config.js?v=20270101"></script>
+    <script src="../../nguoi-dung/dungchung/common.js?v=20270101"></script>
+    <script src="../../nguoi-dung/dungchung/angular.min.js"></script>
+    <script src="../../angular/chung.js?v=20270102"></script>
+    <script src="../../angular/thungrac.js?v=20270101"></script>
+    <script>mountPage("Thùng rác", "trash");</script>
+</body>
+</html>
+

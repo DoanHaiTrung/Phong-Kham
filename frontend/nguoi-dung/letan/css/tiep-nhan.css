@@ -20,3 +20,6 @@
 .bk-message { margin: 0; color: #b42318; }
 .bk-message.ok { color: #067647; }
 @media (max-width: 560px) { .bk-choices, .bk-grid { grid-template-columns: 1fr; } }
+.booking-dialog label.bk-all { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.booking-dialog .bk-all input, .booking-dialog .bk-services input { flex: 0 0 17px; width: 17px; height: 17px; margin: 0; }
+.bk-doctors { font-size: 13px; color: #536275; }
