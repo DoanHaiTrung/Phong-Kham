@@ -1,9 +1,8 @@
 // Nhà thuốc: LoadThuoc - Sua (get theo mã) - Luu (thêm/sửa) - Xoa - nhập/xuất kho.
 angular.module("MedCare.Pharmacist").requires.push("AppChung");
-angular.module("MedCare.Pharmacist").controller("ThuocCtrl", function ($scope, $http, TaiKhoan) {
+angular.module("MedCare.Pharmacist").controller("ThuocCtrl", function ($scope, GoiApi, TaiKhoan) {
     var hopThuoc = document.getElementById("drugEditorDialog");
     var hopKho = document.getElementById("stockMovementDialog");
-    var url = current_url + "/thuoc";
     $scope.listThuoc = [];
     $scope.tuKhoa = "";
     $scope.mucTon = "";
@@ -14,8 +13,8 @@ angular.module("MedCare.Pharmacist").controller("ThuocCtrl", function ($scope, $
 
     $scope.LoadThuoc = function () {
         $scope.dangTai = true;
-        $http({ method: "GET", url: url + "/getall", headers: tieuDeToken() })
-            .then(function (res) { $scope.listThuoc = res.data.DuLieu || []; },
+        GoiApi.LayDanhSach(api.thuoc)
+            .then(function (res) { $scope.listThuoc = res.DuLieu || []; },
                   function (res) { window.showApiError(new Error(cauLoi(res))); })
             .finally(function () { $scope.dangTai = false; });
     };
@@ -30,6 +29,7 @@ angular.module("MedCare.Pharmacist").controller("ThuocCtrl", function ($scope, $
     $scope.tinhTrang = function (x) { return !x.DangHoatDong ? "Ngừng bán" : $scope.sapHet(x) ? "Sắp hết" : "Còn hàng"; };
     $scope.ChonXem = function (xem) { $scope.xem = xem; $scope.trang = 1; };
 
+    //thêm
     $scope.Them = function () {
         $scope.t = { TenThuoc: "", HoatChat: "", HamLuong: "", DonViTinh: "Viên", SoLuongTon: 0, HanSuDung: null, DonGia: 0, DangHoatDong: true };
         $scope.tieuDe = "Thêm thuốc vào danh mục";
@@ -38,42 +38,41 @@ angular.module("MedCare.Pharmacist").controller("ThuocCtrl", function ($scope, $
         hopThuoc.showModal();
     };
 
+    //xem chi tiết / sửa
     $scope.Sua = function (ma, duocSua) {
         $scope.t = null;
         $scope.loi = "";
         $scope.duocSua = duocSua;
         $scope.tieuDe = duocSua ? "Sửa thông tin thuốc" : "Chi tiết thuốc";
         hopThuoc.showModal();
-        $http({ method: "GET", url: url + "/" + encodeURIComponent(ma), headers: tieuDeToken() })
+        GoiApi.LayTheoMa(api.thuoc, ma)
             .then(function (res) {
-                $scope.t = res.data.DuLieu;
+                $scope.t = res.DuLieu;
                 $scope.t.HanSuDung = sangNgay($scope.t.HanSuDung);
             }, function (res) { $scope.loi = cauLoi(res); });
     };
 
+    //lưu (thêm mới hoặc cập nhật)
     $scope.Luu = function () {
         var duLieu = angular.copy($scope.t);
         duLieu.HanSuDung = sangChuoi($scope.t.HanSuDung);
         $scope.dangLuu = true;
         $scope.loi = "";
-        $http({
-            method: duLieu.MaThuoc ? "PUT" : "POST",
-            url: url + (duLieu.MaThuoc ? "/" + encodeURIComponent(duLieu.MaThuoc) : ""),
-            data: duLieu,
-            headers: tieuDeToken()
-        }).then(function (res) {
+        (duLieu.MaThuoc ? GoiApi.Sua(api.thuoc, duLieu.MaThuoc, duLieu) : GoiApi.Them(api.thuoc, duLieu))
+        .then(function (res) {
             hopThuoc.close();
-            window.hienThongBao(res.data.ThongBao);
+            window.hienThongBao(res.ThongBao);
             $scope.LoadThuoc();
         }, function (res) { $scope.loi = cauLoi(res); })
           .finally(function () { $scope.dangLuu = false; });
     };
 
+    //xóa
     $scope.Xoa = function (x) {
-        window.confirmBox("Chuyển thuốc " + x.TenThuoc + " vào thùng rác? Có thể khôi phục trong 30 ngày.", "Xóa").then(function (dongY) {
+        window.confirmBox("Xóa thuốc " + x.TenThuoc + "? Dữ liệu bị xóa được lưu lại trong nhật ký.", "Xóa").then(function (dongY) {
             if (!dongY) return;
-            $http({ method: "DELETE", url: url + "/" + encodeURIComponent(x.MaThuoc), headers: tieuDeToken() })
-                .then(function (res) { window.hienThongBao(res.data.ThongBao); $scope.LoadThuoc(); },
+            GoiApi.Xoa(api.thuoc, x.MaThuoc)
+                .then(function (res) { window.hienThongBao(res.ThongBao); $scope.LoadThuoc(); },
                       function (res) { window.hienThongBao(cauLoi(res)); });
         });
     };
@@ -93,12 +92,11 @@ angular.module("MedCare.Pharmacist").controller("ThuocCtrl", function ($scope, $
         var k = $scope.kho;
         $scope.dangLuu = true;
         $scope.loi = "";
-        $http({
-            method: "POST", url: current_url + "/kho/giaodich", headers: tieuDeToken(),
-            data: { MaThuoc: k.MaThuoc, LoaiGiaoDich: k.LoaiGiaoDich, SoLuong: k.SoLuong, LyDo: k.GhiChu ? k.LyDo + " — " + k.GhiChu : k.LyDo }
+        GoiApi.Them(api.khoGiaoDich, { MaThuoc: k.MaThuoc, LoaiGiaoDich: k.LoaiGiaoDich, SoLuong: k.SoLuong,
+            LyDo: k.GhiChu ? k.LyDo + " — " + k.GhiChu : k.LyDo
         }).then(function (res) {
             hopKho.close();
-            window.hienThongBao(res.data.ThongBao);
+            window.hienThongBao(res.ThongBao);
             $scope.LoadThuoc();
         }, function (res) { $scope.loi = cauLoi(res); })
           .finally(function () { $scope.dangLuu = false; });

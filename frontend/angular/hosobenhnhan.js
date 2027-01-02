@@ -1,7 +1,6 @@
 // Bệnh nhân: LoadBenhNhan - XemChiTiet (get theo mã) - Luu (sửa) - Xoa. Hồ sơ mới tạo khi đặt lịch (tiep-nhan.js).
-angular.module("AppBenhNhan", ["AppChung"]).controller("BenhNhanCtrl", function ($scope, $http, TaiKhoan) {
+angular.module("AppBenhNhan", ["AppChung"]).controller("BenhNhanCtrl", function ($scope, GoiApi, TaiKhoan) {
     var hop = document.getElementById("benhNhanDialog");
-    var url = current_url + "/benhnhan";
     $scope.listBenhNhan = [];
     $scope.tuKhoa = "";
     $scope.trang = 1;
@@ -9,8 +8,8 @@ angular.module("AppBenhNhan", ["AppChung"]).controller("BenhNhanCtrl", function 
 
     $scope.LoadBenhNhan = function () {
         $scope.dangTai = true;
-        $http({ method: "GET", url: url + "/getall", headers: tieuDeToken() })
-            .then(function (res) { $scope.listBenhNhan = res.data.DuLieu || []; },
+        GoiApi.LayDanhSach(api.benhNhan)
+            .then(function (res) { $scope.listBenhNhan = res.DuLieu || []; },
                   function (res) { window.showApiError(new Error(cauLoi(res))); })
             .finally(function () { $scope.dangTai = false; });
     };
@@ -22,53 +21,51 @@ angular.module("AppBenhNhan", ["AppChung"]).controller("BenhNhanCtrl", function 
     $scope.vietTat = function (ten) { return window.initials(ten || ""); };
 
     // Xem/Sửa: get theo mã rồi đổ vào các ô (ràng buộc hai chiều ng-model).
+    //xem chi tiết / sửa
     $scope.XemChiTiet = function (ma, duocSua) {
         $scope.bn = null;
         $scope.loi = "";
         $scope.duocSua = duocSua;
         hop.showModal();
-        $http({ method: "GET", url: url + "/" + encodeURIComponent(ma), headers: tieuDeToken() })
+        GoiApi.LayTheoMa(api.benhNhan, ma)
             .then(function (res) {
-                $scope.bn = res.data.DuLieu;
+                $scope.bn = res.DuLieu;
                 $scope.bn.NgaySinh = sangNgay($scope.bn.NgaySinh);
                 $scope.coCCCD = !!$scope.bn.CCCD;   // đã có CCCD thì khóa, không cho đổi
             }, function (res) { $scope.loi = cauLoi(res); });
     };
 
+    //lưu (thêm mới hoặc cập nhật)
     $scope.Luu = function () {
         var duLieu = angular.copy($scope.bn);
         duLieu.NgaySinh = sangChuoi($scope.bn.NgaySinh);
         $scope.dangLuu = true;
         $scope.loi = "";
-        $http({ method: "PUT", url: url + "/" + encodeURIComponent(duLieu.MaBenhNhan), data: duLieu, headers: tieuDeToken() })
+        GoiApi.Sua(api.benhNhan, duLieu.MaBenhNhan, duLieu)
             .then(function (res) {
                 hop.close();
-                window.hienThongBao(res.data.ThongBao);
+                window.hienThongBao(res.ThongBao);
                 $scope.LoadBenhNhan();
             }, function (res) { $scope.loi = cauLoi(res); })
             .finally(function () { $scope.dangLuu = false; });
     };
 
+    //xóa
     $scope.Xoa = function (x) {
-        window.confirmBox("Chuyển hồ sơ bệnh nhân " + x.HoTen + " vào thùng rác? Có thể khôi phục trong 30 ngày.", "Xóa").then(function (dongY) {
+        window.confirmBox("Xóa hồ sơ bệnh nhân " + x.HoTen + "? Dữ liệu bị xóa được lưu lại trong nhật ký.", "Xóa").then(function (dongY) {
             if (!dongY) return;
-            $http({ method: "DELETE", url: url + "/" + encodeURIComponent(x.MaBenhNhan), headers: tieuDeToken() })
-                .then(function (res) { window.hienThongBao(res.data.ThongBao); $scope.LoadBenhNhan(); },
+            GoiApi.Xoa(api.benhNhan, x.MaBenhNhan)
+                .then(function (res) { window.hienThongBao(res.ThongBao); $scope.LoadBenhNhan(); },
                       function (res) { window.hienThongBao(cauLoi(res)); });
         });
     };
 
     $scope.NhapTep = function (tep) {
         if (!tep) return;
-        var duLieu = new FormData();
-        duLieu.append("TepTin", tep);
-        // Content-Type để trống cho trình duyệt tự đặt kiểu multipart.
-        $http({ method: "POST", url: url + "/import", data: duLieu, transformRequest: angular.identity,
-            headers: { "Authorization": tieuDeToken().Authorization, "Content-Type": undefined } })
-            .then(function (res) {
-                window.hienThongBao("Đã nhập " + res.data.DuLieu.SoDaNhap + " hồ sơ bệnh nhân.");
-                $scope.LoadBenhNhan();
-            }, function (res) { window.hienThongBao(cauLoi(res)); });
+        GoiApi.NhapTep(api.benhNhan + "/import", tep).then(function (res) {
+            window.hienThongBao("Đã nhập " + res.DuLieu.SoDaNhap + " hồ sơ bệnh nhân.");
+            $scope.LoadBenhNhan();
+        }, function (res) { window.hienThongBao(cauLoi(res)); });
     };
 
     $scope.XuatExcel = function () {

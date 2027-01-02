@@ -36,3 +36,6 @@
 @media (max-width: 1050px) { .home-layout { grid-template-columns: 1fr; } .home-intro { min-height: 330px; padding: 28px 8vw; } .home-copy { margin: 45px 0 20px; } .home-copy h1 { font-size: 46px; } }
 @media (max-width: 700px) { .home-intro { display: none; } .home-login { min-height: 100vh; padding: 20px; } .mobile-logo { display: flex; } }
 
+
+/* Tên YUNA màu cam */
+.home-page .home-logo b, .home-page .home-logo small, .home-page .mobile-logo b { color: #c95738; }

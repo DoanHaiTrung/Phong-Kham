@@ -1,8 +1,7 @@
 // Lịch hẹn: LoadLichHen - Sua (get theo mã) - Luu - Xoa; thêm lịch dùng hộp tiếp nhận (tiep-nhan.js).
 angular.module("MedCare.Receptionist").requires.push("AppChung");
-angular.module("MedCare.Receptionist").controller("LichHenCtrl", function ($scope, $http, TaiKhoan) {
+angular.module("MedCare.Receptionist").controller("LichHenCtrl", function ($scope, GoiApi, DanhMuc, TaiKhoan) {
     var hop = document.getElementById("lichHenDialog");
-    var url = current_url + "/lichhen";
     var cuaToi = new URLSearchParams(location.search).get("view") === "mine";
     var maBenhNhan = new URLSearchParams(location.search).get("patientId");
     $scope.listLichHen = [];
@@ -13,9 +12,9 @@ angular.module("MedCare.Receptionist").controller("LichHenCtrl", function ($scop
     ganBang($scope);
 
     $scope.LoadLichHen = function () {
-        $http({ method: "GET", url: url + "/getall" + (cuaToi && maBenhNhan ? "?patientId=" + encodeURIComponent(maBenhNhan) : ""), headers: tieuDeToken() })
+        GoiApi.LayDanhSach(api.lichHen)
             .then(function (res) {
-                $scope.listLichHen = res.data.DuLieu || [];
+                $scope.listLichHen = (res.DuLieu || []).filter(function (x) { return !(cuaToi && maBenhNhan) || x.MaBenhNhan === maBenhNhan; });
                 $scope.dsTrangThai = $scope.listLichHen.map(function (x) { return x.TrangThai; })
                     .filter(function (v, i, ds) { return v && ds.indexOf(v) === i; }).sort();
             }, function (res) { window.showApiError(new Error(cauLoi(res))); });
@@ -36,22 +35,24 @@ angular.module("MedCare.Receptionist").controller("LichHenCtrl", function ($scop
             : Promise.resolve(true);
         hoi.then(function (dongY) {
             if (!dongY) return;
-            $http({ method: "POST", url: url + "/" + encodeURIComponent(x.MaLichHen) + "/" + viec, headers: tieuDeToken() })
-                .then(function (res) { window.hienThongBao(res.data.ThongBao); $scope.LoadLichHen(); },
+            GoiApi.ThaoTac(api.lichHen, x.MaLichHen, viec)
+                .then(function (res) { window.hienThongBao(res.ThongBao); $scope.LoadLichHen(); },
                       function (res) { window.hienThongBao(cauLoi(res)); });
         });
     };
 
+    //thêm
     $scope.Them = function () { window.openBookingDialog({ onCreated: function () { $scope.LoadLichHen(); } }); };
 
+    //xem chi tiết / sửa
     $scope.Sua = function (ma, duocSua) {
         $scope.lh = null;
         $scope.loi = "";
         $scope.duocSua = duocSua;
         hop.showModal();
-        $http({ method: "GET", url: url + "/" + encodeURIComponent(ma), headers: tieuDeToken() })
+        GoiApi.LayTheoMa(api.lichHen, ma)
             .then(function (res) {
-                $scope.lh = res.data.DuLieu;
+                $scope.lh = res.DuLieu;
                 var gio = new Date($scope.lh.ThoiGianHen);
                 gio.setSeconds(0, 0);
                 $scope.lh.ThoiGianHen = gio;
@@ -61,35 +62,33 @@ angular.module("MedCare.Receptionist").controller("LichHenCtrl", function ($scop
     };
 
     function LoadChuyenKhoa(hienTai) {
-        $http({ method: "GET", url: current_url + "/chuyenkhoa/getall", headers: tieuDeToken() })
-            .then(function (res) {
-                var ds = (res.data.DuLieu || []).map(function (x) { return x.TenChuyenKhoa; });
-                if (hienTai && ds.indexOf(hienTai) < 0) ds.push(hienTai);
-                $scope.dsChuyenKhoa = ds;
-            });
+        DanhMuc.LayChuyenKhoa().then(function (ds) {
+            if (hienTai && ds.indexOf(hienTai) < 0) ds.push(hienTai);
+            $scope.dsChuyenKhoa = ds;
+        });
     }
 
+    //lưu (thêm mới hoặc cập nhật)
     $scope.Luu = function () {
         var x = $scope.lh;
         $scope.dangLuu = true;
         $scope.loi = "";
-        $http({
-            method: "PUT", url: url + "/" + encodeURIComponent(x.MaLichHen), headers: tieuDeToken(),
-            data: { MaBenhNhan: x.MaBenhNhan, ChuyenKhoa: x.ChuyenKhoa, ThoiGianHen: x.ThoiGianHen.toISOString(),
-                LyDoKham: x.LyDoKham || "", TrangThai: x.TrangThai }
+        GoiApi.Sua(api.lichHen, x.MaLichHen, { MaBenhNhan: x.MaBenhNhan, ChuyenKhoa: x.ChuyenKhoa,
+            ThoiGianHen: x.ThoiGianHen.toISOString(), LyDoKham: x.LyDoKham || "", TrangThai: x.TrangThai
         }).then(function (res) {
             hop.close();
-            window.hienThongBao(res.data.ThongBao);
+            window.hienThongBao(res.ThongBao);
             $scope.LoadLichHen();
         }, function (res) { $scope.loi = cauLoi(res); })
           .finally(function () { $scope.dangLuu = false; });
     };
 
+    //xóa
     $scope.Xoa = function (x) {
-        window.confirmBox("Chuyển lịch hẹn " + x.MaLichHen + " vào thùng rác? Có thể khôi phục trong 30 ngày.", "Xóa").then(function (dongY) {
+        window.confirmBox("Xóa lịch hẹn " + x.MaLichHen + "? Dữ liệu bị xóa được lưu lại trong nhật ký.", "Xóa").then(function (dongY) {
             if (!dongY) return;
-            $http({ method: "DELETE", url: url + "/" + encodeURIComponent(x.MaLichHen), headers: tieuDeToken() })
-                .then(function (res) { window.hienThongBao(res.data.ThongBao); $scope.LoadLichHen(); },
+            GoiApi.Xoa(api.lichHen, x.MaLichHen)
+                .then(function (res) { window.hienThongBao(res.ThongBao); $scope.LoadLichHen(); },
                       function (res) { window.hienThongBao(cauLoi(res)); });
         });
     };

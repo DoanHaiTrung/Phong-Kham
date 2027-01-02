@@ -2,7 +2,7 @@ const PATIENT_PAGE_SIZE = 25;
 
 const patientTableDefinitions = {
     appointments: {
-        path: "/portal/appointments",
+        path: "/lichhen/getall",
         tableId: "appointmentsTable",
         headers: ["Mã lịch", "Thời gian", "Chuyên khoa", "Bác sĩ", "Trạng thái"],
         map: (item) => [
@@ -14,7 +14,7 @@ const patientTableDefinitions = {
         ]
     },
     encounters: {
-        path: "/portal/encounters",
+        path: "/lankham/getall",
         tableId: "encountersTable",
         headers: ["Ngày khám", "Bác sĩ", "Triệu chứng", "Chẩn đoán", "Trạng thái"],
         map: (item) => [
@@ -26,7 +26,7 @@ const patientTableDefinitions = {
         ]
     },
     clinicalTests: {
-        path: "/portal/clinical-tests",
+        path: "/canlamsang/getall",
         tableId: "clinicalTestsTable",
         headers: ["Loại", "Chỉ định", "Kết quả", "Trạng thái"],
         map: (item) => [
@@ -37,7 +37,7 @@ const patientTableDefinitions = {
         ]
     },
     prescriptions: {
-        path: "/portal/prescriptions",
+        path: "/donthuoc/getall",
         tableId: "prescriptionsTable",
         headers: ["Ngày kê", "Bác sĩ", "Chẩn đoán", "Trạng thái"],
         map: (item) => [
@@ -48,7 +48,7 @@ const patientTableDefinitions = {
         ]
     },
     invoices: {
-        path: "/portal/invoices",
+        path: "/hoadon/getall",
         tableId: "invoicesTable",
         headers: ["Ngày lập", "Mã hóa đơn", "Tổng tiền", "Trạng thái"],
         map: (item) => [
@@ -203,7 +203,7 @@ async function loadPatientTable(key) {
 }
 
 async function loadPatientProfile() {
-    const profile = await patientApi("/portal/profile");
+    const profile = await patientApi("/taikhoan/hoso");
     const name = patientValue(profile, "name", "Name");
     document.querySelector("#patientName").textContent = patientText(name);
     document.querySelector("#patientAvatar").textContent = patientText(name).split(/\s+/).map((part) => part[0]).join("").slice(-2).toUpperCase() || "BN";

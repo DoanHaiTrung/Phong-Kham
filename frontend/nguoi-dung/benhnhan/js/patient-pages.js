@@ -1,9 +1,9 @@
-﻿const patientPageDefinitions = {
-    appointments: { path: "/portal/appointments", tableId: "appointmentsTable", countId: "appointmentsCount", headers: ["Mã lịch", "Thời gian", "Chuyên khoa", "Bác sĩ", "Trạng thái"], map: (item) => [patientPageValue(item, "code", "Code", "id", "Id"), patientPageDate(patientPageValue(item, "startAt", "StartAt")), patientPageValue(item, "specialty", "Specialty"), patientPageValue(item, "doctor", "Doctor"), patientPageValue(item, "status", "Status")] },
-    encounters: { path: "/portal/encounters", tableId: "encountersTable", headers: ["Ngày khám", "Bác sĩ", "Triệu chứng", "Chẩn đoán", "Trạng thái"], map: (item) => [patientPageDate(patientPageValue(item, "examinedAt", "ExaminedAt")), patientPageValue(item, "doctor", "Doctor"), patientPageValue(item, "symptoms", "Symptoms"), patientPageValue(item, "diagnosis", "Diagnosis"), patientPageValue(item, "status", "Status")] },
-    clinicalTests: { path: "/portal/clinical-tests", tableId: "clinicalTestsTable", headers: ["Loại", "Chỉ định", "Kết quả", "Trạng thái"], map: (item) => [patientPageValue(item, "type", "Type"), patientPageValue(item, "order", "Order"), patientPageValue(item, "result", "Result"), patientPageValue(item, "status", "Status")] },
-    prescriptions: { path: "/portal/prescriptions", tableId: "prescriptionsTable", headers: ["Ngày kê", "Bác sĩ", "Chẩn đoán", "Trạng thái"], map: (item) => [patientPageDate(patientPageValue(item, "prescribedAt", "PrescribedAt")), patientPageValue(item, "doctor", "Doctor"), patientPageValue(item, "diagnosis", "Diagnosis"), patientPageValue(item, "status", "Status")] },
-    invoices: { path: "/portal/invoices", tableId: "invoicesTable", headers: ["Ngày lập", "Mã hóa đơn", "Tổng tiền", "Trạng thái"], map: (item) => [patientPageDate(patientPageValue(item, "createdAt", "CreatedAt")), patientPageValue(item, "code", "Code"), patientPageMoney(patientPageValue(item, "total", "Total")), patientPageValue(item, "status", "Status")] }
+const patientPageDefinitions = {
+    appointments: { path: "/lichhen/getall", tableId: "appointmentsTable", countId: "appointmentsCount", headers: ["Mã lịch", "Thời gian", "Chuyên khoa", "Bác sĩ", "Trạng thái"], map: (item) => [patientPageValue(item, "code", "Code", "id", "Id"), patientPageDate(patientPageValue(item, "startAt", "StartAt")), patientPageValue(item, "specialty", "Specialty"), patientPageValue(item, "doctor", "Doctor"), patientPageValue(item, "status", "Status")] },
+    encounters: { path: "/lankham/getall", tableId: "encountersTable", headers: ["Ngày khám", "Bác sĩ", "Triệu chứng", "Chẩn đoán", "Trạng thái"], map: (item) => [patientPageDate(patientPageValue(item, "examinedAt", "ExaminedAt")), patientPageValue(item, "doctor", "Doctor"), patientPageValue(item, "symptoms", "Symptoms"), patientPageValue(item, "diagnosis", "Diagnosis"), patientPageValue(item, "status", "Status")] },
+    clinicalTests: { path: "/canlamsang/getall", tableId: "clinicalTestsTable", headers: ["Loại", "Chỉ định", "Kết quả", "Trạng thái"], map: (item) => [patientPageValue(item, "type", "Type"), patientPageValue(item, "order", "Order"), patientPageValue(item, "result", "Result"), patientPageValue(item, "status", "Status")] },
+    prescriptions: { path: "/donthuoc/getall", tableId: "prescriptionsTable", headers: ["Ngày kê", "Bác sĩ", "Chẩn đoán", "Trạng thái"], map: (item) => [patientPageDate(patientPageValue(item, "prescribedAt", "PrescribedAt")), patientPageValue(item, "doctor", "Doctor"), patientPageValue(item, "diagnosis", "Diagnosis"), patientPageValue(item, "status", "Status")] },
+    invoices: { path: "/hoadon/getall", tableId: "invoicesTable", headers: ["Ngày lập", "Mã hóa đơn", "Tổng tiền", "Trạng thái"], map: (item) => [patientPageDate(patientPageValue(item, "createdAt", "CreatedAt")), patientPageValue(item, "code", "Code"), patientPageMoney(patientPageValue(item, "total", "Total")), patientPageValue(item, "status", "Status")] }
 };
 
 const patientPageValue = (item, ...keys) => keys.map((key) => item?.[key]).find((value) => value !== undefined && value !== null && value !== "") ?? "—";
@@ -49,7 +49,7 @@ async function appendEncounterDetails(body, encounter) {
         ["Nhiệt độ", patientPageValue(encounter, "temperature", "Temperature")],
         ["Lời dặn", patientPageValue(encounter, "advice", "Advice")]
     ]));
-    const tests = patientPageItems(await patientApi(`/portal/clinical-tests?MaLanKham=${encodeURIComponent(patientPageValue(encounter, "id", "Id"))}`));
+    const tests = patientPageItems(await patientApi(`/canlamsang/getall?MaLanKham=${encodeURIComponent(patientPageValue(encounter, "id", "Id"))}`));
     if (tests.length) body.append(patientDetailSection("Cận lâm sàng", tests.map((test) => [patientPageValue(test, "type", "Type"), `${patientPageValue(test, "order", "Order")} → ${patientPageValue(test, "result", "Result")} ${patientPageValue(test, "unit", "Unit")}`])));
 }
 function patientPageRenderTable(definition, items) {
@@ -71,7 +71,7 @@ async function loadPatientPageTable(key) {
 }
 
 async function loadPatientProfilePage() {
-    const profile = await patientApi("/portal/profile");
+    const profile = await patientApi("/taikhoan/hoso");
     const name = patientPageValue(profile, "name", "Name");
     const set = (id, value) => { const node = document.querySelector(`#${id}`); if (node) node.textContent = String(value); };
     set("patientName", name); set("patientAvatar", String(name).split(/\s+/).map((part) => part[0]).join("").slice(-2).toUpperCase() || "BN"); set("patientCode", patientPageValue(profile, "code", "Code")); set("patientGender", patientPageValue(profile, "gender", "Gender")); set("patientBirthDate", patientPageDate(patientPageValue(profile, "dateOfBirth", "DateOfBirth")));
@@ -98,10 +98,10 @@ function patientPageCanViewDetail(key, item) {
 
 async function appendInvoiceDetails(body, encounterId) {
     if (!encounterId || encounterId === "—") return;
-    const invoices = patientPageItems(await patientApi("/portal/invoices"));
+    const invoices = patientPageItems(await patientApi("/hoadon/getall"));
     const invoice = invoices.find((item) => patientPageValue(item, "encounterId", "EncounterId") === encounterId);
     if (!invoice) return;
-    const detail = await patientApi(`/portal/invoices/${encodeURIComponent(patientPageValue(invoice, "id", "Id", "code", "Code"))}`);
+    const detail = await patientApi(`/hoadon/${encodeURIComponent(patientPageValue(invoice, "id", "Id", "code", "Code"))}`);
     body.append(patientDetailSection("Hóa đơn thanh toán", [
         ["Mã hóa đơn", patientPageValue(detail, "code", "Code")],
         ["Ngày lập", patientDetailDate(patientPageValue(detail, "createdAt", "CreatedAt"))],
@@ -128,7 +128,7 @@ async function openPatientDetail(key, item) {
     try {
         const id = encodeURIComponent(patientPageValue(item, "id", "Id", "code", "Code"));
         if (key === "appointments") {
-            const appointment = await patientApi(`/portal/appointments/${id}`);
+            const appointment = await patientApi(`/lichhen/${id}`);
             title.textContent = `Lịch hẹn ${patientDetailText(patientPageValue(appointment, "code", "Code"))}`;
             body.replaceChildren(patientDetailSection("Thông tin lịch hẹn", [
                 ["Thời gian", patientDetailDate(patientPageValue(appointment, "startAt", "StartAt"))],
@@ -137,20 +137,20 @@ async function openPatientDetail(key, item) {
                 ["Trạng thái", patientPageValue(appointment, "status", "Status")],
                 ["Lý do khám", patientPageValue(appointment, "reason", "Reason")]
             ]));
-            const encounters = patientPageItems(await patientApi("/portal/encounters"));
+            const encounters = patientPageItems(await patientApi("/lankham/getall"));
             const encounter = encounters.find((entry) => patientPageValue(entry, "appointmentId", "AppointmentId") === patientPageValue(appointment, "id", "Id"));
             if (encounter) {
                 await appendEncounterDetails(body, encounter);
                 await appendInvoiceDetails(body, patientPageValue(encounter, "id", "Id"));
             }
         } else if (key === "encounters") {
-            const encounter = await patientApi(`/portal/encounters/${id}`);
+            const encounter = await patientApi(`/lankham/${id}`);
             title.textContent = `Lần khám ${patientDetailText(patientPageValue(encounter, "code", "Code"))}`;
             body.replaceChildren();
             await appendEncounterDetails(body, encounter);
             await appendInvoiceDetails(body, patientPageValue(encounter, "id", "Id"));
         } else if (key === "prescriptions") {
-            const prescription = await patientApi(`/portal/prescriptions/${id}`);
+            const prescription = await patientApi(`/donthuoc/${id}`);
             title.textContent = `Đơn thuốc ${patientDetailText(patientPageValue(prescription, "code", "Code"))}`;
             body.replaceChildren(patientDetailSection("Thông tin đơn thuốc", [
                 ["Ngày kê", patientDetailDate(patientPageValue(prescription, "prescribedAt", "PrescribedAt"))],
@@ -163,7 +163,7 @@ async function openPatientDetail(key, item) {
             if (medicineItems.length) body.append(patientDetailSection("Thuốc được kê", medicineItems.map((medicine) => [patientPageValue(medicine, "drugName", "DrugName"), `${patientPageValue(medicine, "dosage", "Dosage")} · ${patientPageValue(medicine, "route", "Route")} · ${patientPageValue(medicine, "days", "Days")} ngày`])));
             await appendInvoiceDetails(body, patientPageValue(prescription, "encounterId", "EncounterId"));
         } else if (key === "invoices") {
-            const invoice = await patientApi(`/portal/invoices/${id}`);
+            const invoice = await patientApi(`/hoadon/${id}`);
             title.textContent = `Hóa đơn ${patientDetailText(patientPageValue(invoice, "code", "Code"))}`;
             body.replaceChildren(patientDetailSection("Chi tiết thanh toán", [
                 ["Mã hóa đơn", patientPageValue(invoice, "code", "Code")],
@@ -198,7 +198,7 @@ async function appendEncounterDetails(body, encounter) {
         ["Nhiệt độ", patientPageValue(encounter, "temperature", "Temperature")],
         ["Lời dặn", patientPageValue(encounter, "advice", "Advice")]
     ]));
-    const tests = patientPageItems(await patientApi(`/portal/clinical-tests?MaLanKham=${encodeURIComponent(patientPageValue(encounter, "id", "Id"))}`));
+    const tests = patientPageItems(await patientApi(`/canlamsang/getall?MaLanKham=${encodeURIComponent(patientPageValue(encounter, "id", "Id"))}`));
     if (tests.length) body.append(patientDetailSection("Cận lâm sàng", tests.map((test) => [patientPageValue(test, "type", "Type"), `${patientPageValue(test, "order", "Order")} → ${patientPageValue(test, "result", "Result")} ${patientPageValue(test, "unit", "Unit")}`])));
 }
 
@@ -237,6 +237,6 @@ function patientPageRenderTable(definition, items) {
         body.append(row);
     });
     table.append(head, body);
-    if (definition.path === "/portal/appointments" && typeof addAppointmentActionColumn === "function")
+    if (definition.path === "/lichhen/getall" && typeof addAppointmentActionColumn === "function")
         addAppointmentActionColumn(table, items, () => loadPatientPageTable("appointments"));
 }

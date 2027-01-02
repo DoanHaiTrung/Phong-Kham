@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Yuna | Tài khoản</title>
     <link rel="stylesheet" href="common.css?v=20270101">
-    <link rel="stylesheet" href="account.css?v=20261226-remove-avatar">
+    <link rel="stylesheet" href="account.css?v=20270102d">
 </head>
 <body class="account-page">
     <div class="app-shell">
@@ -45,11 +45,11 @@
                         <label class="field" data-patient-only hidden><span>Ngày sinh</span><input name="dateOfBirth" type="date" min="1900-01-01"></label>
                         <label class="field"><span>Số điện thoại</span><input name="phone" type="tel" pattern="0[0-9]{9}" maxlength="10" title="10 chữ số, bắt đầu bằng 0"></label>
                         <label class="field"><span>Email</span><input name="email" type="email" maxlength="150"></label>
-                        <label class="field"><span>CCCD (không được sửa)</span><input name="citizenId" disabled></label>
-                        <label class="field"><span>Vai trò (không được sửa)</span><input name="role" disabled></label>
+                        <label class="field"><span>CCCD</span><input name="citizenId" disabled></label>
+                        <label class="field"><span>Vai trò</span><input name="role" disabled></label>
                         <label class="field"><span>Tên đăng nhập</span><input name="username" disabled></label>
                         <label class="field"><span>Mã tài khoản</span><input name="accountId" disabled></label>
-                        <label class="field" data-doctor-only hidden><span>Chuyên khoa (quản trị viên gán)</span><input name="department" disabled></label>
+                        <label class="field" data-doctor-only hidden><span>Chuyên khoa</span><input name="department" disabled></label>
                         <div class="account-password-actions"><p class="account-inline-message" id="profileMessage" role="status"></p><button class="btn btn-success" type="submit">Lưu hồ sơ</button></div>
                     </form>
                     <dl class="account-profile-grid" id="patientExtra" hidden></dl>
@@ -70,7 +70,7 @@
     </div>
     <script src="ten-truong.js?v=20270101"></script>
     <script src="api-config.js?v=20270101"></script>
-    <script src="common.js?v=20270101"></script>
-    <script src="account.js?v=20261231c"></script>
+    <script src="common.js?v=20270102b"></script>
+    <script src="account.js?v=20270102b"></script>
 </body>
 </html>

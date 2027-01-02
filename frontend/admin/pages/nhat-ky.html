@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="../css/nhat-ky.css">
     <link rel="stylesheet" href="../../nguoi-dung/dungchung/glass-theme.css">
 </head>
-<body class="audit-page">
+<body class="audit-page" ng-app="AppNhatKy" ng-controller="NhatKyCtrl">
     <div class="app-shell">
         <aside class="sidebar">
             <a class="brand" href="../../nguoi-dung/dungchung/index.html"><span class="brand-mark">✚</span><span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span></a>
@@ -41,31 +41,61 @@
             <div id="pageContent">
                 
                 <section class="panel">
-                    <div class="toolbar">
-                        <input class="search" id="auditSearch" type="search" placeholder="Tìm người thao tác, đối tượng, mã bản ghi...">
-                        <select id="auditAction" class="select audit-select" aria-label="Lọc hành động">
-                            <option value="">Tất cả hành động</option>
-                            <option>Tạo</option><option>Cập nhật</option><option>Xóa</option>
-                            <option>Xem hồ sơ</option><option>Kích hoạt</option><option>Vô hiệu hóa</option>
-                            <option>Tạo mới</option><option>Nhập kho</option><option>Cấp quyền</option>
-                        </select>
+                    <div class="toolbar audit-toolbar">
+                        <input class="search" type="search" ng-model="tuKhoa" placeholder="Tìm người thao tác, đối tượng, mã bản ghi..." aria-label="Tìm nhật ký">
+                        <select class="select audit-select" ng-model="hanhDong" ng-options="h as h for h in dsHanhDong" aria-label="Lọc hành động"><option value="">Tất cả hành động</option></select>
+                        <label class="audit-date-control"><span>Từ ngày</span><input class="select" type="date" ng-model="tuNgay"></label>
+                        <label class="audit-date-control"><span>Đến ngày</span><input class="select" type="date" ng-model="denNgay"></label>
                     </div>
-                    <div class="table-wrap"><table id="auditTable"><thead></thead><tbody></tbody></table></div>
-                    <dialog id="auditDetailDialog" class="audit-detail-dialog">
-                        <button class="btn btn-icon btn-secondary dialog-close" type="button" aria-label="Đóng" title="Đóng">×</button>
-                        <p class="detail-eyebrow">CHI TIẾT THAO TÁC</p>
-                        <h2 id="auditDetailTitle">Chi tiết nhật ký</h2>
-                        <div id="auditDetailContent" class="audit-detail-content"></div>
-                    </dialog>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr>
+                                <th><button type="button" class="table-sort-button" ng-click="SapXep('ThoiGianTao')">Thời gian</button></th>
+                                <th>Người thao tác</th><th>Hành động</th><th>Đối tượng</th><th>Mã bản ghi</th><th>Thao tác</th></tr></thead>
+                            <tbody>
+                                <tr ng-repeat="x in (loc = (listNhatKy | filter:locDong | orderBy:cot:nguoc)) | limitTo:25:(trang-1)*25">
+                                    <td>{{gio(x.ThoiGianTao)}}</td><td><b>{{nguoi(x.NguoiThucHien)}}</b></td><td>{{x.HanhDong}}</td>
+                                    <td>{{x.DoiTuong}}</td><td>{{x.MaBanGhi || '—'}}</td>
+                                    <td><button type="button" class="btn btn-outline btn-sm" ng-click="XemChiTiet(x.MaNhatKy)">Xem chi tiết</button></td>
+                                </tr>
+                                <tr ng-if="!loc.length"><td colspan="6" class="empty">{{dangTai ? 'Đang tải…' : 'Không có bản ghi phù hợp.'}}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-pagination"><span>{{loc.length}} kết quả · trang {{trang}}</span>
+                        <button type="button" class="btn btn-outline btn-sm" ng-click="trang = trang - 1" ng-disabled="trang <= 1">‹ Trước</button>
+                        <button type="button" class="btn btn-outline btn-sm" ng-click="trang = trang + 1" ng-disabled="trang * 25 >= loc.length">Tiếp ›</button></div>
                 </section>
+                <dialog id="auditDetailDialog" class="audit-detail-dialog">
+                    <p class="detail-eyebrow">CHI TIẾT THAO TÁC</p>
+                    <h2>{{ct ? ct.HanhDong + ' · ' + ct.DoiTuong : 'Đang tải…'}}</h2>
+                    <p class="form-error" role="alert" ng-if="loi">{{loi}}</p>
+                    <div class="audit-detail-content" ng-if="ct">
+                        <div class="audit-detail-row"><b>Ai làm</b><span>{{nguoi(ct.NguoiThucHien)}}</span></div>
+                        <div class="audit-detail-row"><b>Làm lúc</b><span>{{gio(ct.ThoiGianTao)}}</span></div>
+                        <div class="audit-detail-row"><b>Mã bản ghi</b><span>{{ct.MaBanGhi || '—'}}</span></div>
+                        <h3>{{ {sua: 'Dữ liệu thay đổi', xoa: 'Dữ liệu đã xóa', them: 'Dữ liệu đã thêm / gửi lên', khong: 'Thao tác này không có dữ liệu kèm theo'}[kieu] }}</h3>
+                        <p class="audit-change" ng-if="kieu === 'sua' && !dsThayDoi.length">Không có trường nào thay đổi.</p>
+                        <div class="table-wrap" ng-if="dsThayDoi.length">
+                            <table class="audit-diff">
+                                <thead><tr><th>Trường</th><th ng-if="kieu !== 'them'">{{kieu === 'xoa' ? 'Giá trị đã xóa' : 'Trước'}}</th><th ng-if="kieu !== 'xoa'">{{kieu === 'them' ? 'Giá trị' : 'Sau'}}</th></tr></thead>
+                                <tbody><tr ng-repeat="d in dsThayDoi"><td>{{d.ten}}</td><td class="cu" ng-if="kieu !== 'them'">{{d.cu}}</td><td class="moi" ng-if="kieu !== 'xoa'">{{d.moi}}</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="actions"><button type="button" class="btn btn-secondary" ng-click="Dong()">Đóng</button></div>
+                </dialog>
             </div>
         </main>
     </div>
     <template id="toastTemplate"><div class="toast">✓ <span class="toast-message"></span></div></template>
     <script src="../../nguoi-dung/dungchung/ten-truong.js?v=20270101"></script>
     <script src="../../nguoi-dung/dungchung/api-config.js?v=20270101"></script>
-    <script src="../../nguoi-dung/dungchung/common.js?v=20270101"></script>
-    <script src="../js/nhat-ky.js?v=20261220-admin-actions"></script>
+    <script src="../../nguoi-dung/dungchung/common.js?v=20270102b"></script>
+    <script src="../../angular/angular.min.js"></script>
+    <script src="../../angular/global.js?v=20270102"></script>
+    <script src="../../angular/chung.js?v=20270102b"></script>
+    <script src="../../angular/nhatky.js?v=20270102"></script>
 </body>
 </html>
 

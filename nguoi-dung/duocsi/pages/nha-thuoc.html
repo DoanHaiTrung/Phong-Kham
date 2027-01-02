@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yuna | Nhà thuốc</title>
+    <link rel="stylesheet" href="../../dungchung/common.css?v=20270101">
+    <link rel="stylesheet" href="../css/nha-thuoc.css">
+    <link rel="stylesheet" href="../../dungchung/glass-theme.css">
+    <script src="../../../angular/angular.min.js"></script>
+<style>[ng-cloak]{display:none!important}</style>
+</head>
+<body class="pharmacy-page" ng-app="MedCare.Pharmacist" data-login-url="../../dungchung/index.html">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../dungchung/index.html">
+                <span class="brand-mark">✚</span>
+                <span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span>
+            </a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="../../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="../../letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="../../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="staff" href="../../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
+                <a data-page="users" href="../../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="../../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            <a data-page="services" href="../../../nguoi-dung/letan/pages/bang-gia.html"><span class="nav-icon">▤</span>Bảng giá dịch vụ</a></nav>
+            <div class="side-bottom">
+                <a href="#">▣ Cài đặt hệ thống</a>
+                <a href="../../dungchung/index.html">↪ Đăng xuất</a>
+            </div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <p class="crumb" id="pageCrumb">YUNA · NGHIỆP VỤ</p>
+                    <h1 id="pageTitle">Nhà thuốc</h1>
+                </div>
+                <div class="user-chip">
+                    <span>Xin chào, <b>Người dùng</b></span>
+                    <span class="avatar">U</span>
+                </div>
+            </header>
+            <div id="apiError" class="panel api-error" hidden>
+                <h2>Không tải được dữ liệu</h2>
+                <p>Không thể tải dữ liệu từ hệ thống.</p>
+                <code></code>
+            </div>
+            <div id="pageContent" ng-controller="ThuocCtrl" ng-cloak>
+                <div class="toolbar pharmacy-toolbar">
+                    <input class="search" id="drugSearch" type="search" ng-model="tuKhoa" ng-change="trang = 1" placeholder="Tìm theo tên thuốc, hoạt chất hoặc mã...">
+                    <select id="drugStockFilter" class="select filter-select" ng-model="mucTon" ng-change="trang = 1" ng-show="xem === 'stock'" aria-label="Lọc tình trạng tồn kho">
+                        <option value="">Tất cả mức tồn</option><option value="low">Sắp hết</option><option value="available">Còn hàng</option>
+                    </select>
+                    <button class="btn btn-export" id="exportDrugsButton" type="button" ng-click="XuatExcel()">Xuất Excel</button>
+                    <button class="btn btn-primary" id="newDrugButton" type="button" ng-if="xem === 'catalog' && duocQuanLy" ng-click="Them()">＋ Thêm thuốc</button>
+                    <button class="btn btn-success" id="stockInButton" type="button" ng-if="xem === 'stock' && duocQuanLy" ng-click="MoKho('NHAP')">＋ Nhập kho</button>
+                    <button class="btn btn-danger-outline" id="stockOutButton" type="button" ng-if="xem === 'stock' && duocQuanLy" ng-click="MoKho('XUAT')">− Xuất kho</button>
+                </div>
+                <nav class="pharmacy-tabs" role="tablist" aria-label="Khu vực quản lý thuốc">
+                    <button type="button" class="pharmacy-tab" role="tab" id="catalogTab" ng-class="{'is-active': xem === 'catalog'}" ng-click="ChonXem('catalog')"><span>▤</span> Danh mục thuốc</button>
+                    <button type="button" class="pharmacy-tab" role="tab" id="stockTab" ng-class="{'is-active': xem === 'stock'}" ng-click="ChonXem('stock')"><span>▣</span> Kho thuốc</button>
+                </nav>
+                <section class="panel pharmacy-panel">
+                    <div class="panel-head"><div><h2>{{xem === 'stock' ? 'Kho thuốc' : 'Danh mục thuốc'}}</h2><p class="muted">{{xem === 'stock' ? 'Theo dõi số lượng hiện có, hạn dùng và nhập/xuất kho.' : 'Thông tin, hoạt chất, hàm lượng và giá của từng loại thuốc.'}}</p></div></div>
+                    <div class="table-wrap">
+                        <table id="drugsTable">
+                            <thead><tr>
+                                <th><button type="button" class="table-sort-button" ng-click="SapXep('MaThuoc')">Mã thuốc</button></th>
+                                <th><button type="button" class="table-sort-button" ng-click="SapXep('TenThuoc')">Tên thuốc</button></th>
+                                <th ng-if="xem === 'catalog'">Hoạt chất</th><th ng-if="xem === 'catalog'">Hàm lượng</th><th>Đơn vị</th>
+                                <th ng-if="xem === 'catalog'">Giá/đơn vị</th>
+                                <th ng-if="xem === 'stock'"><button type="button" class="table-sort-button" ng-click="SapXep('SoLuongTon')">Tồn kho</button></th>
+                                <th ng-if="xem === 'stock'">Hạn dùng</th><th>Tình trạng</th><th>Thao tác</th></tr></thead>
+                            <tbody>
+                                <tr ng-repeat="x in (loc = (listThuoc | filter:locDong | orderBy:cot:nguoc)) | limitTo:25:(trang-1)*25">
+                                    <td><b>{{x.MaThuoc}}</b></td><td>{{x.TenThuoc}}</td>
+                                    <td ng-if="xem === 'catalog'">{{x.HoatChat || '—'}}</td><td ng-if="xem === 'catalog'">{{x.HamLuong || '—'}}</td>
+                                    <td>{{x.DonViTinh}}</td>
+                                    <td ng-if="xem === 'catalog'">{{tien(x.DonGia)}}</td>
+                                    <td ng-if="xem === 'stock'"><b ng-class="{'danger-text': sapHet(x)}">{{x.SoLuongTon}}</b></td>
+                                    <td ng-if="xem === 'stock'">{{ngay(x.HanSuDung) || '—'}}</td>
+                                    <td><span class="status" ng-class="{orange: x.DangHoatDong && sapHet(x)}">{{tinhTrang(x)}}</span></td>
+                                    <td><div class="stock-actions">
+<button type="button" class="btn btn-outline" nut-icon="view" title="Xem chi tiết thuốc" ng-click="Sua(x.MaThuoc, false)"></button>
+<button type="button" class="btn btn-edit" nut-icon="edit" title="Sửa thông tin thuốc" ng-if="laAdmin" ng-click="Sua(x.MaThuoc, true)"></button>
+<button type="button" class="btn btn-danger" nut-icon="delete" title="Xóa thuốc khỏi danh mục" ng-if="laAdmin" ng-click="Xoa(x)"></button></div></td>
+                                </tr>
+                                <tr ng-if="!loc.length"><td colspan="8" class="empty">{{dangTai ? 'Đang tải…' : 'Không có thuốc phù hợp.'}}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-pagination"><span>{{loc.length}} kết quả · trang {{trang}}</span>
+<button type="button" class="btn btn-outline btn-sm" ng-click="trang = trang - 1" ng-disabled="trang <= 1">‹ Trước</button>
+<button type="button" class="btn btn-outline btn-sm" ng-click="trang = trang + 1" ng-disabled="trang * 25 >= loc.length">Tiếp ›</button></div>
+                </section>
+                <dialog id="drugEditorDialog" class="detail-dialog stock-dialog">
+                    <h2 id="drugEditorTitle">{{tieuDe}}</h2>
+                    <p ng-if="!t && !loi">Đang tải…</p>
+                    <form id="drugEditorForm" ng-submit="Luu()">
+                        <div ng-if="t">
+<label class="field"><span>Mã thuốc</span><input class="locked" ng-model="t.MaThuoc" readonly placeholder="Tự sinh khi lưu"></label>
+<label class="field"><span>Tên thuốc</span><input ng-model="t.TenThuoc" ng-readonly="!duocSua" maxlength="200" required></label>
+<label class="field"><span>Hoạt chất</span><input ng-model="t.HoatChat" ng-readonly="!duocSua" maxlength="200" required></label>
+<label class="field"><span>Hàm lượng/quy cách</span><input ng-model="t.HamLuong" ng-readonly="!duocSua" maxlength="100" required></label>
+<label class="field"><span>Đơn vị quản lý</span><select ng-model="t.DonViTinh" ng-disabled="!duocSua" ng-options="d as d for d in dsDonVi" required></select></label>
+<label class="field"><span>Số lượng tồn</span><input class="locked" type="number" ng-model="t.SoLuongTon" readonly></label>
+<label class="field"><span>Hạn sử dụng</span><input type="date" ng-model="t.HanSuDung" ng-readonly="!duocSua"></label>
+<label class="field"><span>Giá tham khảo/đơn vị (VNĐ)</span><input type="number" ng-model="t.DonGia" ng-readonly="!duocSua" min="0" step="any" required></label>
+<label class="field"><span>Trạng thái</span><select ng-model="t.DangHoatDong" ng-disabled="!duocSua" ng-options="o.v as o.n for o in [{v:true,n:'Đang bán'},{v:false,n:'Ngừng bán'}]"></select></label>
+                        </div>
+                        <p class="form-error" role="alert" ng-if="loi">{{loi}}</p>
+                        <div class="actions"><button type="button" class="btn btn-secondary" ng-click="Dong()">Đóng</button><button type="submit" class="btn btn-success" ng-if="t && duocSua" ng-disabled="dangLuu">Lưu thuốc</button></div>
+                    </form>
+                </dialog>
+                <dialog id="stockMovementDialog" class="detail-dialog stock-dialog">
+                    <h2>{{kho.LoaiGiaoDich === 'XUAT' ? 'Xuất kho' : 'Nhập kho'}}</h2>
+                    <form id="stockMovementForm" ng-submit="LuuKho()">
+<label class="field"><span>Thuốc</span><select name="MaThuoc" ng-model="kho.MaThuoc" ng-options="d.MaThuoc as (d.TenThuoc + ' ' + d.HamLuong + ' · tồn ' + d.SoLuongTon + ' ' + d.DonViTinh) for d in dsThuocBan" required></select></label>
+<label class="field"><span>Số lượng</span><input type="number" name="SoLuong" ng-model="kho.SoLuong" min="1" step="1" required></label>
+<label class="field"><span>Lý do</span><select ng-model="kho.LyDo" ng-options="l as l for l in dsLyDo" required></select></label>
+<label class="field"><span>Ghi chú thêm (không bắt buộc)</span><textarea ng-model="kho.GhiChu" maxlength="250" rows="2"></textarea></label>
+                        <p class="form-error" role="alert" ng-if="loi">{{loi}}</p>
+                        <div class="actions"><button type="button" class="btn btn-secondary" ng-click="Dong()">Hủy</button><button type="submit" class="btn btn-success" ng-disabled="dangLuu">Xác nhận</button></div>
+                    </form>
+                </dialog>
+            </div>
+        </main>
+    </div>
+    <template id="toastTemplate">
+        <div class="toast">✓ <span class="toast-message"></span></div>
+    </template>
+    <script src="../../dungchung/ten-truong.js?v=20270101"></script>
+    <script src="../../dungchung/api-config.js?v=20270101"></script>
+    <script src="../../../angular/global.js?v=20270102"></script>
+    <script src="../../../angular/khoitao.js?v=20270102"></script>
+    <script src="../../../angular/duocsi.js"></script>
+    <script src="../../dungchung/common.js?v=20270102b"></script>
+    <script src="../../../angular/chung.js?v=20270102b"></script>
+    <script src="../../../angular/thuoc.js?v=20270102b"></script>
+</body>
+</html>
+

@@ -116,8 +116,7 @@ const navigation = [
     ["reports", "▥", "Báo cáo", "bao-cao.html"],
     ["staff", "♙", "Quản lý nhân sự", "nhan-su.html"],
     ["users", "⚙", "Tài khoản & quyền", "tai-khoan.html"],
-    ["audit", "◉", "Audit log", "nhat-ky.html"],
-    ["trash", "♻", "Thùng rác", "thung-rac.html"]
+    ["audit", "◉", "Audit log", "nhat-ky.html"]
 ];
 
 const roleFeatures = {
@@ -155,8 +154,7 @@ const roleRoutes = {
         reports: adminPagePath("bao-cao.html"),
         staff: adminPagePath("nhan-su.html"),
         users: adminPagePath("tai-khoan.html"),
-        audit: adminPagePath("nhat-ky.html"),
-        trash: adminPagePath("thung-rac.html")
+        audit: adminPagePath("nhat-ky.html")
     },
     "Lễ tân": {
         dashboard: adminPagePath("tong-quan.html"),
@@ -270,15 +268,6 @@ function initializeUserShell() {
         item.feature ?? item.Feature,
         item.canView ?? item.CanView
     ]));
-    // Mục Thùng rác được thêm tại đây để không phải sửa thanh bên của từng trang.
-    const thanhBen = document.querySelector(".side-nav");
-    if (thanhBen && !patientPortal && !thanhBen.querySelector('[data-page="trash"]')) {
-        const muc = document.createElement("a");
-        muc.dataset.page = "trash";
-        muc.href = adminPagePath("thung-rac.html");
-        muc.innerHTML = '<span class="nav-icon">♻</span>Thùng rác';
-        thanhBen.append(muc);
-    }
     document.querySelectorAll(".side-nav a[data-page]").forEach((link) => {
         const route = routes[link.dataset.page];
         // Patient portal pages already contain their own patient-only routes.
@@ -422,17 +411,7 @@ function translateApiPath(path, method = "GET") {
         [/^\/staff\/(.+)$/, "/nhansu/$1"],
         [/^\/permissions\/(.+)$/, "/quyen/$1"],
         [/^\/accounts\/(.+)\/status$/, "/taikhoan/$1/trangthai"],
-        [/^\/audit-logs$/, "/nhatky/getall"],
-        [/^\/portal\/profile$/, "/benhnhan/hoso"],
-        [/^\/portal\/appointments$/, () => httpMethod === "GET" ? "/benhnhan/lichhen/getall" : "/benhnhan/lichhen"],
-        [/^\/portal\/appointments\/(.+)$/, "/benhnhan/lichhen/$1"],
-        [/^\/portal\/encounters$/, "/benhnhan/lankham/getall"],
-        [/^\/portal\/encounters\/(.+)$/, "/benhnhan/lankham/$1"],
-        [/^\/portal\/clinical-tests$/, "/benhnhan/canlamsang/getall"],
-        [/^\/portal\/prescriptions$/, "/benhnhan/donthuoc/getall"],
-        [/^\/portal\/prescriptions\/(.+)$/, "/benhnhan/donthuoc/$1"],
-        [/^\/portal\/invoices$/, "/benhnhan/hoadon/getall"],
-        [/^\/portal\/invoices\/(.+)$/, "/benhnhan/hoadon/$1"]
+        [/^\/audit-logs$/, "/nhatky/getall"]
     ];
     const rule = aliases.find(([pattern]) => pattern.test(pathname));
     const translated = !rule

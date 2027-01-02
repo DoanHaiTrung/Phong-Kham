@@ -76,3 +76,6 @@
     .account-password-actions { grid-template-columns: minmax(0, 1fr); }
     .account-password-actions .btn { width: 100%; }
 }
+
+/* Ô chỉ dành cho bác sĩ phải ẩn thật với vai trò khác. */
+.account-page .field[hidden] { display: none; }

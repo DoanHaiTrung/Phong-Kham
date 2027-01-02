@@ -72,7 +72,7 @@
         const { body, heading } = openDialog("Chi tiết lịch hẹn");
         body.append(el("p", "", "Đang tải…"));
         try {
-            const appointment = await patientApi(`/portal/appointments/${encodeURIComponent(id)}`);
+            const appointment = await patientApi(`/lichhen/${encodeURIComponent(id)}`);
             heading.textContent = `Lịch hẹn ${pick(appointment, "code")}`;
             body.replaceChildren(infoGrid([
                 ["Thời gian khám", dateText(pick(appointment, "startAt"))],
@@ -93,7 +93,7 @@
             body.append(actions);
             // Trang lịch hẹn có sẵn hàm hiển thị kết quả khám của lịch đã khám.
             if (typeof appendEncounterDetails === "function") {
-                const response = await patientApi("/portal/encounters");
+                const response = await patientApi("/lankham/getall");
                 const encounters = Array.isArray(response) ? response : (response?.items ?? []);
                 const encounter = encounters.find((entry) => pick(entry, "appointmentId") === pick(appointment, "id"));
                 if (encounter) {
@@ -182,7 +182,7 @@
             message.className = "pa-message";
             message.textContent = "Đang cập nhật…";
             try {
-                await patientApi(`/portal/appointments/${encodeURIComponent(pick(appointment, "id"))}`, {
+                await patientApi(`/lichhen/${encodeURIComponent(pick(appointment, "id"))}`, {
                     method: "PUT",
                     body: JSON.stringify({ specialty: specialty.value, startAt: new Date(time.value).toISOString(),
                         reason: reason.value.trim(), serviceIds: [...chosen] })
@@ -224,7 +224,7 @@
                 message.className = "pa-message";
                 message.textContent = "Đang đặt lịch nhắc…";
                 try {
-                    const result = await patientApi(`/portal/appointments/${encodeURIComponent(id)}/nhac`, {
+                    const result = await patientApi(`/lichhen/${encodeURIComponent(id)}/nhac`, {
                         method: "POST", body: JSON.stringify({ channel })
                     });
                     message.className = "pa-message success";

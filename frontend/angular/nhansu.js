@@ -1,7 +1,6 @@
 // Nhân sự: LoadNhanSu - XemChiTiet (get theo mã) - Luu (thêm/sửa) - Xoa.
-angular.module("AppNhanSu", ["AppChung"]).controller("NhanSuCtrl", function ($scope, $http) {
+angular.module("AppNhanSu", ["AppChung"]).controller("NhanSuCtrl", function ($scope, GoiApi, DanhMuc) {
     var hop = document.getElementById("nhanSuDialog");
-    var url = current_url + "/nhansu";
     var boPhanKhac = ["Tiếp đón - Thu phí", "Dược - Nhà thuốc", "Điều hành"];
     var chuyenKhoa = [];
     $scope.listNhanSu = [];
@@ -11,8 +10,8 @@ angular.module("AppNhanSu", ["AppChung"]).controller("NhanSuCtrl", function ($sc
     $scope.trangThai = "";
 
     $scope.LoadNhanSu = function () {
-        $http({ method: "GET", url: url + "/getall", headers: tieuDeToken() })
-            .then(function (res) { $scope.listNhanSu = res.data.DuLieu || []; },
+        GoiApi.LayDanhSach(api.nhanSu)
+            .then(function (res) { $scope.listNhanSu = res.DuLieu || []; },
                   function (res) { window.showApiError(new Error(cauLoi(res))); });
     };
 
@@ -24,11 +23,7 @@ angular.module("AppNhanSu", ["AppChung"]).controller("NhanSuCtrl", function ($sc
     }
 
     function LoadChuyenKhoa() {
-        $http({ method: "GET", url: current_url + "/chuyenkhoa/getall", headers: tieuDeToken() })
-            .then(function (res) {
-                chuyenKhoa = (res.data.DuLieu || []).map(function (x) { return x.TenChuyenKhoa; });
-                GanBoPhan();
-            });
+        DanhMuc.LayChuyenKhoa().then(function (ds) { chuyenKhoa = ds; GanBoPhan(); });
     }
 
     $scope.locDong = function (x) {
@@ -41,6 +36,7 @@ angular.module("AppNhanSu", ["AppChung"]).controller("NhanSuCtrl", function ($sc
     };
     $scope.ngay = ngayVN;
 
+    //thêm
     $scope.Them = function () {
         $scope.ns = { MaTaiKhoan: "", HoTen: "", CCCD: "", ChucDanh: "", BoPhan: null, HocVi: "", NgaySinh: null, GioiTinh: "",
             DiaChi: "", ChungChiHanhNghe: "", SoNamKinhNghiem: null, GioiThieu: "", Email: "", SoDienThoai: "",
@@ -52,14 +48,15 @@ angular.module("AppNhanSu", ["AppChung"]).controller("NhanSuCtrl", function ($sc
         hop.showModal();
     };
 
+    //xem chi tiết / sửa
     $scope.XemChiTiet = function (maTaiKhoan) {
         $scope.ns = null;
         $scope.laMoi = false;
         $scope.loi = "";
         hop.showModal();
-        $http({ method: "GET", url: url + "/" + encodeURIComponent(maTaiKhoan), headers: tieuDeToken() })
+        GoiApi.LayTheoMa(api.nhanSu, maTaiKhoan)
             .then(function (res) {
-                $scope.ns = res.data.DuLieu;
+                $scope.ns = res.DuLieu;
                 $scope.ns.BoPhan = $scope.ns.BoPhan || null;
                 $scope.ns.NgaySinh = sangNgay($scope.ns.NgaySinh);
                 $scope.ns.NgayVaoLam = sangNgay($scope.ns.NgayVaoLam);
@@ -68,6 +65,7 @@ angular.module("AppNhanSu", ["AppChung"]).controller("NhanSuCtrl", function ($sc
             }, function (res) { $scope.loi = cauLoi(res); });
     };
 
+    //lưu (thêm mới hoặc cập nhật)
     $scope.Luu = function () {
         var duLieu = angular.copy($scope.ns);
         duLieu.NgaySinh = sangChuoi($scope.ns.NgaySinh);
@@ -75,24 +73,21 @@ angular.module("AppNhanSu", ["AppChung"]).controller("NhanSuCtrl", function ($sc
         duLieu.BoPhan = duLieu.BoPhan || "";
         $scope.dangLuu = true;
         $scope.loi = "";
-        $http({
-            method: $scope.laMoi ? "POST" : "PUT",
-            url: url + ($scope.laMoi ? "" : "/" + encodeURIComponent(duLieu.MaTaiKhoan)),
-            data: duLieu,
-            headers: tieuDeToken()
-        }).then(function (res) {
+        ($scope.laMoi ? GoiApi.Them(api.nhanSu, duLieu) : GoiApi.Sua(api.nhanSu, duLieu.MaTaiKhoan, duLieu))
+        .then(function (res) {
             hop.close();
-            window.hienThongBao(res.data.ThongBao);
+            window.hienThongBao(res.ThongBao);
             $scope.LoadNhanSu();
         }, function (res) { $scope.loi = cauLoi(res); })
           .finally(function () { $scope.dangLuu = false; });
     };
 
+    //xóa
     $scope.Xoa = function (x) {
-        window.confirmBox("Chuyển hồ sơ nhân sự " + x.HoTen + " vào thùng rác? Có thể khôi phục trong 30 ngày.", "Xóa").then(function (dongY) {
+        window.confirmBox("Xóa hồ sơ nhân sự " + x.HoTen + "? Dữ liệu bị xóa được lưu lại trong nhật ký.", "Xóa").then(function (dongY) {
             if (!dongY) return;
-            $http({ method: "DELETE", url: url + "/" + encodeURIComponent(x.MaTaiKhoan), headers: tieuDeToken() })
-                .then(function (res) { window.hienThongBao(res.data.ThongBao); $scope.LoadNhanSu(); },
+            GoiApi.Xoa(api.nhanSu, x.MaTaiKhoan)
+                .then(function (res) { window.hienThongBao(res.ThongBao); $scope.LoadNhanSu(); },
                       function (res) { window.hienThongBao(cauLoi(res)); });
         });
     };

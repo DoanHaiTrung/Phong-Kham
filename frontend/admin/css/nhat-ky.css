@@ -1,7 +1,7 @@
 .audit-page td { white-space: nowrap; }
 .audit-select { min-width: 178px; }
 .audit-detail-button { white-space: nowrap; }
-.audit-detail-dialog { position: relative; width: min(560px, calc(100% - 32px)); padding: 27px; border: 0; border-radius: 16px; color: var(--ink); box-shadow: 0 24px 70px #12243b3d; }
+.audit-detail-dialog { position: relative; width: min(760px, calc(100% - 32px)); max-height: 86vh; overflow: auto; padding: 27px; border: 0; border-radius: 16px; color: var(--ink); box-shadow: 0 24px 70px #12243b3d; }
 .audit-detail-dialog::backdrop { background: #12243b66; }
 .audit-detail-dialog .dialog-close { position: absolute; top: 10px; right: 10px; }
 .detail-eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: 1.3px; }
@@ -18,3 +18,9 @@
 @media (max-width: 850px) { .audit-page .audit-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .audit-page .audit-toolbar > .search { grid-column: 1 / -1; } }
 @media (max-width: 560px) { .audit-page .audit-toolbar { grid-template-columns: 1fr; } .audit-page .audit-toolbar > .search { grid-column: auto; } }
 
+
+.audit-detail-content h3 { margin: 8px 0 0; font-size: 15px; }
+.audit-page .audit-diff td { white-space: pre-wrap; vertical-align: top; overflow-wrap: anywhere; }
+.audit-diff td.cu { background: #fdecec; }
+.audit-diff td.moi { background: #e9f7ee; }
+.audit-detail-dialog .actions { display: flex; justify-content: flex-end; margin-top: 16px; }

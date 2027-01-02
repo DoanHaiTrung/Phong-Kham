@@ -47,9 +47,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     let isPatient = false;
     saveProfile.disabled = true;
     try {
-        const account = await requestApi("/account/profile");
-        isPatient = account.role === "Bệnh nhân";
-        const patient = isPatient ? await requestApi("/benhnhan/hoso") : null;
+        // Một API hồ sơ cho mọi vai trò: máy chủ trả hồ sơ bệnh án hoặc hồ sơ nhân viên theo token.
+        const me = await requestApi("/account/me");
+        isPatient = me.role === "Bệnh nhân";
+        const profile = await requestApi("/account/profile");
+        const patient = isPatient ? profile : null;
+        const account = isPatient ? me : { ...me, ...profile };
         const values = {
             name: patient?.name ?? account.displayName, phone: patient?.phone ?? account.phone,
             email: patient?.email ?? account.email, citizenId: patient?.citizenId ?? account.citizenId,
@@ -105,7 +108,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         saveProfile.disabled = true;
         setMessage(profileMessage, "Đang lưu…");
         try {
-            const result = await requestApi(isPatient ? "/benhnhan/hoso" : "/taikhoan/hoso",
+            const result = await requestApi("/taikhoan/hoso",
                 { method: "PUT", body: JSON.stringify(payload) });
             setMessage(profileMessage, result?.message || "Đã cập nhật hồ sơ.");
             const user = JSON.parse(localStorage.getItem("currentUser") || "null");

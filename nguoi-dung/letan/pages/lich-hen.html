@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yuna | Lịch hẹn</title>
+    <link rel="stylesheet" href="../../dungchung/common.css?v=20270101">
+    <link rel="stylesheet" href="../css/lich-hen.css?v=20261218-one-day-filter">
+    <link rel="stylesheet" href="../../dungchung/glass-theme.css">
+    <script src="../../../angular/angular.min.js"></script>
+    <link rel="stylesheet" href="../css/tiep-nhan.css?v=20261230d">
+<style>[ng-cloak]{display:none!important}</style>
+</head>
+<body class="appointments-page" ng-app="MedCare.Receptionist" data-login-url="../../dungchung/index.html">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="../../dungchung/index.html">
+                <span class="brand-mark">✚</span>
+                <span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span>
+            </a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="../../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="../../letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="../../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="staff" href="../../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
+                <a data-page="users" href="../../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="../../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            <a data-page="services" href="../../../nguoi-dung/letan/pages/bang-gia.html"><span class="nav-icon">▤</span>Bảng giá dịch vụ</a></nav>
+            <div class="side-bottom">
+                <a href="#">▣ Cài đặt hệ thống</a>
+                <a href="../../dungchung/index.html">↪ Đăng xuất</a>
+            </div>
+        </aside>
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <p class="crumb" id="pageCrumb">YUNA · NGHIỆP VỤ</p>
+                    <h1 id="pageTitle">Lịch hẹn</h1>
+                </div>
+                <div class="user-chip">
+                    <span>Xin chào, <b>Người dùng</b></span>
+                    <span class="avatar">U</span>
+                </div>
+            </header>
+            <div id="apiError" class="panel api-error" hidden>
+                <h2>Không tải được dữ liệu</h2>
+                <p>Không thể tải dữ liệu từ hệ thống.</p>
+                <code></code>
+            </div>
+            <div id="pageContent" ng-controller="LichHenCtrl" ng-cloak>
+                <div class="toolbar">
+                    <input class="search" id="appointmentSearch" ng-model="tuKhoa" ng-change="trang = 1" placeholder="⌕  Tìm kiếm lịch hẹn">
+                    <select id="appointmentStatusFilter" class="select filter-select" ng-model="trangThai" ng-change="trang = 1" ng-options="s as s for s in dsTrangThai" aria-label="Lọc trạng thái lịch hẹn"><option value="">Tất cả trạng thái</option></select>
+                    <label class="appointment-date-filter" for="appointmentDateFilter"><span>Ngày</span><input id="appointmentDateFilter" type="date" ng-model="ngayLoc" ng-change="trang = 1" aria-label="Lọc lịch hẹn theo một ngày"></label>
+                    <button class="btn btn-export" id="exportAppointmentsButton" type="button" ng-if="duocQuanLy" ng-click="XuatExcel()">Xuất Excel</button>
+                    <button class="btn btn-primary" id="appointmentCreateButton" type="button" ng-if="duocTiepNhan" ng-click="Them()">＋ Đặt lịch mới</button>
+                </div>
+                <section class="panel">
+                    <div class="table-wrap">
+                        <table id="appointmentsTable">
+                            <thead><tr><th><button type="button" class="table-sort-button" ng-click="SapXep('MaLichHen')">Mã lịch</button></th><th><button type="button" class="table-sort-button" ng-click="SapXep('TenBenhNhan')">Bệnh nhân</button></th><th><button type="button" class="table-sort-button" ng-click="SapXep('ThoiGianHen')">Thời gian</button></th><th><button type="button" class="table-sort-button" ng-click="SapXep('ChuyenKhoa')">Chuyên khoa</button></th><th><button type="button" class="table-sort-button" ng-click="SapXep('BacSi')">Bác sĩ</button></th><th><button type="button" class="table-sort-button" ng-click="SapXep('TrangThai')">Trạng thái</button></th><th>Thao tác</th></tr></thead>
+                            <tbody>
+                                <tr ng-repeat="x in (loc = (listLichHen | filter:locDong | orderBy:cot:nguoc)) | limitTo:25:(trang-1)*25">
+                                    <td><b>{{x.MaLichHen}}</b></td><td>{{x.TenBenhNhan}}</td><td>{{gio(x.ThoiGianHen)}}</td><td>{{x.ChuyenKhoa}}</td><td>{{x.BacSi}}</td>
+                                    <td><span class="status" ng-class="{blue: x.TrangThai.indexOf('Đang') >= 0, red: x.TrangThai === 'Không tới'}">{{x.TrangThai}}</span></td>
+                                    <td><div class="appointment-actions">
+                                        <a class="btn btn-primary" nut-icon="view" title="Mở hồ sơ khám từ lịch hẹn" ng-if="coTheKham(x)" ng-href="../../bacsi/pages/kham-benh.html?appointmentId={{x.MaLichHen}}&patientId={{x.MaBenhNhan}}"></a>
+                                        <button type="button" class="btn btn-success btn-sm" ng-if="duocTiepNhan && x.TrangThai === 'Đã đặt lịch'" ng-click="TiepNhan(x, 'checkin')" title="Bệnh nhân đã tới, chuyển cho bác sĩ">Đã tới</button>
+                                        <button type="button" class="btn btn-danger-outline btn-sm" ng-if="duocTiepNhan && x.TrangThai === 'Đã đặt lịch'" ng-click="TiepNhan(x, 'khongtoi')">Không tới</button>
+                                        <button type="button" class="btn btn-outline btn-sm" ng-if="duocTiepNhan && x.DuocHoanTac" ng-click="TiepNhan(x, 'hoantac')" title="Bấm nhầm thì hoàn tác trong 1 giờ">Hoàn tác</button>
+                                        <button type="button" class="btn btn-outline" nut-icon="view" title="Xem chi tiết lịch hẹn" ng-click="Sua(x.MaLichHen, false)"></button>
+                                        <button type="button" class="btn btn-edit" nut-icon="edit" title="Sửa lịch hẹn" ng-if="duocQuanLy" ng-click="Sua(x.MaLichHen, true)"></button>
+                                        <button type="button" class="btn btn-danger" nut-icon="delete" title="Xóa lịch hẹn" ng-if="duocQuanLy" ng-click="Xoa(x)"></button>
+                                    </div></td>
+                                </tr>
+                                <tr ng-if="!loc.length"><td colspan="7" class="empty">Không có lịch hẹn phù hợp.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-pagination"><span>{{loc.length}} kết quả · trang {{trang}}</span>
+<button type="button" class="btn btn-outline btn-sm" ng-click="trang = trang - 1" ng-disabled="trang <= 1">‹ Trước</button>
+<button type="button" class="btn btn-outline btn-sm" ng-click="trang = trang + 1" ng-disabled="trang * 25 >= loc.length">Tiếp ›</button></div>
+                </section>
+                <dialog id="lichHenDialog" class="account-dialog">
+                <form class="account-dialog-card" ng-submit="Luu()">
+                <div class="account-dialog-heading"><div><h2>{{duocSua ? 'Sửa lịch hẹn' : 'Chi tiết lịch hẹn'}} {{lh.MaLichHen}}</h2><p ng-if="!lh && !loi">Đang tải…</p></div></div>
+                <div class="form-grid" ng-if="lh">
+<label class="field"><span>Mã lịch</span><input class="select locked" type="text" ng-model="lh.MaLichHen" readonly></label>
+<label class="field"><span>Mã bệnh nhân</span><input class="select locked" type="text" ng-model="lh.MaBenhNhan" readonly></label>
+<label class="field"><span>Bệnh nhân</span><input class="select locked" type="text" ng-model="lh.TenBenhNhan" readonly></label>
+<label class="field"><span>Số điện thoại</span><input class="select locked" type="text" ng-model="lh.SoDienThoaiBenhNhan" readonly></label>
+<label class="field"><span>Email</span><input class="select locked" type="text" ng-model="lh.EmailBenhNhan" readonly></label>
+<label class="field"><span>Bác sĩ</span><input class="select locked" type="text" ng-model="lh.BacSi" readonly></label>
+<label class="field"><span>Trạng thái</span><input class="select locked" type="text" ng-model="lh.TrangThai" readonly></label>
+<label class="field"><span>Chuyên khoa</span><select class="select" ng-model="lh.ChuyenKhoa" ng-disabled="!duocSua" ng-options="k as k for k in dsChuyenKhoa" required></select></label>
+<label class="field"><span>Thời gian khám</span><input class="select" type="datetime-local" ng-model="lh.ThoiGianHen" ng-readonly="!duocSua" required></label>
+<label class="field"><span>Lý do khám</span><input class="select" type="text" ng-model="lh.LyDoKham" ng-readonly="!duocSua" maxlength="500"></label>
+</div>
+                <p class="form-error" role="alert" ng-if="loi">{{loi}}</p>
+                <div class="actions"><button type="button" class="btn btn-secondary" ng-click="Dong()">Đóng</button><button type="submit" class="btn btn-primary" ng-if="lh && duocSua" ng-disabled="dangLuu">Lưu</button></div>
+                </form>
+                </dialog>
+            </div>
+        </main>
+    </div>
+    <template id="toastTemplate">
+        <div class="toast">✓ <span class="toast-message"></span></div>
+    </template>
+    <script src="../../dungchung/ten-truong.js?v=20270101"></script>
+    <script src="../../dungchung/api-config.js?v=20270101"></script>
+    <script src="../../../angular/global.js?v=20270102"></script>
+    <script src="../../../angular/khoitao.js?v=20270102"></script>
+    <script src="../../../angular/letan.js"></script>
+    <script src="../../dungchung/common.js?v=20270102b"></script>
+    <script src="../js/tiep-nhan.js?v=20261231"></script>
+    <script src="../../../angular/chung.js?v=20270102b"></script>
+    <script src="../../../angular/lichhen.js?v=20270102b"></script>
+</body>
+</html>
+

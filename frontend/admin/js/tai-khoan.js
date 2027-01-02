@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const result = await requestApi("/permissions/accounts");
         accounts = Array.isArray(result) ? result : result?.items ?? result?.Items ?? [];
         const roles = [...new Set(accounts.map(roleLabel).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
-        roleSelect.replaceChildren(new Option("Tất cả loại tài khoản", ""), ...roles.map((role) => new Option(role, role)));
+        roleSelect.replaceChildren(new Option("Tất cả vai trò", ""), ...roles.map((role) => new Option(role, role)));
         render();
     } catch (error) {
         fillTable(table, [], [createMessageRow(`Không tải được danh sách tài khoản: ${error.message}`)]);
@@ -64,14 +64,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         toggle.textContent = isActive(account) ? "Vô hiệu hóa" : "Kích hoạt";
         toggle.addEventListener("click", () => updateAccountStatus(account, toggle));
         actions.append(detail, toggle);
-        if (!["Admin", "Bệnh nhân"].includes(roleLabel(account))) {
-            const grant = document.createElement("button");
-            grant.type = "button";
-            grant.className = "btn btn-outline btn-sm";
-            grant.textContent = "Cấp thêm quyền";
-            grant.addEventListener("click", () => openGrantDialog(account));
-            actions.append(grant);
-        }
+        const grant = document.createElement("button");
+        grant.type = "button";
+        grant.className = "btn btn-outline btn-sm";
+        grant.textContent = "Cấp thêm quyền";
+        grant.addEventListener("click", () => {
+            //thêm: Admin và Bệnh nhân không cấp thêm được, bấm vào thì nói rõ lý do.
+            const lyDo = noGrant[roleLabel(account)];
+            if (lyDo) showDetailModal("Cấp thêm quyền", [["Vai trò", roleLabel(account)], ["Thông báo", lyDo]]);
+            else openGrantDialog(account);
+        });
+        actions.append(grant);
 
         row.append(
             createCell(nameOf(account), { bold: true }),
@@ -83,6 +86,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         );
         return row;
     }
+
+    const noGrant = {
+        "Admin": "Admin đã có toàn bộ quyền nên không cần cấp thêm.",
+        "Bệnh nhân": "Bệnh nhân chỉ được xem hồ sơ của chính mình nên không cấp được quyền của nhân viên."
+    };
 
     // Chức năng nằm sẵn trong từng vai trò (khớp PermissionPolicy ở máy chủ).
     const roleDefaults = {

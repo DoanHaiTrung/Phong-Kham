@@ -16,11 +16,24 @@
 </style><style>[ng-cloak]{display:none!important}</style>
 </head>
 <body class="dashboard-page" ng-app="AppDichVu">
-<div class="app-shell" ng-controller="DichVuCtrl"><aside class="sidebar"><a class="brand" href="tong-quan.html"><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></a>
-<div class="nav-label">QUẢN TRỊ</div><nav class="side-nav">
-<a href="tong-quan.html">Tổng quan</a><a class="active" href="dich-vu.html">Danh mục dịch vụ & bảng giá</a>
-<a href="nhan-su.html">Quản lý nhân sự</a><a href="tai-khoan.html">Tài khoản & quyền</a><a href="nhat-ky.html">Audit log</a></nav>
-<div class="side-bottom"><a href="../../nguoi-dung/dungchung/index.html">Đăng xuất</a></div></aside>
+<div class="app-shell" ng-controller="DichVuCtrl"><aside class="sidebar">
+            <a class="brand" href="../../nguoi-dung/dungchung/index.html"><span class="brand-mark">✚</span><span><strong>YUNA</strong><small>CLINIC MANAGEMENT</small></span></a>
+            <div class="nav-label">QUẢN LÝ PHÒNG KHÁM</div>
+            <nav class="side-nav">
+                <a data-page="dashboard" href="../../admin/pages/tong-quan.html"><span class="nav-icon">✚</span>Tổng quan</a>
+                <a data-page="appointments" href="../../nguoi-dung/letan/pages/lich-hen.html"><span class="nav-icon">◷</span>Lịch hẹn</a>
+                <a data-page="patients" href="../../nguoi-dung/letan/pages/benh-nhan.html"><span class="nav-icon">♙</span>Bệnh nhân</a>
+                <a data-page="encounters" href="../../nguoi-dung/bacsi/pages/kham-benh.html"><span class="nav-icon">✚</span>Khám bệnh</a>
+                <a data-page="prescriptions" href="../../nguoi-dung/bacsi/pages/don-thuoc.html"><span class="nav-icon">▣</span>Đơn thuốc</a>
+                <a data-page="pharmacy" href="../../nguoi-dung/duocsi/pages/nha-thuoc.html"><span class="nav-icon">♧</span>Nhà thuốc & kho</a>
+                <a data-page="invoices" href="../../nguoi-dung/letan/pages/thu-phi.html"><span class="nav-icon">₫</span>Thu phí & hóa đơn</a>
+                <a data-page="reports" href="../../admin/pages/bao-cao.html"><span class="nav-icon">▥</span>Báo cáo</a>
+                <a data-page="staff" href="../../admin/pages/nhan-su.html"><span class="nav-icon">♙</span>Quản lý nhân sự</a>
+                <a data-page="users" href="../../admin/pages/tai-khoan.html"><span class="nav-icon">⚙</span>Tài khoản & quyền</a>
+                <a data-page="audit" href="../../admin/pages/nhat-ky.html"><span class="nav-icon">◉</span>Audit log</a>
+            <a class="active" data-page="services" href="../../admin/pages/dich-vu.html"><span class="nav-icon">▤</span>Danh mục dịch vụ & bảng giá</a></nav>
+            <div class="side-bottom"><a href="#">▣ Cài đặt hệ thống</a><a href="../../nguoi-dung/dungchung/index.html">↪ Đăng xuất</a></div>
+        </aside>
 <main class="main"><header class="topbar"><div><p class="crumb">YUNA · QUẢN TRỊ</p><h1>Danh mục dịch vụ & bảng giá</h1><p class="page-subtitle">Quản lý dịch vụ được chọn khi bệnh nhân đặt lịch.</p></div><button id="addService" class="primary" ng-click="Them()">+ Thêm dịch vụ</button></header>
 <section class="panel catalog-wrap" ng-cloak><div class="catalog-toolbar"><input id="searchService" type="search" ng-model="tuKhoa" placeholder="Tìm tên dịch vụ..." aria-label="Tìm dịch vụ"><span>{{loc.length}} dịch vụ</span></div>
 <div class="patient-table-wrap"><table class="catalog-table"><thead><tr><th>Mã</th><th>Tên dịch vụ</th><th>Chuyên khoa</th><th>Nhóm</th><th>Đơn giá</th><th>Thao tác</th></tr></thead><tbody>
@@ -38,7 +51,8 @@
 <p class="form-error" role="alert" ng-if="loi">{{loi}}</p><div class="catalog-actions"><button type="button" ng-click="Dong()">Đóng</button><button class="primary" type="submit" ng-if="dv && duocSua" ng-disabled="dangLuu">Lưu</button></div></form></dialog>
 </div>
 <script src="../../nguoi-dung/dungchung/ten-truong.js?v=20270101"></script>
-<script src="../../nguoi-dung/dungchung/api-config.js?v=20270101"></script><script src="../../nguoi-dung/dungchung/angular.min.js"></script><script src="../../nguoi-dung/dungchung/common.js?v=20270101"></script>
-<script src="../../angular/chung.js?v=20270102"></script>
-<script src="../../angular/dichvu.js?v=20270102"></script>
+<script src="../../nguoi-dung/dungchung/api-config.js?v=20270101"></script><script src="../../angular/angular.min.js"></script><script src="../../nguoi-dung/dungchung/common.js?v=20270102b"></script>
+<script src="../../angular/global.js?v=20270102"></script>
+    <script src="../../angular/chung.js?v=20270102b"></script>
+<script src="../../angular/dichvu.js?v=20270102b"></script>
 </body></html>

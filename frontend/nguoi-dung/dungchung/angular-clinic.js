@@ -12,7 +12,7 @@
                 }
                 return $http({
                     method: method,
-                    url: (window.MEDCARE_API_BASE || "") + path,
+                    url: path,
                     data: data,
                     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }
                 }).then(function (response) {
@@ -131,7 +131,7 @@
                 $scope.loading = true;
                 $scope.message = "Đang gửi đăng ký…";
                 var selectedIds = $scope.selectedServices.map(function (item) { return $scope.idOf(item); });
-                api.post("/benhnhan/lichhen", {
+                api.post(window.api.lichHen, {
                     specialty: $scope.form.specialty,
                     startAt: new Date($scope.form.startAt).toISOString(),
                     reason: $scope.form.reason || "",
@@ -156,8 +156,8 @@
                 }).finally(function () { $scope.loading = false; });
             };
 
-            api.get("/dichvu/getall").then(function (data) { $scope.services = data || []; })
+            api.get(window.api.dichVu + "/getall").then(function (data) { $scope.services = data || []; })
                 .catch(function (error) { $scope.message = error.message; });
-            api.get("/chuyenkhoa/getall").then(function (data) { $scope.specialties = data || []; });
+            api.get(window.api.chuyenKhoa + "/getall").then(function (data) { $scope.specialties = data || []; });
         }]);
 })();
